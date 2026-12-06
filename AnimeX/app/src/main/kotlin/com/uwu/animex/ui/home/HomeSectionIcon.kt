@@ -23,5 +23,6 @@ val HomeSection.icon: ImageVector
             HomeSection.NewTitles -> Icons.Outlined.AutoAwesome
             HomeSection.Today -> Icons.Outlined.Today
             HomeSection.Waiting -> Icons.Outlined.HourglassTop
+            HomeSection.Random -> Icons.Outlined.Shuffle
             HomeSection.Popular -> Icons.Outlined.Leaderboard
         }
