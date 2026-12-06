@@ -53,6 +53,16 @@ jobs:
         working-directory: AnimeX
         run: echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
 
+      - name: Validate AniList key configuration
+        env:
+          ANILIST_KEY: ${{ secrets.ANILIST_KEY }}
+        run: |
+          if [ -z "$ANILIST_KEY" ]; then
+            echo "::error::ANILIST_KEY repository secret is missing or empty."
+            exit 1
+          fi
+          echo "ANILIST_KEY is configured."
+
       - name: Unit tests
         working-directory: AnimeX
         run: gradle testDebugUnitTest --stacktrace
