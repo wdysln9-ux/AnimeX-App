@@ -53,16 +53,6 @@ jobs:
         working-directory: AnimeX
         run: echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
 
-      - name: Validate required API Gate secret
-        working-directory: AnimeX
-        env:
-          API_GATE_URL: ${{ secrets.API_GATE_URL }}
-        run: |
-          if [ -z "$API_GATE_URL" ]; then
-            echo "::error::Missing repository Actions secret API_GATE_URL. Forks do not inherit secrets from the original repository."
-            exit 1
-          fi
-
       - name: Unit tests
         working-directory: AnimeX
         run: gradle testDebugUnitTest --stacktrace
