@@ -163,7 +163,7 @@ internal fun ExoView(
                         .Factory(client)
                         .setUserAgent(browserUa)
                 val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
-                val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+                val renderers = WsolaRenderersFactory(ctx).setEnableDecoderFallback(true).setEnableAudioFloatOutput(false).setEnableAudioOutputPlaybackParameters(false)
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
