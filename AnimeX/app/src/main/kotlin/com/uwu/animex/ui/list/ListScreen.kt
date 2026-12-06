@@ -104,6 +104,7 @@ private val TITLES =
         "popular" to "Populer",
         "history" to "Lanjut Nonton",
         "waiting" to "Paling Ditunggu",
+        "random" to "Random",
         "today" to "Jadwal Hari Ini",
     )
 
@@ -215,7 +216,7 @@ fun ListScreen(
                         }
                     }
                 }
-            } else if (key == "waiting") {
+            } else if (key == "waiting" || key == "random") {
                 val homeVm: HomeViewModel = viewModel()
                 val homeState by homeVm.state.collectAsStateWithLifecycle()
                 val homeRefreshing by homeVm.isRefreshing.collectAsStateWithLifecycle()
@@ -226,14 +227,22 @@ fun ListScreen(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     UiStateContent(state = homeState, onRetry = { homeVm.refresh() }) { data ->
-                        if (data.waiting.isEmpty()) {
+                        val movies = if (key == "random") data.random else data.waiting
+                        if (movies.isEmpty()) {
                             AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = "Yah, gak ada hasilnya")
                         } else {
-                            MovieGrid(data.waiting, onOpen, bottomPad = 16.dp, showReleaseDate = true, asList = asList)
+                            MovieGrid(
+                                movies,
+                                onOpen,
+                                bottomPad = 16.dp,
+                                showReleaseDate = key == "waiting",
+                                asList = asList,
+                            )
                         }
                     }
                 }
             } else {
+
                 PaginatedMovieGrid(
                     loadKey = "list" to key,
                     loader = { page, force ->
