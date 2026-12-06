@@ -742,13 +742,24 @@ object Api {
             when {
                 raw.startsWith("//") -> "https:$raw"
                 hasScheme -> raw
-                raw.startsWith("/assets/") || raw.startsWith("assets/") ->
+                raw.startsWith("/assets") || raw.startsWith("assets") ->
                     "https://xyz-api.animein.net/" + raw.trimStart('/')
                 activeDomain.isBlank() -> return null
                 else -> activeDomain.trimEnd('/') + "/" + raw.trimStart('/')
             }
         return UrlSecurity.secureOrNull(candidate)
     }
+
+    private fun animeInToday(): String =
+        when (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)) {
+            java.util.Calendar.SUNDAY -> "MINGGU"
+            java.util.Calendar.MONDAY -> "SENIN"
+            java.util.Calendar.TUESDAY -> "SELASA"
+            java.util.Calendar.WEDNESDAY -> "RABU"
+            java.util.Calendar.THURSDAY -> "KAMIS"
+            java.util.Calendar.FRIDAY -> "JUMAT"
+            else -> "SABTU"
+        }
 
     suspend fun home(force: Boolean = false): HomeData {
         val cached = homeMem
@@ -763,7 +774,8 @@ object Api {
                         getData(
                             NativeCore.path(NativeCore.HOME_LIST),
                             mapOf(
-                                "limit" to "$API_LIMIT",
+                                "day" to animeInToday(),
+                                "limit" to "16",
                             ),
                             force,
                         )
