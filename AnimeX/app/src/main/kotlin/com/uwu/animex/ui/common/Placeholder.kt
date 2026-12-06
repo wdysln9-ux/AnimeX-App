@@ -427,7 +427,7 @@ fun HomePlaceholder() {
                     SectionHeaderPlaceholder()
                     WaitingRowPlaceholder()
                 }
-                HomeSection.Today -> Unit
+                HomeSection.Today, HomeSection.Random -> Unit
             }
         }
     }
