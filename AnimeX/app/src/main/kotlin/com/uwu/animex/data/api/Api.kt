@@ -276,6 +276,13 @@ object Api {
                 Request
                     .Builder()
                     .url(url)
+                    // AnimeIn's upstream proxy rejects the default okhttp User-Agent.
+                    // Match the browser headers used by the working AnimeInWeb wrapper.
+                    .header(
+                        "User-Agent",
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                            "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    )
                     .header("Accept", "application/json, text/plain, */*")
                     .header("Referer", ANIMEIN_REFERER)
                     .header("x-proxy-secret", ANIMEIN_PROXY_SECRET)
