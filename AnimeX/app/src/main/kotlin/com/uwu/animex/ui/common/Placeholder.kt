@@ -428,6 +428,10 @@ fun HomePlaceholder() {
                     WaitingRowPlaceholder()
                 }
                 HomeSection.Today -> Unit
+                HomeSection.Random -> {
+                    SectionHeaderPlaceholder()
+                    PosterRowPlaceholder()
+                }
             }
         }
     }
