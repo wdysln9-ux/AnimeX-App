@@ -45,8 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.uwu.animex.data.anilist.AniList
-import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -85,10 +83,6 @@ internal fun PlayerGroup() {
     val audioFocus by PlayerPrefs.audioFocus.collectAsStateWithLifecycle()
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
-    val aniListLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
-    val aniListAutoSync by AniList.autoSync.collectAsStateWithLifecycle()
-    val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
-    val malAutoSync by Mal.autoSync.collectAsStateWithLifecycle()
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
@@ -348,24 +342,6 @@ internal fun PlayerGroup() {
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.Sync,
-            title = "Auto Sync AniList",
-            subtitle = if (aniListLoggedIn) "Otomatis kirim progres episode ke AniList" else "Login AniList untuk mengaktifkan sinkronisasi",
-            shape = itemShape(26, 28),
-            checked = aniListAutoSync,
-            enabled = aniListLoggedIn,
-            onChange = AniList::updateAutoSync,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.Sync,
-            title = "Auto Sync MAL",
-            subtitle = if (malLoggedIn) "Otomatis kirim progres episode ke MyAnimeList" else "Login MAL untuk mengaktifkan sinkronisasi",
-            shape = itemShape(27, 28),
-            checked = malAutoSync,
-            enabled = malLoggedIn,
-            onChange = Mal::updateAutoSync,
         )
     }
 
