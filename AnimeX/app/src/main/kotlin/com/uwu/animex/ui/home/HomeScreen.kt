@@ -202,9 +202,6 @@ private fun HomeContent(
                 HomeSection.Waiting ->
                     section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { WaitingRow(h.waiting, onOpen) }
 
-                HomeSection.Random ->
-                    section(entry.title, entry.icon, h.random, { onMore("random") }) { PortraitRow(h.random, onOpen) }
-
                 HomeSection.Popular ->
                     section(entry.title, entry.icon, h.popular, { onMore("popular") }) { HotBlock(h.popular, onOpen) }
             }
