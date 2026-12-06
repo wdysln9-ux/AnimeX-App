@@ -21,6 +21,9 @@ fun secret(
     prop: String,
 ): String = (System.getenv(env) ?: localProps.getProperty(prop) ?: "").trim()
 
+// The original AnimeX gate host used by this fork when no repository secret is configured.
+val apiGateUrl = secret("API_GATE_URL", "api.gate").ifBlank { "https://gate.nextanimelist.com/" }
+
 val secretSalt = "com.uwu.animex:v1"
 
 fun mask(value: String): String {
@@ -82,7 +85,7 @@ android {
                     listOf(
                         "-DANIMEX_MASKED_SECRET_MY_ANIME_LIST=${mask(secret("MAL_KEY", "mal.key"))}",
                         "-DANIMEX_MASKED_SECRET_ANILIST=${mask(secret("ANILIST_KEY", "anilist.key"))}",
-                        "-DANIMEX_MASKED_SECRET_API_GATE=${mask(secret("API_GATE_URL", "api.gate"))}",
+                        "-DANIMEX_MASKED_SECRET_API_GATE=${mask(apiGateUrl)}",
                     )
             }
         }
