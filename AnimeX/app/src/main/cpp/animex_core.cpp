@@ -159,17 +159,17 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case GATE_SETUP:
     return OBFUSCATED_TEXT("data/setup/data");
   case HOME_LIST:
-    return OBFUSCATED_TEXT("3/2/home/data");
+    return OBFUSCATED_TEXT("data/home/list");
   case HOME_SECTION:
-    return OBFUSCATED_TEXT("3/2/home/data");
+    return invalidArg ? "" : OBFUSCATED_TEXT("3/2/home/") + safeArg;
   case HOME_NEW_EPISODE:
-    return OBFUSCATED_TEXT("3/2/home/data");
+    return OBFUSCATED_TEXT("data/home/list_new_episode");
   case SCHEDULE:
     return OBFUSCATED_TEXT("3/2/schedule/data");
   case EXPLORE_MOVIE:
     return OBFUSCATED_TEXT("3/2/explore/movie");
   case FIND:
-    return OBFUSCATED_TEXT("3/2/explore/movie");
+    return OBFUSCATED_TEXT("data/movie/find");
   case DETAIL:
     return invalidArg ? "" : OBFUSCATED_TEXT("3/2/movie/detail/") + safeArg;
   case EPISODE_LIST:
@@ -181,7 +181,7 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
   case STREAM:
     return invalidArg ? "" : OBFUSCATED_TEXT("3/2/episode/streamnew/") + safeArg;
   case EXPLORE_DATA:
-    return OBFUSCATED_TEXT("3/2/explore/genre");
+    return OBFUSCATED_TEXT("3/2/explore/data");
   case EXPLORE_GENRE:
     return OBFUSCATED_TEXT("3/2/explore/genre");
   case EXPLORE_YEAR:
