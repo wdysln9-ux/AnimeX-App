@@ -67,6 +67,9 @@ import java.util.concurrent.atomic.AtomicLong
 
 object Api {
     const val API_LIMIT = 30
+    private const val ANIMEIN_PROXY = "https://animeinweb.com/api/proxy/"
+    private const val ANIMEIN_PROXY_SECRET = "animein-secure-proxy-key-123"
+    private const val ANIMEIN_REFERER = "https://animeinweb.com/"
 
     private val CUPLIX_CURSOR_KEYS =
         listOf(
@@ -231,17 +234,13 @@ object Api {
         cache.init(File(app.cacheDir, "api_cache"))
         oldestDir = File(app.filesDir, "oldest_episodes").also { it.mkdirs() }
 
-        val saved =
-            prefs?.getString(PrefKeys.Api.DOMAIN, null)?.takeIf { it.isNotBlank() }?.let { value ->
-                runCatching { normalizeDomain(value) }.getOrNull()
-            }
-        hasSavedDomain = saved != null
-        activeDomain = saved ?: ""
-        mainDomain = activeDomain
-        alphaDomain =
-            prefs?.getString(PrefKeys.Api.DOMAIN_ALPHA, null)?.takeIf { it.isNotBlank() }?.let { value ->
-                runCatching { normalizeDomain(value) }.getOrNull()
-            } ?: ""
+        // Animein's proxy is the app data API; xyz-api is used only for /assets images.
+        activeDomain = ANIMEIN_PROXY
+        mainDomain = ANIMEIN_PROXY
+        alphaDomain = ""
+        hasSavedDomain = true
+        resolved = true
+        resolvedAt = SystemClock.elapsedRealtime()
     }
 
     fun clearCache() {
@@ -277,6 +276,9 @@ object Api {
                 Request
                     .Builder()
                     .url(url)
+                    .header("Accept", "application/json, text/plain, */*")
+                    .header("Referer", ANIMEIN_REFERER)
+                    .header("x-proxy-secret", ANIMEIN_PROXY_SECRET)
                     .apply { headers.forEach { (k, v) -> header(k, v) } }
                     .build()
             val call = client.newCall(req)
@@ -743,6 +745,8 @@ object Api {
             when {
                 raw.startsWith("//") -> "https:$raw"
                 hasScheme -> raw
+                raw.startsWith("/assets/") || raw.startsWith("assets/") ->
+                    "https://xyz-api.animein.net/" + raw.trimStart('/')
                 activeDomain.isBlank() -> return null
                 else -> activeDomain.trimEnd('/') + "/" + raw.trimStart('/')
             }
