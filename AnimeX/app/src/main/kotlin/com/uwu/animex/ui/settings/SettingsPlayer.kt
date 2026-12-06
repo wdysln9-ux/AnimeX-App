@@ -73,7 +73,6 @@ internal fun PlayerGroup() {
     val autoSkipOp by PlayerPrefs.autoSkipOp.collectAsStateWithLifecycle()
     val autoSkipEd by PlayerPrefs.autoSkipEd.collectAsStateWithLifecycle()
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
-    val ambientMode by PlayerPrefs.ambientMode.collectAsStateWithLifecycle()
     val displayVolPer by PlayerPrefs.displayVolPer.collectAsStateWithLifecycle()
     val invertDuration by PlayerPrefs.invertDuration.collectAsStateWithLifecycle()
     val playerFullscreen by PlayerPrefs.playerFullscreen.collectAsStateWithLifecycle()
@@ -367,15 +366,6 @@ internal fun PlayerGroup() {
             checked = malAutoSync,
             enabled = malLoggedIn,
             onChange = Mal::updateAutoSync,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.BrightnessMedium,
-            title = "Mode sinematik",
-            subtitle = "Cahaya ambien mengikuti warna adegan video tanpa memutar video kedua",
-            shape = itemShape(28, 29),
-            checked = ambientMode,
-            enabled = true,
-            onChange = PlayerPrefs::setAmbientMode,
         )
     }
 
