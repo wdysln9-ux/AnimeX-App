@@ -563,7 +563,8 @@ fun PlayerScreen(
         showDescription = false
     }
     LaunchedEffect(fullscreen, expanded) {
-        if (!fullscreen) showEpisodes = false
+        // Keep the episode panel state across portrait/landscape changes.
+        // It is only rendered in fullscreen, but must not be dismissed by rotation.
         if (!expanded) {
             showComments = false
             showDescription = false
