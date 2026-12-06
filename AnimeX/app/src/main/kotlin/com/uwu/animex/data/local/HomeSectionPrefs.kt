@@ -20,7 +20,6 @@ enum class HomeSection(
     NewTitles("new", "Judul Baru"),
     Today("today", "Jadwal Hari Ini"),
     Waiting("waiting", "Paling Ditunggu"),
-    Random("random", "Random"),
     Popular("popular", "Populer"),
 }
 
