@@ -463,10 +463,7 @@ object Api {
     private suspend fun ensureDomains() {
         if (gateFresh()) return
 
-        if (hasSavedDomain && activeDomain.isNotBlank()) {
-            if (Secrets.apiGateUrl.isNotBlank()) refreshDomainsInBackground()
-            return
-        }
+        if (hasSavedDomain && activeDomain.isNotBlank()) return
         mutex.withLock { resolveDomainsLocked() }
     }
 
