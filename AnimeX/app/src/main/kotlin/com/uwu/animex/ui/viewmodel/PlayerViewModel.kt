@@ -29,7 +29,7 @@ data class PlayerEpisodeList(
     val error: String? = null,
     val moreError: Boolean = false,
     val pinned: Episode? = null,
-    val newestFirst: Boolean = true,
+    val newestFirst: Boolean = false,
 )
 
 class PlayerViewModel(
@@ -58,7 +58,7 @@ class PlayerViewModel(
     private var listMovieId: String? = null
     private var aniZipMovieId: String? = null
     private var nextPage = -1
-    private var ascending = false
+    private var ascending = true
     private var currentEpId: String = initialEpId
     private var serversGeneration = 0
     private var loadedEpId: String? = null
