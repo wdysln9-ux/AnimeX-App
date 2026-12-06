@@ -87,9 +87,6 @@ android {
             }
         }
 
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     externalNativeBuild {
