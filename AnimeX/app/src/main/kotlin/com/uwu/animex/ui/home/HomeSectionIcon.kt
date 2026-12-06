@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.Leaderboard
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.PlayCircleOutline
-import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.uwu.animex.data.local.HomeSection
@@ -23,6 +22,5 @@ val HomeSection.icon: ImageVector
             HomeSection.NewTitles -> Icons.Outlined.AutoAwesome
             HomeSection.Today -> Icons.Outlined.Today
             HomeSection.Waiting -> Icons.Outlined.HourglassTop
-            HomeSection.Random -> Icons.Outlined.Shuffle
             HomeSection.Popular -> Icons.Outlined.Leaderboard
         }
