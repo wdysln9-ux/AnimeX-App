@@ -67,6 +67,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 object Api {
     const val API_LIMIT = 30
+
     private val CUPLIX_CURSOR_KEYS =
         listOf(
             "cursor_new_time",
@@ -460,7 +461,10 @@ object Api {
     private suspend fun ensureDomains() {
         if (gateFresh()) return
 
-        if (hasSavedDomain && activeDomain.isNotBlank()) return
+        if (hasSavedDomain && activeDomain.isNotBlank()) {
+            if (Secrets.apiGateUrl.isNotBlank()) refreshDomainsInBackground()
+            return
+        }
         mutex.withLock { resolveDomainsLocked() }
     }
 
@@ -739,24 +743,11 @@ object Api {
             when {
                 raw.startsWith("//") -> "https:$raw"
                 hasScheme -> raw
-                raw.startsWith("/assets") || raw.startsWith("assets") ->
-                    "https://xyz-api.animein.net/" + raw.trimStart('/')
                 activeDomain.isBlank() -> return null
                 else -> activeDomain.trimEnd('/') + "/" + raw.trimStart('/')
             }
         return UrlSecurity.secureOrNull(candidate)
     }
-
-    private fun animeInToday(): String =
-        when (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)) {
-            java.util.Calendar.SUNDAY -> "MINGGU"
-            java.util.Calendar.MONDAY -> "SENIN"
-            java.util.Calendar.TUESDAY -> "SELASA"
-            java.util.Calendar.WEDNESDAY -> "RABU"
-            java.util.Calendar.THURSDAY -> "KAMIS"
-            java.util.Calendar.FRIDAY -> "JUMAT"
-            else -> "SABTU"
-        }
 
     suspend fun home(force: Boolean = false): HomeData {
         val cached = homeMem
@@ -771,8 +762,7 @@ object Api {
                         getData(
                             NativeCore.path(NativeCore.HOME_LIST),
                             mapOf(
-                                "day" to animeInToday(),
-                                "limit" to "16",
+                                "limit" to "$API_LIMIT",
                             ),
                             force,
                         )
