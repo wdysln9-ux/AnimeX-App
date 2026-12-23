@@ -213,6 +213,7 @@ object PrefKeys {
         const val BACKGROUND_PLAY = "background_play"
         const val SKIP_INTRO_MS = "skip_intro_ms"
         const val ANISKIP_ENABLED = "aniskip_enabled"
+        const val ANISKIP_SUBMITTER_ID = "aniskip_submitter_id"
         const val AUTO_SKIP_OP = "auto_skip_op"
         const val AUTO_SKIP_ED = "auto_skip_ed"
         const val AUTO_SKIP_RECAP = "auto_skip_recap"
