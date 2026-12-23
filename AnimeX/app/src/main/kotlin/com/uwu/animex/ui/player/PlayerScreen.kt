@@ -138,8 +138,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private const val AUTO_NEXT_SECONDS = 5
-
 val MiniPlayerBarHeight = 68.dp
 val MiniPlayerDockedSpace = 76.dp
 
@@ -316,7 +314,8 @@ fun PlayerScreen(
             nextLookup = nextLookup,
         )
     }
-    val switchTo: (Episode, Boolean) -> Unit = sw@{ ep, markDone ->
+    var autoNextControlsEpisodeId by remember { mutableStateOf<String?>(null) }
+    val switchTo: (Episode, Boolean, Boolean) -> Unit = sw@{ ep, markDone, automatic ->
         val id = ep.id ?: return@sw
         if (id == curEpId) return@sw
         if (markDone) {
@@ -328,6 +327,7 @@ fun PlayerScreen(
             }
         }
         History.stage(Movie(id = curMovieId), ep.index, id)
+        autoNextControlsEpisodeId = if (automatic) id else null
         nextEp = null
         prevEp = null
         showNext = false
@@ -350,27 +350,17 @@ fun PlayerScreen(
     }
     val goPrev: () -> Unit = prev@{
         val ep = prevEp ?: return@prev
-        switchTo(ep, false)
+        switchTo(ep, false, false)
     }
     val goNext: () -> Unit = next@{
         val ep = nextEp ?: return@next
-        switchTo(ep, true)
+        switchTo(ep, true, false)
     }
 
     LaunchedEffect(curEpId, nextLookup) {
         if (nextLookup !is Api.NextEpisodeLookup.Unknown && Progress.isDone(curEpId)) {
             applyResume(true)
         }
-    }
-    var autoNext by remember(curEpId) { mutableStateOf<Int?>(null) }
-    val counting = autoNext != null
-    LaunchedEffect(counting, curEpId) {
-        if (!counting) return@LaunchedEffect
-        repeat(AUTO_NEXT_SECONDS) {
-            delay(1_000)
-            autoNext = AUTO_NEXT_SECONDS - it - 1
-        }
-        goNext()
     }
     var showEndSuggestions by remember(curEpId) { mutableStateOf(false) }
     var similar by remember(curMovieId) { mutableStateOf<List<SimilarMovie>>(emptyList()) }
@@ -827,11 +817,8 @@ fun PlayerScreen(
 
                 if (sleepAfterEpisode) {
                     sleepAfterEpisode = false
-                } else if (nextEp != null &&
-                    autoNext == null &&
-                    PlayerPrefs.autoplayEnabled.value
-                ) {
-                    autoNext = AUTO_NEXT_SECONDS
+                } else if (nextEp != null && PlayerPrefs.autoplayEnabled.value) {
+                    switchTo(nextEp!!, true, true)
                 } else if (nextEp == null &&
                     (nextLookup is Api.NextEpisodeLookup.NoNext || curIndex == null) &&
                     curMovieId != null
@@ -870,7 +857,7 @@ fun PlayerScreen(
                     sleepDeadlineMs = deadline
                     sleepAfterEpisode = afterEp
                 },
-                onSleepExpired = { autoNext = null },
+                onSleepExpired = {},
                 hasNext = nextEp != null,
                 onNext = goNext,
                 hasPrev = prevEp != null,
@@ -881,6 +868,7 @@ fun PlayerScreen(
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
+                hideControlsOnStart = autoNextControlsEpisodeId == activeEpId,
                 onComment = openComment,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
@@ -1302,33 +1290,6 @@ fun PlayerScreen(
                         }
                     }
 
-                    if (!isMinimizedVisual) {
-                        autoNext?.let { n ->
-                            Row(
-                                Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
-                                    .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp)
-                                    .background(Color(0xCC000000), RoundedCornerShape(24.dp))
-                                    .padding(start = 16.dp, end = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    if (fullscreen) "Episode berikutnya mulai dalam $n…" else "Lanjut dalam $n…",
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                                TextButton(
-                                    onClick = hapticClick { goNext() },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text("Putar") }
-                                TextButton(
-                                    onClick = hapticClick { autoNext = null },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text("Batal") }
-                            }
-                        }
-                    }
                 }
 
                 if (!fullscreen && expandFrac < 0.45f) {
