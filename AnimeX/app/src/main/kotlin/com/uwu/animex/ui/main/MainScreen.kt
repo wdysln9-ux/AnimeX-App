@@ -408,7 +408,7 @@ fun MainScreen(
         if (navigationProfileTarget == NavigationProfileTarget.ANIMEIN) {
             NavItem("AnimeIn", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
         } else {
-            NavItem("AniList", Icons.Outlined.Public, Icons.Outlined.Public)
+            NavItem("AniList", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
         }
     val navItems =
         baseNav.mapIndexed { i, item ->
