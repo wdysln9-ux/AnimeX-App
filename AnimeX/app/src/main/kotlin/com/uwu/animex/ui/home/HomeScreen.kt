@@ -260,7 +260,7 @@ private fun HomeContent(
 
                 HomeSection.Random ->
                     section(entry.title, entry.icon, h.random, { onMore("random") }) {
-                        HotBlock(h.random, onOpen)
+                        HotBlock(h.random, onOpen, showRank = false)
                     }
             }
         }
