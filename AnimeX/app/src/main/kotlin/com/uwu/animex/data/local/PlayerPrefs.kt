@@ -18,6 +18,7 @@ enum class PlayerButton(
     SPEED("Kecepatan"),
     SLEEP("Timer tidur"),
     QUALITY("Kualitas"),
+    VIDEO_EFFECT("Efek video"),
     EPISODES("Episode"),
 }
 
