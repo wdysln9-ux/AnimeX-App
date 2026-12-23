@@ -182,7 +182,7 @@ android {
             isEnable = isReleaseBuild
             reset()
             include(*supportedAbis.toTypedArray())
-            isUniversalApk = true
+            isUniversalApk = false
         }
     }
 
