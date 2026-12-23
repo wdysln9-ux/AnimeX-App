@@ -47,7 +47,10 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Sort
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -161,11 +164,13 @@ fun DiscussionScreen(
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
     val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
     val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
+    val commentSort by viewModel.commentSort.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     val draftState = rememberTextFieldState()
     var logoutDialog by remember { mutableStateOf(false) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     var scrollOnUpdate by remember { mutableStateOf(false) }
     var initialScrollDone by remember { mutableStateOf(false) }
     var deepLinkHandled by remember(targetCommentId, targetParentId) { mutableStateOf(false) }
@@ -474,6 +479,39 @@ fun DiscussionScreen(
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,
+            leadingActions = if (isEpisode) {
+                {
+                    Box {
+                        FloatingGlassButton(
+                            contentDescription = "Urutkan komentar",
+                            onClick = hapticClick { sortMenuExpanded = true },
+                            backdrop = backdrop,
+                            size = 56.dp,
+                        ) {
+                            Icon(Icons.Outlined.Sort, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                        }
+                        DropdownMenu(
+                            expanded = sortMenuExpanded,
+                            onDismissRequest = { sortMenuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Terbaru") },
+                                onClick = {
+                                    sortMenuExpanded = false
+                                    viewModel.setCommentSort("new")
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Terbaik") },
+                                onClick = {
+                                    sortMenuExpanded = false
+                                    viewModel.setCommentSort("top")
+                                },
+                            )
+                        }
+                    }
+                }
+            } else null,
             trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
             trailingDescription = AppStrings.get(R.string.str_log_out),
             trailingTint = MaterialTheme.colorScheme.error,
