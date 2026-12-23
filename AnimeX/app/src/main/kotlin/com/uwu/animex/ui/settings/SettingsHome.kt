@@ -21,7 +21,7 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Visibility\nimport androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -250,7 +250,7 @@ private fun HomeSectionRow(
                 fontWeight = FontWeight.Normal,
                 color = cs.onSurface,
             )
-            IconButton(onClick = moveUp, enabled = index > 0) {
+            IconButton(onClick = { HomeSectionPrefs.setHidden(section, section !in layout.hidden) }) {\n                Icon(\n                    if (section in layout.hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,\n                    contentDescription = if (section in layout.hidden) "Tampilkan katalog" else "Sembunyikan katalog",\n                    tint = if (section in layout.hidden) cs.onSurfaceVariant else cs.primary,\n                )\n            }\n            IconButton(onClick = moveUp, enabled = index > 0) {
                 Icon(
                     Icons.Outlined.KeyboardArrowUp,
                     contentDescription = stringResource(R.string.str_move_up),
