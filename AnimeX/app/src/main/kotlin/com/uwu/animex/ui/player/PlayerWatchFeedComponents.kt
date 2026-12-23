@@ -776,7 +776,7 @@ internal fun EpisodeCommentsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Komentar (${displayedCount})",
+                totalCount?.let { "Komentar ($it)" } ?: "Komentar",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
