@@ -95,6 +95,7 @@ class AppState(
             (
                 top is Route.Main ||
                     top is Route.Detail ||
+                    top is Route.Animein ||
                     top is Route.Mal ||
                     top is Route.AniList
             )

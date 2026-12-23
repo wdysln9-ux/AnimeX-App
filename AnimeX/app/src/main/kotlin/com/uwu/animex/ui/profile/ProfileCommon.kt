@@ -149,7 +149,6 @@ internal fun ProfileScaffold(
     val showBar = tabs != null && !useNavRail
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
-    val appBarVisible = LocalIsTopNavEntry.current && (/* root profile pages keep the app navigation visible */ true)
     val bottomInset = if (showBar) floatingTabBarSpace() * 2 + 8.dp else stableNavBarBottomPadding()
     val contentPad = PaddingValues(top = topBarSpace, bottom = bottomInset)
     Row(Modifier.fillMaxSize()) {
