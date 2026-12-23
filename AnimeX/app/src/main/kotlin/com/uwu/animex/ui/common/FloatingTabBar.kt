@@ -186,7 +186,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier
-    val tabMinWidth = if (trailing != null) 60.dp else 76.dp
+    val tabMinWidth = if (trailing != null || items.size > 4) 60.dp else 76.dp
     val labelContent: @Composable (T, Int) -> Unit = { item, _ ->
         Text(
             text = label(item),
