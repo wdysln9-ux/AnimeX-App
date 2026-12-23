@@ -51,6 +51,7 @@ import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.mal.MalTracker
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
@@ -369,6 +370,14 @@ internal fun EpisodeListContent(
             (enriching || !enrichDone)
 
     var actionEp by remember { mutableStateOf<Episode?>(null) }
+    var actionCommentCount by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(actionEp?.id) {
+        actionCommentCount = null
+        val episodeId = actionEp?.id?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
+        actionCommentCount = runCatching {
+            UserApi.episodeCommentPage(episodeId, page = 0, sort = "top", force = true).totalCount
+        }.getOrNull()
+    }
     var externalEpId by rememberSaveable { mutableStateOf<String?>(null) }
     val externalLauncher =
         rememberExternalLauncher { data ->
@@ -525,6 +534,7 @@ internal fun EpisodeListContent(
     actionEp?.let { ep ->
         EpisodeActionSheet(
             watched = isEpisodeDone(ep),
+            commentCount = actionCommentCount,
             canUnwatch = source == SyncSource.LOCAL,
             canMarkUpTo = hasUnwatchedBefore(ep),
             onDismiss = { actionEp = null },
