@@ -825,6 +825,7 @@ fun PlayerScreen(
             epIndex = curIndex,
             initialPositionMs = initialPositionMs,
             resize = if (isMinimizedVisual) PlayerResize.Zoom else resize,
+            requestHeaders = currentServer?.let { server -> server.headers + (server.referer?.let { mapOf("Referer" to it) } ?: emptyMap()) }.orEmpty(),
             isFinished = { activeEpId in finishedEps.value },
             onEnded = {
                 Progress.markDone(activeEpId)
@@ -1158,7 +1159,7 @@ fun PlayerScreen(
                         },
                 ) {
                     if (exoTarget != null) {
-                        key(activeEpId, exoTarget.url) {
+                        key(activeEpId, exoTarget.url, currentServer?.headers, currentServer?.referer) {
                             renderExo(exoTarget.url, exoTarget.subtitle, exoTarget.idx, collapseDistPx)
                         }
                     } else {
