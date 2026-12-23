@@ -218,6 +218,18 @@ object PlayerPrefs {
             ?.apply()
     }
 
+    fun getAnimeSpeed(animeId: String): Float? {
+        if (animeId.isBlank()) return null
+        val key = "anime_speed_${animeId}"
+        val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE) ?: return null
+        return if (sp.contains(key)) sp.getFloat(key, 1f).takeIf { it in 0.1f..5f } else null
+    }
+
+    fun setAnimeSpeed(animeId: String, speed: Float) {
+        if (animeId.isBlank() || speed !in 0.1f..5f) return
+        edit { putFloat("anime_speed_${animeId}", speed) }
+    }
+
     fun setQuality(value: Int) {
         quality = value
         edit { putInt(PrefKeys.Player.QUALITY, value) }
