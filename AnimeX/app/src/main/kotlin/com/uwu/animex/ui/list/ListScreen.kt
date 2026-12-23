@@ -101,7 +101,7 @@ private val TITLES: Map<String, String>
         "hot" to AppStrings.get(R.string.str_trending),
         "new" to AppStrings.get(R.string.str_new_titles),
         "popular" to AppStrings.get(R.string.str_popular),
-        "random" to "Random",
+        "random" to "Jas Por Yu",
         "history" to AppStrings.get(R.string.str_continue_watching),
         "waiting" to AppStrings.get(R.string.str_most_anticipated),
         "today" to AppStrings.get(R.string.str_today_s_schedule),
