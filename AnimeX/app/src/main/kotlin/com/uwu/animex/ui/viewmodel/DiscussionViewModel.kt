@@ -111,19 +111,18 @@ class DiscussionViewModel private constructor(
         totalCountJob = viewModelScope.launch {
             try {
                 var total = firstPageSize ?: pager.loadPage(pager.initialPage, force = true).size
-                _totalCount.value = total
                 var page = pager.initialPage + 1
                 while (true) {
                     val result = pager.loadPage(page, force = true)
                     total += result.size
-                    _totalCount.value = total
                     if (result.size < DISCUSSION_PAGE_SIZE) break
                     page++
                 }
+                _totalCount.value = total
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                // Keep the best count obtained so far; the next refresh can retry.
+                // Leave the total unknown; a later refresh can retry.
             }
         }
     }
@@ -214,6 +213,7 @@ class DiscussionViewModel private constructor(
                 onSent()
                 val refreshed = pager.reloadLoadedPages()
                 updateReadyValue(refreshed)
+                if (scope == DiscussionScope.Episode) recountTotalComments()
                 val myUserId = UserSession.userId()
                 val latestId = postedId ?: refreshed.firstOrNull()?.id
                 DiscussionNotificationService.trackCommentedDiscussion(
@@ -487,7 +487,10 @@ class DiscussionViewModel private constructor(
         viewModelScope.launch {
             try {
                 action()
-                if (refreshAfter) reloadLoadedPages()
+                if (refreshAfter) {
+                    reloadLoadedPages()
+                    if (scope == DiscussionScope.Episode) recountTotalComments()
+                }
                 onSuccess()
             } catch (e: CancellationException) {
                 throw e
