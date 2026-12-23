@@ -257,6 +257,11 @@ private fun HomeContent(
                         h.popular,
                         { onMore("popular") },
                     ) { PopularBlock(h.popular, onOpen) }
+
+                HomeSection.Random ->
+                    section(entry.title, entry.icon, h.random, { onMore("random") }) {
+                        PortraitRow(h.random, onOpen)
+                    }
             }
         }
     }
