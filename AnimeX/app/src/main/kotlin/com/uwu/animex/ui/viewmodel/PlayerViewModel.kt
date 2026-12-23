@@ -67,6 +67,7 @@ class PlayerViewModel(
     private var currentEpId: String = initialEpId
     private var serversGeneration = 0
     private var loadedEpId: String? = null
+    private val preloadedServers = mutableMapOf<String, List<Server>>()
 
     init {
         loadServers(initialEpId, force = false)
@@ -92,9 +93,10 @@ class PlayerViewModel(
                     _servers.value = UiState.Loading
                 }
                 try {
+                    val cachedPreload = preloadedServers.remove(epId)
                     val offlineUrl = Downloads.completedUrl(epId)
                     val list =
-                        if (offlineUrl != null) {
+                        cachedPreload ?: if (offlineUrl != null) {
                             listOf(
                                 Server(
                                     id = epId,
@@ -133,6 +135,32 @@ class PlayerViewModel(
     }
 
     fun refreshServers() = loadServers(currentEpId, force = true)
+
+    /** Resolve the next episode's available sources ahead of the episode transition. */
+    fun preloadServers(epId: String) {
+        if (epId.isBlank() || epId == currentEpId || preloadedServers.containsKey(epId)) return
+        viewModelScope.launch {
+            runCatching {
+                val offlineUrl = Downloads.completedUrl(epId)
+                val list =
+                    if (offlineUrl != null) {
+                        listOf(
+                            Server(
+                                id = epId,
+                                link = offlineUrl,
+                                quality = Downloads.item(epId)?.meta?.quality ?: "Offline",
+                                type = "direct",
+                            ),
+                        )
+                    } else {
+                        Api.servers(epId).sortedWith(
+                            compareByDescending<Server> { it.isDirect }.thenByDescending { it.qualityValue },
+                        )
+                    }
+                if (list.isNotEmpty() && epId != currentEpId) preloadedServers[epId] = list
+            }
+        }
+    }
 
     fun openEpisodeList(
         movieId: String,
