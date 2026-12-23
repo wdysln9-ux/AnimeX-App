@@ -154,7 +154,7 @@ internal fun CloudStreamEpisodeSheet(
                         scope.launch {
                             loading = true
                             val apiEpisode = runCatching {
-                                Api.episodes(movieId).firstOrNull { it.index?.trim()?.toIntOrNull() == number }
+                                Api.findEpisode(movieId, number.toString())
                             }.getOrNull()
                             if (apiEpisode?.id.isNullOrBlank()) {
                                 error = "Episode ${number} tidak ditemukan di daftar AnimeX."
