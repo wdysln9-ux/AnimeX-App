@@ -523,19 +523,25 @@ fun PlayerScreen(
     var locked by rememberSaveable { mutableStateOf(false) }
     var resize by rememberSaveable { mutableStateOf(PlayerResize.Fit) }
 
-    var speed by rememberSaveable {
+    val speedAnimeKey = curMovieId?.takeIf { it.isNotBlank() } ?: curEpId
+    var speed by rememberSaveable(speedAnimeKey, curEpId) {
         mutableStateOf(
-            if (PlaybackSessions.episodeId == activeEpId) {
-                runCatching {
-                    PlaybackSessions.current
-                        ?.player
-                        ?.playbackParameters
-                        ?.speed
-                }.getOrNull() ?: 1f
-            } else {
-                1f
-            },
+            PlayerPrefs.getAnimeSpeed(speedAnimeKey)
+                ?: if (PlaybackSessions.episodeId == activeEpId) {
+                    runCatching {
+                        PlaybackSessions.current
+                            ?.player
+                            ?.playbackParameters
+                            ?.speed
+                    }.getOrNull() ?: 1f
+                } else {
+                    1f
+                },
         )
+    }
+    val updateSpeed: (Float) -> Unit = { value ->
+        speed = value
+        PlayerPrefs.setAnimeSpeed(speedAnimeKey, value)
     }
     var sleepDeadlineMs by rememberSaveable { mutableStateOf(0L) }
     var sleepAfterEpisode by rememberSaveable { mutableStateOf(false) }
@@ -866,7 +872,7 @@ fun PlayerScreen(
                 resize = resize,
                 onResize = { resize = it },
                 speed = speed,
-                onSpeed = { speed = it },
+                onSpeed = updateSpeed,
                 sleepDeadlineMs = sleepDeadlineMs,
                 sleepAfterEpisode = sleepAfterEpisode,
                 onSleepTimer = { deadline, afterEp ->
@@ -1693,7 +1699,7 @@ fun PlayerScreen(
             onDismiss = { showSpeed = false },
         ) { s ->
             showSpeed = false
-            speed = s
+            updateSpeed(s)
         }
 
         SleepTimerPanel(
