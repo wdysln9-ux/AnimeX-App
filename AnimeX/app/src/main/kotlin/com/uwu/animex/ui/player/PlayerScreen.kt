@@ -1738,7 +1738,7 @@ fun PlayerScreen(
                     onDismiss = { showSpeed = false },
                 ) { s ->
                     showSpeed = false
-                    speed = s
+                    updateSpeed(s)
                 }
             }
             if (showSleep) {
