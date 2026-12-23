@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -320,14 +321,32 @@ private fun HistoryTile(
                 overflow = TextOverflow.Ellipsis,
             )
             if (item.time.isNotBlank()) {
-                Text(
-                    if (item.likeCount > 0) "${item.time}  ♥ ${item.likeCount}" else item.time,
+                Row(
                     modifier = Modifier.padding(top = 2.dp),
-                    color = cs.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        item.time,
+                        color = cs.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (item.likeCount > 0) {
+                        Icon(
+                            Icons.Outlined.Favorite,
+                            contentDescription = null,
+                            modifier = Modifier.size(13.dp),
+                            tint = cs.onSurfaceVariant,
+                        )
+                        Text(
+                            item.likeCount.toString(),
+                            color = cs.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.size(12.dp))
