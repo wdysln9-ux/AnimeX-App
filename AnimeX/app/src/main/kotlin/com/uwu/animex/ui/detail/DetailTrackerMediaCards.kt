@@ -419,26 +419,14 @@ internal fun TrackerBackgroundCard(
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable(text) { mutableStateOf(false) }
-    var showTranslated by rememberSaveable(text) { mutableStateOf(false) }
     var translated by remember(text) { mutableStateOf(Translator.cached(text)) }
-    var translating by remember(text) { mutableStateOf(false) }
-    var translateFailed by remember(text) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, text) {
-        if (!showTranslated || translated != null) return@LaunchedEffect
-        translating = true
-        translateFailed = false
-        val result = Translator.toIndonesian(listOf(text)).firstOrNull()
-        if (result != null) {
-            translated = result
-        } else {
-            translateFailed = true
-            showTranslated = false
-        }
-        translating = false
+    LaunchedEffect(text) {
+        if (translated != null || text.isBlank()) return@LaunchedEffect
+        translated = Translator.toIndonesian(text)
     }
 
-    val shownText = if (showTranslated) translated ?: text else text
+    val shownText = translated ?: text
     var overflowing by remember(shownText) { mutableStateOf(false) }
     Surface(
         shape = InfoCardShape,
@@ -456,49 +444,13 @@ internal fun TrackerBackgroundCard(
                 onTextLayout = { if (!expanded && it.hasVisualOverflow) overflowing = true },
                 modifier = Modifier.padding(top = 8.dp),
             )
-            val showTranslateButton = expanded || !overflowing
             val showExpandButton = overflowing || expanded
-            if (showTranslateButton || showExpandButton) {
+            if (showExpandButton) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = if (showTranslateButton) 8.dp else 12.dp),
-                    horizontalArrangement = if (showTranslateButton) Arrangement.SpaceBetween else Arrangement.End,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (showTranslateButton) {
-                        TextButton(
-                            onClick =
-                                hapticClick {
-                                    if (translating) return@hapticClick
-                                    if (translateFailed) {
-                                        translateFailed = false
-                                        showTranslated = true
-                                    } else {
-                                        showTranslated = !showTranslated
-                                    }
-                                },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            if (translating) {
-                                AppLoadingIndicator(Modifier.size(18.dp))
-                            } else {
-                                Icon(
-                                    Icons.Outlined.Translate,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                when {
-                                    translating -> AppStrings.get(R.string.str_translating)
-                                    translateFailed -> AppStrings.get(R.string.str_failed_try_again)
-                                    showTranslated -> AppStrings.get(R.string.str_show_original_text)
-                                    else -> AppStrings.get(R.string.str_translate)
-                                },
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
                     if (showExpandButton) {
                         val rotation by animateFloatAsState(
                             targetValue = if (expanded) 180f else 0f,
