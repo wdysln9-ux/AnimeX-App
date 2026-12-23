@@ -114,11 +114,12 @@ class DiscussionViewModel private constructor(
                 var page = pager.initialPage + 1
                 while (true) {
                     val result = pager.loadPage(page, force = true)
+                    if (generation != pageGeneration) return@launch
                     total += result.size
                     if (result.size < DISCUSSION_PAGE_SIZE) break
                     page++
                 }
-                _totalCount.value = total
+                if (generation == pageGeneration) _totalCount.value = total
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
