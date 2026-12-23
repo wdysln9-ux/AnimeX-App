@@ -587,6 +587,7 @@ internal fun WatchMessage(
 @Composable
 internal fun CommentsPreviewCard(
     state: UiState<List<UserApi.Discussion>>,
+    totalCount: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -597,6 +598,7 @@ internal fun CommentsPreviewCard(
             is UiState.Ready -> state.value
             else -> emptyList()
         }
+    val displayedCount = totalCount ?: items.size
     val shape = RoundedCornerShape(14.dp)
     val motion = MaterialTheme.motionScheme
     Column(
@@ -611,7 +613,7 @@ internal fun CommentsPreviewCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                "Komentar (${items.size})",
+                "Komentar (${displayedCount})",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
@@ -716,6 +718,7 @@ internal fun EpisodeCommentsPanel(
     val snackbar = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
     val sending by viewModel.sending.collectAsStateWithLifecycle()
     val actionBusy by viewModel.actionBusy.collectAsStateWithLifecycle()
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
@@ -773,7 +776,7 @@ internal fun EpisodeCommentsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Komentar (${items.size})",
+                "Komentar (${displayedCount})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
