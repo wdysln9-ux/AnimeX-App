@@ -1104,7 +1104,7 @@ fun PlayerScreen(
                             chips = chips,
                             onPrev = if (showPrev) goPrev else null,
                             onNext = if (showNext) goNext else null,
-                            onPickEpisode = { switchTo(it, false) },
+                            onPickEpisode = { switchTo(it, false, false) },
                             onOpenAnime = onOpenAnime,
                             onNeedLogin = onNeedLogin,
                             onMetadataResolved = { epLbl, animeLbl, poster ->
@@ -1642,7 +1642,7 @@ fun PlayerScreen(
                     viewModel = viewModel,
                     onPick = {
                         showEpisodes = false
-                        switchTo(it, false)
+                        switchTo(it, false, false)
                     },
                     onDismiss = { showEpisodes = false },
                 )
