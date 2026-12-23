@@ -42,11 +42,12 @@ object CloudStreamEpisodeBridge {
     suspend fun findAnime(
         title: String,
         aliases: List<String> = emptyList(),
-        providers: List<String> = CloudStreamRuntime.providers().mapNotNull { it["name"] as? String },
+        providers: List<String> = emptyList(),
         minimumScore: Int = 45,
     ): List<CloudStreamTitleMatch> = withContext(Dispatchers.IO) {
         val queries = (listOf(title) + aliases).map(String::trim).filter(String::isNotBlank).distinct()
-        providers.flatMap { provider ->
+        val activeProviders = providers.ifEmpty { CloudStreamRuntime.providers().mapNotNull { it["name"] as? String } }
+        activeProviders.flatMap { provider ->
             queries.flatMap { query ->
                 runCatching { CloudStreamRuntime.search(provider, query) }.getOrDefault(emptyList())
                     .mapNotNull { item ->
