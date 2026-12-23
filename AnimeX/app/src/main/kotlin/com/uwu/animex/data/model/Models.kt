@@ -112,6 +112,8 @@ data class Episode(
     val id: String? = null,
     val index: String? = null,
     val title: String? = null,
+    @SerializedName(value = "overview", alternate = ["summary", "synopsis", "description"])
+    val overview: String? = null,
     val image: String? = null,
     val views: String? = null,
     val key_time: String? = null,
