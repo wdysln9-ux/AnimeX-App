@@ -118,6 +118,7 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
+import com.uwu.animex.cloudstream.CloudStreamEpisodeBridge
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
 import androidx.compose.ui.graphics.lerp as lerpColor
@@ -381,11 +382,6 @@ fun PlayerScreen(
     val rawState by viewModel.servers.collectAsStateWithLifecycle()
     val serversEpId by viewModel.serversEpId.collectAsStateWithLifecycle()
     val state: UiState<List<Server>> = if (serversEpId == activeEpId) rawState else UiState.Loading
-    val servers: List<Server> =
-        when (val s = state) {
-            is UiState.Ready -> s.value
-            else -> emptyList()
-        }
     val commentsViewModel: DiscussionViewModel =
         viewModel(
             factory = DiscussionViewModel.factory(activeEpId, DiscussionScope.Episode),
@@ -665,7 +661,7 @@ fun PlayerScreen(
 
         val activeUrl = if (PlaybackSessions.episodeId == activeEpId) PlaybackSessions.streamUrl else null
         val activeIdx = activeUrl?.let { u -> servers.indexOfFirst { it.link == u } }?.takeIf { it >= 0 }
-        return activeIdx ?: preferredIndex(servers)
+        return activeIdx ?: preferredIndex(allServers)
     }
 
     val openComment: () -> Unit = { showComments = true }
@@ -695,7 +691,7 @@ fun PlayerScreen(
         }
     }
 
-    val currentServer: Server? = if (servers.isEmpty()) null else servers[resolveSel(servers)]
+    val currentServer: Server? = if (allServers.isEmpty()) null else allServers[resolveSel(allServers)]
     val cs = MaterialTheme.colorScheme
 
     val closeCompletely: () -> Unit = {
@@ -730,7 +726,7 @@ fun PlayerScreen(
         streamError = null
         failedSel = failedSel - index
         sel = index
-        servers.getOrNull(index)?.let { picked ->
+        allServers.getOrNull(index)?.let { picked ->
             if (picked.isDirect && picked.qualityValue > 0) {
                 PlayerPrefs.setQuality(picked.qualityValue)
             }
@@ -963,7 +959,7 @@ fun PlayerScreen(
                 servers.isNotEmpty() &&
                 streamError == null &&
                 !PlayerPrefs.alwaysUseExternal.value -> {
-                val i = resolveSel(servers)
+                val i = resolveSel(allServers)
                 val sv = servers[i]
                 if (sv.isDirect) ExoTarget(sv.link.orEmpty(), sv.label(), i) else null
             }
@@ -1210,7 +1206,7 @@ fun PlayerScreen(
                                 )
                             }
                             is UiState.Ready -> {
-                                if (servers.isEmpty()) {
+                                if (allServers.isEmpty()) {
                                     PlayerLoadError(
                                         title = activeTitle,
                                         message = "Gak ada server yang bisa dipake",
@@ -1220,7 +1216,7 @@ fun PlayerScreen(
                                         minimized = isMinimizedVisual,
                                     )
                                 } else {
-                                    val idx = resolveSel(servers)
+                                    val idx = resolveSel(allServers)
                                     val server = servers[idx]
                                     val loadError = streamError
                                     if (loadError != null) {
@@ -1719,7 +1715,7 @@ fun PlayerScreen(
                 PlayerOptionPanel(
                     title = "Kualitas",
                     options = servers.map { it.label() },
-                    selected = resolveSel(servers),
+                    selected = resolveSel(allServers),
                     onDismiss = { showDialog = false },
                     onSelect = pickServer,
                 )
@@ -1752,7 +1748,7 @@ fun PlayerScreen(
             if (showDialog && servers.isNotEmpty()) {
                 QualitySheet(
                     servers = servers,
-                    selected = resolveSel(servers),
+                    selected = resolveSel(allServers),
                     onDismiss = { showDialog = false },
                     onSelect = pickServer,
                 )
