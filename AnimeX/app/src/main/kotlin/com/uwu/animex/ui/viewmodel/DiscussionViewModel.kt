@@ -36,6 +36,7 @@ private class DiscussionPager(
     var nextPage: Int = initialPage + 1
     var onReset: (() -> Unit)? = null
     var onFirstPage: ((Int) -> Unit)? = null
+    var onTotalCount: ((Int?) -> Unit)? = null
 
     suspend fun loadPage(
         page: Int,
@@ -52,7 +53,18 @@ private class DiscussionPager(
 
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()
+        if (scope == DiscussionScope.Episode && AnimeinAccountPrefs.enabled.value) {
+            val result = UserApi.episodeCommentPage(targetId, initialPage, force = force)
+            onFirstPage?.invoke(result.comments.size)
+            onTotalCount?.invoke(result.totalCount)
+            return result.comments
+        }
         return loadPage(initialPage, force = force).also { onFirstPage?.invoke(it.size) }
+    }
+
+    suspend fun refreshTotalCount(): Int? {
+        if (scope != DiscussionScope.Episode || !AnimeinAccountPrefs.enabled.value) return null
+        return UserApi.episodeCommentPage(targetId, initialPage, force = true).totalCount
     }
 
     suspend fun reloadLoadedPages(): List<UserApi.Discussion> {
@@ -98,41 +110,14 @@ class DiscussionViewModel private constructor(
     val loadMoreError: StateFlow<Boolean> = _loadMoreError.asStateFlow()
 
     private var loadMoreJob: Job? = null
-    private var totalCountJob: Job? = null
     private var pageGeneration: Long = 0L
 
     private val _totalCount = MutableStateFlow<Int?>(null)
     val totalCount: StateFlow<Int?> = _totalCount.asStateFlow()
 
-    private fun recountTotalComments(firstPageSize: Int? = null) {
-        if (scope != DiscussionScope.Episode) return
-        totalCountJob?.cancel()
-        val generation = pageGeneration
-        totalCountJob = viewModelScope.launch {
-            try {
-                var total = firstPageSize ?: pager.loadPage(pager.initialPage, force = true).size
-                var page = pager.initialPage + 1
-                while (true) {
-                    val result = pager.loadPage(page, force = true)
-                    if (generation != pageGeneration) return@launch
-                    total += result.size
-                    if (result.size < DISCUSSION_PAGE_SIZE) break
-                    page++
-                }
-                if (generation == pageGeneration) _totalCount.value = total
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // Leave the total unknown; a later refresh can retry.
-            }
-        }
-    }
-
     init {
         pager.onReset = {
             pageGeneration++
-            totalCountJob?.cancel()
-            totalCountJob = null
             _totalCount.value = null
             loadMoreJob?.cancel()
             loadMoreJob = null
@@ -142,8 +127,8 @@ class DiscussionViewModel private constructor(
         }
         pager.onFirstPage = { size ->
             _hasMore.value = scope != DiscussionScope.Cuplix && size >= DISCUSSION_PAGE_SIZE
-            if (scope == DiscussionScope.Episode) recountTotalComments(size)
         }
+        pager.onTotalCount = { count -> _totalCount.value = count }
         refresh(force = false)
     }
 
@@ -214,7 +199,7 @@ class DiscussionViewModel private constructor(
                 onSent()
                 val refreshed = pager.reloadLoadedPages()
                 updateReadyValue(refreshed)
-                if (scope == DiscussionScope.Episode) recountTotalComments()
+                if (scope == DiscussionScope.Episode) _totalCount.value = pager.refreshTotalCount()
                 val myUserId = UserSession.userId()
                 val latestId = postedId ?: refreshed.firstOrNull()?.id
                 DiscussionNotificationService.trackCommentedDiscussion(
@@ -490,7 +475,7 @@ class DiscussionViewModel private constructor(
                 action()
                 if (refreshAfter) {
                     reloadLoadedPages()
-                    if (scope == DiscussionScope.Episode) recountTotalComments()
+                    if (scope == DiscussionScope.Episode) _totalCount.value = pager.refreshTotalCount()
                 }
                 onSuccess()
             } catch (e: CancellationException) {
