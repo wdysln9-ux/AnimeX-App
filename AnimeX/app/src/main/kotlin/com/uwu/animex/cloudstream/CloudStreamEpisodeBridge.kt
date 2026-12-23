@@ -46,7 +46,11 @@ object CloudStreamEpisodeBridge {
         minimumScore: Int = 45,
     ): List<CloudStreamTitleMatch> = withContext(Dispatchers.IO) {
         val queries = (listOf(title) + aliases).map(String::trim).filter(String::isNotBlank).distinct()
-        val activeProviders = providers.ifEmpty { CloudStreamRuntime.providers().mapNotNull { it["name"] as? String } }
+        // Resolve the installed provider list on Dispatchers.IO as well; the runtime may
+        // need to initialize plugin metadata and must never block the Compose caller.
+        val activeProviders = providers.ifEmpty {
+            CloudStreamRuntime.providers().mapNotNull { it["name"] as? String }
+        }
         activeProviders.flatMap { provider ->
             queries.flatMap { query ->
                 runCatching { CloudStreamRuntime.search(provider, query) }.getOrDefault(emptyList())
