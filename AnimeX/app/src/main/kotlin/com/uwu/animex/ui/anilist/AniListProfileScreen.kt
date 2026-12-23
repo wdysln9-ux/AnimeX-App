@@ -3,6 +3,7 @@ package com.uwu.animex.ui.anilist
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,8 @@ import com.uwu.animex.ui.profile.ProfileInfo
 import com.uwu.animex.ui.profile.ProfileScaffold
 import com.uwu.animex.ui.profile.ProfileTabState
 import com.uwu.animex.ui.viewmodel.AniListProfileViewModel
+import com.uwu.animex.ui.settings.SwitchItem
+import com.uwu.animex.ui.settings.itemShape
 import java.util.Locale
 
 @Composable
@@ -48,6 +51,7 @@ fun AniListProfileScreen(
     val statsLoading by viewModel.statsLoading.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val pullRefreshing by viewModel.pullRefreshing.collectAsStateWithLifecycle()
+    val autoSync by AniList.autoSync.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 2 })
     val mainPagerState = rememberMainPagerState(pagerState)
@@ -141,6 +145,15 @@ fun AniListProfileScreen(
                     )
                 },
             ) {
+                SwitchItem(
+                    icon = Icons.Outlined.Sync,
+                    title = "Sinkronisasi otomatis",
+                    subtitle = "Otomatis perbarui progres menonton ke AniList",
+                    shape = itemShape(0, 1),
+                    checked = autoSync,
+                    enabled = true,
+                    onChange = AniList::updateAutoSync,
+                )
                 AniListStatsSection(
                     stats = u?.stats,
                     favourites = u?.favourites,
