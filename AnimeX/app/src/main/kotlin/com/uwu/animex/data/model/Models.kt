@@ -125,6 +125,8 @@ data class Server(
     val name: String? = null,
     val type: String? = null,
     val domain: String? = null,
+    val headers: Map<String, String> = emptyMap(),
+    val referer: String? = null,
 ) {
     val isDirect: Boolean
         get() {
