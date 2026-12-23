@@ -69,6 +69,7 @@
     <string name="settings_animein_profile_subtitle">Tap to view your Animein profile</string>
     <string name="settings_anilist_connect_subtitle">Sync your watch progress with your AniList</string>
     <string name="settings_sync_local">Local</string>
+    <string name="settings_anilist_auto_sync_subtitle">Automatically sync watched episodes and status changes to AniList.</string>
 
     <!-- Home settings -->
     <string name="settings_home_reorder">Arrange home sections</string>
