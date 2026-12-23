@@ -752,7 +752,7 @@ fun PlayerScreen(
         buildList {
             add(
                 WatchChip(Icons.Outlined.HighQuality, qualityChipLabel) {
-                    if (servers.size > 1) showDialog = true else showMessage("Kualitas lain belum tersedia")
+                    if (allServers.size > 1) showDialog = true else showMessage("Kualitas lain belum tersedia")
                 },
             )
             add(
@@ -844,7 +844,7 @@ fun PlayerScreen(
             },
             onStreamError = { err ->
                 if (PlayerPrefs.switchOnFailure.value) {
-                    tryNextServer(servers, fromIdx, err.toStreamMessage())
+                    tryNextServer(allServers, fromIdx, err.toStreamMessage())
                 } else {
                     streamError = err.toStreamMessage()
                 }
@@ -875,7 +875,7 @@ fun PlayerScreen(
                 onNext = goNext,
                 hasPrev = prevEp != null,
                 onPrev = goPrev,
-                hasSources = servers.size > 1,
+                hasSources = allServers.size > 1,
                 onSources = { showDialog = true },
                 hasEpisodes = curMovieId != null,
                 onEpisodes = { showEpisodes = true },
@@ -954,13 +954,13 @@ fun PlayerScreen(
     val exoTarget: ExoTarget? =
         when {
             liveUrl != null ->
-                ExoTarget(liveUrl, PlaybackSessions.subtitle, servers.indexOfFirst { it.link == liveUrl })
+                ExoTarget(liveUrl, PlaybackSessions.subtitle, allServers.indexOfFirst { it.link == liveUrl })
             state is UiState.Ready &&
-                servers.isNotEmpty() &&
+                allServers.isNotEmpty() &&
                 streamError == null &&
                 !PlayerPrefs.alwaysUseExternal.value -> {
                 val i = resolveSel(allServers)
-                val sv = servers[i]
+                val sv = allServers[i]
                 if (sv.isDirect) ExoTarget(sv.link.orEmpty(), sv.label(), i) else null
             }
             else -> null
@@ -1217,7 +1217,7 @@ fun PlayerScreen(
                                     )
                                 } else {
                                     val idx = resolveSel(allServers)
-                                    val server = servers[idx]
+                                    val server = allServers[idx]
                                     val loadError = streamError
                                     if (loadError != null) {
                                         PlayerLoadError(
@@ -1228,7 +1228,7 @@ fun PlayerScreen(
                                             compact = !fullscreen,
                                             minimized = isMinimizedVisual,
                                             extra = {
-                                                if (servers.size > 1) {
+                                                if (allServers.size > 1) {
                                                     TextButton(
                                                         onClick = hapticClick {
                                                             streamError = null
@@ -1287,7 +1287,7 @@ fun PlayerScreen(
                                         if (!isMinimizedVisual) {
                                             EmbedTopBar(
                                                 title = if (fullscreen) activeTitle else "",
-                                                showSources = servers.size > 1,
+                                                showSources = allServers.size > 1,
                                                 locked = locked,
                                                 onBack = topBarBackOrMinimize,
                                                 onSources = { showDialog = true },
@@ -1707,11 +1707,11 @@ fun PlayerScreen(
         }
 
         AnimatedVisibility(
-            visible = showDialog && servers.isNotEmpty() && fullscreen,
+            visible = showDialog && allServers.isNotEmpty() && fullscreen,
             enter = AppMotion.slideInEnd(),
             exit = AppMotion.slideOutEnd(),
         ) {
-            if (servers.isNotEmpty()) {
+            if (allServers.isNotEmpty()) {
                 PlayerOptionPanel(
                     title = "Kualitas",
                     options = servers.map { it.label() },
@@ -1745,9 +1745,9 @@ fun PlayerScreen(
                     showMessage(choice.message)
                 }
             }
-            if (showDialog && servers.isNotEmpty()) {
+            if (showDialog && allServers.isNotEmpty()) {
                 QualitySheet(
-                    servers = servers,
+                    servers = allServers,
                     selected = resolveSel(allServers),
                     onDismiss = { showDialog = false },
                     onSelect = pickServer,
