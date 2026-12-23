@@ -169,7 +169,7 @@ private fun HomeContent(
                 RandomPreviewPager(previewList, onOpen, onPlay)
             }
         }
-        layout.order.forEach { entry ->
+        layout.order.filterNot { it in layout.hidden }.forEach { entry ->
             when (entry) {
                 HomeSection.Cuplix ->
                     if (cuplixEnabled &&
