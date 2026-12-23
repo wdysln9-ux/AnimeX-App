@@ -567,6 +567,23 @@ fun PlayerScreen(
     LaunchedEffect(fullscreen) { if (fullscreen) PipHelper.updateSourceRect(activity, null) }
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
+    var preloadedNextFor by remember(activeEpId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(playerRef, activeEpId, nextEp) {
+        val player = playerRef ?: return@LaunchedEffect
+        val upcoming = nextEp ?: return@LaunchedEffect
+        val upcomingId = upcoming.id ?: return@LaunchedEffect
+        if (preloadedNextFor == upcomingId) return@LaunchedEffect
+
+        while (true) {
+            val duration = player.duration
+            if (duration > 0L && player.bufferedPosition >= duration) {
+                preloadedNextFor = upcomingId
+                viewModel.preloadServers(upcomingId)
+                break
+            }
+            delay(500)
+        }
+    }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
     var miniBuffering by remember { mutableStateOf(false) }
