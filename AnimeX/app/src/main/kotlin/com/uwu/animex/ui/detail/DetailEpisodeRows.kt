@@ -95,8 +95,14 @@ internal fun EpisodeRow(
                     ?.let { it <= malWatched } ?: false
             )
     val done = Progress.isDoneWatch(watch) || doneInMal
-    val originalTitle = meta?.title ?: ep.title
-    val overview = meta?.overview?.trim()?.takeIf { it.isNotEmpty() }
+    // Prefer AniZip/Tenrai metadata, but never let a blank metadata value hide
+    // the title or synopsis returned directly by the AnimeX episode API.
+    val originalTitle =
+        meta?.title?.trim()?.takeIf { it.isNotEmpty() }
+            ?: ep.title?.trim()?.takeIf { it.isNotEmpty() }
+    val overview =
+        meta?.overview?.trim()?.takeIf { it.isNotEmpty() }
+            ?: ep.overview?.trim()?.takeIf { it.isNotEmpty() }
     val canTranslate = overview != null || !originalTitle.isNullOrBlank()
 
     var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
