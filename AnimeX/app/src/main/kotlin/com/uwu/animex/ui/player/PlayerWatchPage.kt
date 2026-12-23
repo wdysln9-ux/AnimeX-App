@@ -85,6 +85,7 @@ import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -2060,6 +2061,8 @@ private fun EpisodeCommentsPanel(
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
     val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
     val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
+    val commentSort by viewModel.commentSort.collectAsStateWithLifecycle()
+    var sortMenuExpanded by remember { mutableStateOf(false) }
     val session by UserSession.user.collectAsStateWithLifecycle()
     val loggedIn = session?.isAuthenticated == true
     var draft by rememberSaveable { mutableStateOf("") }
@@ -2139,6 +2142,32 @@ private fun EpisodeCommentsPanel(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+            Box {
+                IconButton(onClick = hapticClick { sortMenuExpanded = true }) {
+                    Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = "Urutkan komentar")
+                }
+                DropdownMenu(
+                    expanded = sortMenuExpanded,
+                    onDismissRequest = { sortMenuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Terbaru") },
+                        trailingIcon = { if (commentSort == "new") Icon(Icons.Outlined.Check, contentDescription = null) },
+                        onClick = {
+                            sortMenuExpanded = false
+                            viewModel.setCommentSort("new")
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Terbaik") },
+                        trailingIcon = { if (commentSort == "top") Icon(Icons.Outlined.Check, contentDescription = null) },
+                        onClick = {
+                            sortMenuExpanded = false
+                            viewModel.setCommentSort("top")
+                        },
+                    )
+                }
+            }
             IconButton(onClick = hapticClick(block = onClose)) {
                 Icon(Icons.Outlined.Close, contentDescription = "Tutup komentar")
             }
