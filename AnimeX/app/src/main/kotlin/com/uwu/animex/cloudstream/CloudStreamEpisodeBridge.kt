@@ -1,5 +1,7 @@
 package com.uwu.animex.cloudstream
 
+import com.uwu.animex.data.model.Server
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.Normalizer
@@ -17,6 +19,27 @@ data class CloudStreamPlayableLink(
 
 /** Non-blocking app-facing API for matching anime and resolving CloudStream episode links. */
 object CloudStreamEpisodeBridge {
+    private val stagedSources = ConcurrentHashMap<String, List<Server>>()
+
+    fun stageSources(episodeId: String, sources: List<CloudStreamPlayableLink>) {
+        if (episodeId.isBlank()) return
+        val servers = sources.map { source ->
+            Server(
+                id = episodeId,
+                link = source.url,
+                quality = source.quality.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto",
+                name = "${source.provider} • ${source.name}",
+                type = if (source.isM3u8) "hls" else "direct",
+                domain = source.provider,
+                headers = source.headers,
+                referer = source.referer,
+            )
+        }.sortedByDescending { it.qualityValue }
+        if (servers.isNotEmpty()) stagedSources[episodeId] = servers
+    }
+
+    fun takeStagedSources(episodeId: String): List<Server>? = stagedSources.remove(episodeId)
+
     private fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")
