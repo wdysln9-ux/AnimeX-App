@@ -41,7 +41,8 @@ val secretSalt = "com.uwu.animex:v1"
 fun secret(
     env: String,
     prop: String,
-): String = (System.getenv(env) ?: localProps.getProperty(prop) ?: "").trim()
+    fallback: String = "",
+): String = (System.getenv(env) ?: localProps.getProperty(prop) ?: fallback).trim()
 
 fun mask(value: String): String {
     val key = secretSalt.toByteArray(Charsets.UTF_8)
@@ -138,7 +139,7 @@ android {
                     listOf(
                         "-DANIMEX_MASKED_SECRET_MY_ANIME_LIST=${mask(secret("MAL_KEY", "mal.key"))}",
                         "-DANIMEX_MASKED_SECRET_ANILIST=${mask(secret("ANILIST_KEY", "anilist.key"))}",
-                        "-DANIMEX_MASKED_SECRET_API_GATE=${mask(secret("API_GATE_URL", "api.gate"))}",
+                        "-DANIMEX_MASKED_SECRET_API_GATE=${mask(secret("API_GATE_URL", "api.gate", "https://gate.nextanimelist.com/"))}",
                     )
             }
         }
