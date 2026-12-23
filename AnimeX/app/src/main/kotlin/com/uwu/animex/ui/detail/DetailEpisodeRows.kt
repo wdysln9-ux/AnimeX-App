@@ -25,6 +25,8 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Error
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,11 +36,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,18 +101,26 @@ internal fun EpisodeRow(
     val done = Progress.isDoneWatch(watch) || doneInMal
     val originalTitle = meta?.title ?: ep.title
     val overview = meta?.overview?.trim()?.takeIf { it.isNotEmpty() }
-    val canTranslate = overview != null || !originalTitle.isNullOrBlank()
+    val canTranslate = overview != null || !meta?.title.isNullOrBlank()
+    val epKey = ep.id ?: "${ep.index}-${ep.title}"
 
+    var showTranslated by rememberSaveable(epKey) { mutableStateOf(false) }
     var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
-    var translatedTitle by remember(originalTitle) {
-        mutableStateOf(originalTitle?.let { Translator.cached(it.trim()) })
-    }
+    var translatedTitle by remember(
+        originalTitle,
+    ) { mutableStateOf(originalTitle?.let { Translator.cached(it.trim()) }) }
+    var translating by remember(overview, originalTitle) { mutableStateOf(false) }
+    var translateFailed by remember(overview, originalTitle) { mutableStateOf(false) }
 
-    LaunchedEffect(overview, originalTitle, canTranslate) {
-        if (!canTranslate) return@LaunchedEffect
+    LaunchedEffect(showTranslated, overview, originalTitle, canTranslate) {
+        if (!showTranslated || !canTranslate) return@LaunchedEffect
         val needTitle = !originalTitle.isNullOrBlank() && translatedTitle == null
         val needOverview = overview != null && translatedOverview == null
-        if (!needTitle && !needOverview) return@LaunchedEffect
+        if (!needTitle && !needOverview) {
+            return@LaunchedEffect
+        }
+        translating = true
+        translateFailed = false
 
         val results =
             Translator.toIndonesian(
@@ -122,9 +134,15 @@ internal fun EpisodeRow(
         val trOverview = if (needOverview) results.getOrNull(next) else translatedOverview
         if (trTitle != null) translatedTitle = trTitle
         if (trOverview != null) translatedOverview = trOverview
+        val failed = if (overview != null) trOverview == null else trTitle == null
+        if (failed) {
+            translateFailed = true
+            showTranslated = false
+        }
+        translating = false
     }
 
-    val shownTitle = translatedTitle ?: originalTitle
+    val shownTitle = if (showTranslated) translatedTitle ?: originalTitle else originalTitle
     val title =
         if (shownTitle.isNullOrBlank()) {
             "Episode ${ep.index.orEmpty()}"
@@ -248,12 +266,17 @@ internal fun EpisodeRow(
                     }
                 }
             }
-            if (!overview.isNullOrBlank()) {
-                Text(
-                    translatedOverview ?: overview,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp),
+            if (canTranslate) {
+                OverviewWithTranslate(
+                    text = overview?.let { if (showTranslated) translatedOverview ?: it else it },
+                    showTranslated = showTranslated,
+                    loading = translating,
+                    failed = translateFailed,
+                    onToggle = { showTranslated = !showTranslated },
+                    trailing =
+                        onDownload?.let { start ->
+                            @Composable { DownloadButton(download, onStart = start) }
+                        },
                 )
             }
         }
@@ -384,3 +407,53 @@ internal fun DownloadButton(
     }
 }
 
+@Composable
+private fun OverviewWithTranslate(
+    text: String?,
+    showTranslated: Boolean,
+    loading: Boolean,
+    failed: Boolean,
+    onToggle: () -> Unit,
+    trailing: (@Composable () -> Unit)?,
+) {
+    if (!text.isNullOrBlank()) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp),
+        )
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(end = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(
+            onClick =
+                hapticClick {
+                    if (loading) return@hapticClick
+                    onToggle()
+                },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+        ) {
+            if (loading) {
+                AppLoadingIndicator(Modifier.size(18.dp))
+            } else {
+                Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when {
+                    loading -> AppStrings.get(R.string.str_translating)
+                    failed -> AppStrings.get(R.string.str_failed_try_again)
+                    showTranslated -> AppStrings.get(R.string.str_show_original_text)
+                    else -> AppStrings.get(R.string.str_translate)
+                },
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        trailing?.invoke()
+    }
+}
