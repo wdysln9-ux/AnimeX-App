@@ -202,6 +202,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                     section = section,
                     index = index,
                     sections = sections,
+                    hidden = layout.hidden,
                     modifier = animateItemExpressive(),
                 )
             }
@@ -229,6 +230,7 @@ private fun HomeSectionRow(
     section: HomeSection,
     index: Int,
     sections: List<HomeSection>,
+    hidden: Set<HomeSection>,
     modifier: Modifier = Modifier,
 ) {
     val count = sections.size
@@ -251,9 +253,9 @@ private fun HomeSectionRow(
                 fontWeight = FontWeight.Normal,
                 color = cs.onSurface,
             )
-            IconButton(onClick = { HomeSectionPrefs.setHidden(section, section !in layout.hidden) }) {
+            IconButton(onClick = { HomeSectionPrefs.setHidden(section, section !in hidden) }) {
                 Icon(
-                    if (section in layout.hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    if (section in hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                     contentDescription = if (section in layout.hidden) "Tampilkan katalog" else "Sembunyikan katalog",
                     tint = if (section in layout.hidden) cs.onSurfaceVariant else cs.primary,
                 )
