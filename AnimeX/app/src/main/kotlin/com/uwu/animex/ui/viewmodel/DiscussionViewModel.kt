@@ -31,7 +31,7 @@ enum class DiscussionScope {
 private class DiscussionPager(
     private val targetId: String,
     private val scope: DiscussionScope,
-    var commentSort: String = "new",
+    var commentSort: String = "top",
 ) {
     val initialPage: Int = if (scope == DiscussionScope.Movie) 1 else 0
     var nextPage: Int = initialPage + 1
@@ -113,7 +113,7 @@ class DiscussionViewModel private constructor(
     private var loadMoreJob: Job? = null
     private var pageGeneration: Long = 0L
 
-    private val _commentSort = MutableStateFlow("new")
+    private val _commentSort = MutableStateFlow("top")
     val commentSort: StateFlow<String> = _commentSort.asStateFlow()
 
     private val _totalCount = MutableStateFlow<Int?>(null)
