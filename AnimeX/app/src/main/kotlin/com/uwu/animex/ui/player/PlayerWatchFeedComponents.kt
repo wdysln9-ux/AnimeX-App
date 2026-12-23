@@ -598,7 +598,6 @@ internal fun CommentsPreviewCard(
             is UiState.Ready -> state.value
             else -> emptyList()
         }
-    val displayedCount = totalCount ?: items.size
     val shape = RoundedCornerShape(14.dp)
     val motion = MaterialTheme.motionScheme
     Column(
@@ -613,7 +612,7 @@ internal fun CommentsPreviewCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                "Komentar (${displayedCount})",
+                totalCount?.let { "Komentar ($it)" } ?: "Komentar",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
