@@ -247,8 +247,8 @@ fun DetailScreen(
     var episodeSort by remember(id) {
         mutableStateOf(
             runCatching {
-                EpisodeSort.valueOf(sortPrefs.getString(id, null) ?: "Newest")
-            }.getOrDefault(EpisodeSort.Newest),
+                EpisodeSort.valueOf(sortPrefs.getString(id, null) ?: "Oldest")
+            }.getOrDefault(EpisodeSort.Oldest),
         )
     }
 
