@@ -469,7 +469,8 @@ fun PlayerScreen(
     var locked by rememberSaveable { mutableStateOf(false) }
     var resize by rememberSaveable { mutableStateOf(PlayerResize.Fit) }
 
-    var speed by rememberSaveable {
+    val speedAnimeId = curMovieId ?: activeEpId
+    var speed by rememberSaveable(speedAnimeId, activeEpId) {
         mutableStateOf(
             if (PlaybackSessions.episodeId == activeEpId) {
                 runCatching {
@@ -477,11 +478,14 @@ fun PlayerScreen(
                         ?.player
                         ?.playbackParameters
                         ?.speed
-                }.getOrNull() ?: 1f
+                }.getOrNull() ?: (PlayerPrefs.getAnimeSpeed(speedAnimeId) ?: 1f)
             } else {
-                1f
+                PlayerPrefs.getAnimeSpeed(speedAnimeId) ?: 1f
             },
         )
+    }
+    LaunchedEffect(speedAnimeId, speed) {
+        PlayerPrefs.setAnimeSpeed(speedAnimeId, speed)
     }
     var sleepDeadlineMs by rememberSaveable { mutableStateOf(0L) }
     var sleepAfterEpisode by rememberSaveable { mutableStateOf(false) }
