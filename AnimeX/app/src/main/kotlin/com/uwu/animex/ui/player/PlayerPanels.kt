@@ -165,13 +165,18 @@ internal fun SleepTimerPanel(
         exit = AppMotion.slideOutEnd(),
     ) {
         PlayerOptionPanel(
-            title = "Timer tidur",
+            title = AppStrings.get(R.string.str_sleep_timer),
             options = SLEEP_OPTIONS,
             selected = sleepSelectedIndex(deadlineMs, nowMs, afterEpisode),
             onDismiss = onDismiss,
         ) { index ->
             val choice = sleepSelection(index)
-            onSelect(choice.deadlineMs, choice.a@Composable
+            onSelect(choice.deadlineMs, choice.afterEpisode, choice.message)
+        }
+    }
+}
+
+@Composable
 internal fun VideoEffectPanel(
     visible: Boolean,
     selected: VideoEffectPreset,
@@ -199,11 +204,6 @@ internal val PlayerGlassFill = Color(0x78000000)
 internal val PlayerGlassPanelFill = Color(0xCC0A0A0D)
 internal val PlayerGlassHudFill = Color(0xB8000000)
 internal val PlayerGlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
-
-fterEpisode, choice.message)
-        }
-    }
-}
 
 @Composable
 internal fun overlayButtonColors() =
