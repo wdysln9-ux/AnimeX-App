@@ -23,6 +23,7 @@ enum class HomeSection(
     Today("today", { AppStrings.get(R.string.str_today_s_schedule) }),
     Waiting("waiting", { AppStrings.get(R.string.str_most_anticipated) }),
     Popular("popular", { AppStrings.get(R.string.str_popular) }),
+    Random("random", { "Random" }),
 
     ;
 
