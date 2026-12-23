@@ -5,13 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -19,33 +23,26 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.uwu.animex.cloudstream.CloudStreamPlugin
+import com.uwu.animex.cloudstream.CloudStreamRepository
+import com.uwu.animex.cloudstream.CloudStreamRepositoryManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private object CloudStreamSettingsStore {
     private const val FILE = "cloudstream_settings"
-    private const val KEY_REPOSITORIES = "repositories"
     private const val KEY_AUTO_RESOLVE = "auto_resolve"
-
-    fun repositories(context: Context): List<String> =
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-            .getStringSet(KEY_REPOSITORIES, emptySet())
-            .orEmpty()
-            .toList()
-            .sorted()
-
-    fun setRepositories(context: Context, values: List<String>) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-            .edit()
-            .putStringSet(KEY_REPOSITORIES, values.toSet())
-            .apply()
-    }
 
     fun autoResolve(context: Context): Boolean =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
@@ -62,13 +59,29 @@ private object CloudStreamSettingsStore {
 @Composable
 internal fun CloudStreamGroup() {
     val context = LocalContext.current
-    var repositories by remember {
-        mutableStateOf(CloudStreamSettingsStore.repositories(context))
-    }
+    val scope = rememberCoroutineScope()
+    val manager = remember(context) { CloudStreamRepositoryManager(context) }
     var autoResolve by remember {
         mutableStateOf(CloudStreamSettingsStore.autoResolve(context))
     }
     var showRepositories by rememberSaveable { mutableStateOf(false) }
+    var repositoryUrls by remember { mutableStateOf(manager.repositoryUrls()) }
+    var repositories by remember { mutableStateOf<List<CloudStreamRepository>>(emptyList()) }
+    var installedIds by remember { mutableStateOf(manager.installedIds()) }
+    var busy by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+
+    fun refreshRepositories() {
+        scope.launch {
+            busy = true
+            val result = runCatching { withContext(Dispatchers.IO) { manager.allRepositories() } }
+            repositories = result.getOrDefault(emptyList())
+            repositoryUrls = manager.repositoryUrls()
+            installedIds = manager.installedIds()
+            status = result.exceptionOrNull()?.message
+            busy = false
+        }
+    }
 
     SettingGroup(
         icon = Icons.Outlined.Cloud,
@@ -89,14 +102,17 @@ internal fun CloudStreamGroup() {
         )
         PrefItem(
             icon = Icons.Outlined.Cloud,
-            title = "Repository ekstensi",
-            subtitle = if (repositories.isEmpty()) "Belum ada repository" else "${repositories.size} repository ditambahkan",
+            title = "Repository & ekstensi",
+            subtitle = "${repositoryUrls.size} repository · ${installedIds.size} ekstensi terpasang",
             shape = itemShape(1, 2),
             container = itemContainer(),
             content = MaterialTheme.colorScheme.onSurface,
             badge = MaterialTheme.colorScheme.primary,
             badgeTint = MaterialTheme.colorScheme.onPrimary,
-            onClick = { showRepositories = true },
+            onClick = {
+                showRepositories = true
+                refreshRepositories()
+            },
         )
     }
 
@@ -105,15 +121,15 @@ internal fun CloudStreamGroup() {
         var error by rememberSaveable { mutableStateOf<String?>(null) }
 
         AlertDialog(
-            onDismissRequest = { showRepositories = false },
-            title = { Text("Repository CloudStream") },
+            onDismissRequest = { if (!busy) showRepositories = false },
+            title = { Text("CloudStream extensions") },
             text = {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        "Tambahkan alamat repository CloudStream untuk sumber ekstensi.",
+                        "Tambahkan repository CloudStream untuk mencari dan memasang provider .cs3.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -125,63 +141,138 @@ internal fun CloudStreamGroup() {
                         },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("URL repository") },
-                        placeholder = { Text("https://…") },
+                        label = { Text("URL repo.json") },
+                        placeholder = { Text("https://…/repo.json") },
                         isError = error != null,
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            enabled = !busy && newRepository.isNotBlank(),
+                            onClick = {
+                                val value = newRepository.trim()
+                                scope.launch {
+                                    busy = true
+                                    error = null
+                                    val result = runCatching {
+                                        withContext(Dispatchers.IO) { manager.addRepository(value) }
+                                    }
+                                    if (result.isSuccess) {
+                                        newRepository = ""
+                                        refreshRepositories()
+                                    } else {
+                                        error = result.exceptionOrNull()?.message ?: "Gagal membaca repository."
+                                    }
+                                    busy = false
+                                }
+                            },
+                        ) {
+                            Icon(Icons.Outlined.Add, contentDescription = null)
+                            Text("Tambah")
+                        }
+                        if (busy) CircularProgressIndicator(modifier = Modifier.padding(8.dp))
+                    }
                     error?.let {
                         Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
-                    if (repositories.isNotEmpty()) {
-                        Text("Repository tersimpan", style = MaterialTheme.typography.titleSmall)
-                        repositories.forEach { repository ->
+                    status?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+
+                    repositoryUrls.forEach { url ->
+                        val repository = repositories.firstOrNull { it.url == url }
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                Text(
-                                    repository,
-                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(repository?.name ?: url, style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        repository?.let { "${it.plugins.size} ekstensi tersedia" } ?: url,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 IconButton(
+                                    enabled = !busy,
                                     onClick = {
-                                        repositories = repositories - repository
-                                        CloudStreamSettingsStore.setRepositories(context, repositories)
+                                        manager.removeRepository(url)
+                                        repositoryUrls = manager.repositoryUrls()
+                                        repositories = repositories.filterNot { it.url == url }
                                     },
                                 ) {
                                     Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus repository")
                                 }
                             }
+                            repository?.plugins?.forEach { plugin ->
+                                PluginRow(
+                                    plugin = plugin,
+                                    installed = plugin.installId in installedIds,
+                                    enabled = !busy,
+                                    onInstall = {
+                                        scope.launch {
+                                            busy = true
+                                            status = null
+                                            val result = runCatching {
+                                                withContext(Dispatchers.IO) { manager.install(plugin) }
+                                            }
+                                            installedIds = manager.installedIds()
+                                            status = result.fold(
+                                                { "Berhasil memasang ${plugin.name}." },
+                                                { it.message ?: "Gagal memasang ${plugin.name}." },
+                                            )
+                                            busy = false
+                                        }
+                                    },
+                                    onUninstall = {
+                                        manager.uninstall(plugin)
+                                        installedIds = manager.installedIds()
+                                        status = "${plugin.name} dihapus."
+                                    },
+                                )
+                            }
                         }
+                    }
+                    if (repositoryUrls.isEmpty()) {
+                        Text("Belum ada repository. Tambahkan URL repo.json untuk mulai.")
                     }
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        val value = newRepository.trim()
-                        if (!value.startsWith("https://") && !value.startsWith("http://")) {
-                            error = "Masukkan URL repository yang valid."
-                        } else if (value in repositories) {
-                            error = "Repository tersebut sudah ditambahkan."
-                        } else {
-                            repositories = (repositories + value).sorted()
-                            CloudStreamSettingsStore.setRepositories(context, repositories)
-                            newRepository = ""
-                            error = null
-                        }
-                    },
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null)
-                    Text("Tambah")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRepositories = false }) {
-                    Text("Selesai")
-                }
+                TextButton(onClick = { if (!busy) showRepositories = false }) { Text("Selesai") }
             },
         )
+    }
+}
+
+@Composable
+private fun PluginRow(
+    plugin: CloudStreamPlugin,
+    installed: Boolean,
+    enabled: Boolean,
+    onInstall: () -> Unit,
+    onUninstall: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(plugin.name, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                listOfNotNull(plugin.language, plugin.types.joinToString().takeIf { it.isNotBlank() }).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(
+            enabled = enabled,
+            onClick = if (installed) onUninstall else onInstall,
+        ) {
+            Text(if (installed) "Hapus" else "Pasang")
+        }
     }
 }
