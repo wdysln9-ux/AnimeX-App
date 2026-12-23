@@ -57,6 +57,7 @@ internal object ApiTransport {
     private const val GATE_TTL_MS = 6 * 60 * 60 * 1000L
     private const val RESTORE_MAX_MS = 10 * 60 * 1000L
     private const val GATE_TIMEOUT_S = 15L
+    private const val DEFAULT_ALPHA_DOMAIN = "https://alpha-api.animein.net/"
 
     private val http: OkHttpClient get() = NetworkModule.apiClient
     private val gateHttp: OkHttpClient by lazy {
@@ -184,7 +185,7 @@ internal object ApiTransport {
                 runCatching { normalizeDomain(value) }.getOrNull()
             }
         savedStandardDomain = savedMain.orEmpty()
-        savedAlphaDomain = savedAlpha.orEmpty()
+        savedAlphaDomain = savedAlpha ?: DEFAULT_ALPHA_DOMAIN
         applyDomainOrder(storedChannel)
         hasSavedDomain = activeDomain.isNotBlank()
     }
@@ -715,6 +716,7 @@ internal object ApiTransport {
                 config.domainApiAlpha
                     ?.takeIf { it.isNotBlank() }
                     ?.let { runCatching { normalizeDomain(it) }.getOrNull() }
+                    ?: DEFAULT_ALPHA_DOMAIN
             val parsedMain =
                 config.domainApi
                     .takeIf { it.isNotBlank() }
