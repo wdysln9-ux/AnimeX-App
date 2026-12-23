@@ -122,6 +122,7 @@ internal fun ExoView(
     onEnded: () -> Unit,
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
     onStreamError: (PlaybackException) -> Unit = {},
+    requestHeaders: Map<String, String> = emptyMap(),
     overlay: @Composable (ExoPlayer) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -135,7 +136,7 @@ internal fun ExoView(
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
 
     val reusedSession =
-        remember(epId, url) {
+        remember(epId, url, requestHeaders) {
             val session = PlaybackSessions.current
             val existing = session?.player as? ExoPlayer
             val reusable =
@@ -162,6 +163,7 @@ internal fun ExoView(
                     OkHttpDataSource
                         .Factory(client)
                         .setUserAgent(browserUa)
+                        .setDefaultRequestProperties(requestHeaders)
                 val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
                 val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
                 val extractors =
