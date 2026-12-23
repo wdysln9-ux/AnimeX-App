@@ -51,6 +51,7 @@ internal fun EpisodeActionSheet(
     onToggleWatched: () -> Unit,
     onWatchedUpTo: () -> Unit,
     onDiscussion: (() -> Unit)? = null,
+    commentCount: Int? = null,
 ) {
     val sheetState =
         rememberBottomSheetState(
@@ -74,7 +75,9 @@ internal fun EpisodeActionSheet(
                         ),
                     )
                     if (onDiscussion != null) {
-                        add(Triple(Icons.Outlined.Forum, AppStrings.get(R.string.str_episode_comments), onDiscussion))
+                        val label = AppStrings.get(R.string.str_episode_comments)
+                        val countLabel = commentCount?.let { " ($it)" }.orEmpty()
+                        add(Triple(Icons.Outlined.Forum, label + countLabel, onDiscussion))
                     }
                     if (!watched) {
                         add(
