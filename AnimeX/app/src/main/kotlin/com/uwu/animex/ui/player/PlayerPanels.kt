@@ -125,7 +125,7 @@ internal fun speedChoices(): List<Float> =
     PlayerPrefs.speedPresets.value
         .mapNotNull { it.toFloatOrNull() }
         .sorted()
-        .ifEmpty { listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f) }
+        .ifEmpty { listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 4f) }
 
 @Composable
 internal fun SpeedPanel(
