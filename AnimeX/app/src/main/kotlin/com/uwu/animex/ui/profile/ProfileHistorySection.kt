@@ -321,7 +321,7 @@ private fun HistoryTile(
             )
             if (item.time.isNotBlank()) {
                 Text(
-                    item.time,
+                    if (item.likeCount > 0) "${item.time}  ♥ ${item.likeCount}" else item.time,
                     modifier = Modifier.padding(top = 2.dp),
                     color = cs.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
