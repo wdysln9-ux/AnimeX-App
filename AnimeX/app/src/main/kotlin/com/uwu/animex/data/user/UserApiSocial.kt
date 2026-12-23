@@ -17,6 +17,11 @@ import com.uwu.animex.data.tv.TvVoteCatalogPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+internal data class EpisodeCommentPage(
+    val comments: List<UserApi.Discussion>,
+    val totalCount: Int?,
+)
+
 internal object UserApiSocial {
     private val gson: Gson get() = UserApiCore.gson
 
@@ -146,16 +151,13 @@ internal object UserApiSocial {
         )
     }
 
-    suspend fun episodeCommentList(
+    suspend fun episodeCommentPage(
         episodeId: String,
         page: Int = 0,
         sort: String = "new",
         force: Boolean = false,
-    ): List<UserApi.Discussion> {
+    ): EpisodeCommentPage {
         val cacheKey = "${UserSession.userId() ?: "0"}:episode:$episodeId:$page:$sort"
-        if (!force) {
-            UserDiskCache.getDiscussions(cacheKey)?.let { return it }
-        }
         val root =
             request(
                 "GET",
@@ -168,7 +170,24 @@ internal object UserApiSocial {
                     ),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseList(root, UserApi.Discussion::class.java).also { UserDiskCache.putDiscussions(cacheKey, it) }
+        val data = dataOf(root) ?: root
+        val comments = parseList(root, UserApi.Discussion::class.java)
+        UserDiskCache.putDiscussions(cacheKey, comments)
+        return EpisodeCommentPage(
+            comments = comments,
+            totalCount = data.str("count")?.toIntOrNull(),
+        )
+    }
+
+    suspend fun episodeCommentList(
+        episodeId: String,
+        page: Int = 0,
+        sort: String = "new",
+        force: Boolean = false,
+    ): List<UserApi.Discussion> {
+        val cacheKey = "${UserSession.userId() ?: "0"}:episode:$episodeId:$page:$sort"
+        if (!force) UserDiskCache.getDiscussions(cacheKey)?.let { return it }
+        return episodeCommentPage(episodeId, page, sort, force).comments
     }
 
     suspend fun episodeCommentPost(
