@@ -244,6 +244,7 @@ fun PlayerChrome(
     val autoSkipEd by PlayerPrefs.autoSkipEd.collectAsStateWithLifecycle()
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
     var visible by remember(epId) { mutableStateOf(!hideControlsOnStart) }
+    var suppressInitialControls by remember(epId) { mutableStateOf(hideControlsOnStart) }
     var poke by remember { mutableIntStateOf(0) }
     val pillScroll = rememberScrollState()
     var sleepNow by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -457,10 +458,13 @@ fun PlayerChrome(
         }
     }
 
-    LaunchedEffect(isPlaying) { PipHelper.isPlaying = isPlaying }
+    LaunchedEffect(isPlaying) {
+        PipHelper.isPlaying = isPlaying
+        if (isPlaying) suppressInitialControls = false
+    }
 
-    LaunchedEffect(ended) { if (ended && !minimized && !hideControlsOnStart) visible = true }
-    LaunchedEffect(playWhenReady) { if (!playWhenReady && !minimized) visible = true }
+    LaunchedEffect(ended) { if (ended && !minimized && !suppressInitialControls) visible = true }
+    LaunchedEffect(playWhenReady) { if (!playWhenReady && !minimized && !suppressInitialControls) visible = true }
 
     LaunchedEffect(epId, dur, aniSkipEnabled) {
         if (!aniSkipEnabled) {
