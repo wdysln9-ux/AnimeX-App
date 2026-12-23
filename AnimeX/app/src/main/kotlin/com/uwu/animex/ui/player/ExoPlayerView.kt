@@ -43,7 +43,6 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
@@ -169,7 +168,7 @@ internal fun ExoView(
                         .Factory(client)
                         .setUserAgent(browserUa)
                 val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
-                val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+                val renderers = WsolaRenderersFactory(ctx).setEnableDecoderFallback(true)
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
