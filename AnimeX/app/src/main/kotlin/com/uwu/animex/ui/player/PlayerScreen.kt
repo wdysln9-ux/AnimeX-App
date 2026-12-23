@@ -574,12 +574,16 @@ fun PlayerScreen(
 
         while (true) {
             val duration = player.duration
-            if (duration > 0L && player.bufferedPosition >= duration) {
-                preloadedNextFor = upcomingId
-                viewModel.preloadServers(upcomingId)
-                break
+            if (duration > 0L) {
+                val playbackNearEnd = player.currentPosition >= (duration - 60_000L).coerceAtLeast(0L)
+                val bufferNearEnd = player.bufferedPosition >= (duration - 10_000L).coerceAtLeast(0L)
+                if (playbackNearEnd || bufferNearEnd) {
+                    preloadedNextFor = upcomingId
+                    viewModel.preloadServers(upcomingId)
+                    break
+                }
             }
-            delay(500)
+            delay(300)
         }
     }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
