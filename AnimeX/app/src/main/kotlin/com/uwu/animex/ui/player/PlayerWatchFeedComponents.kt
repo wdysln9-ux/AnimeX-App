@@ -611,7 +611,7 @@ internal fun CommentsPreviewCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                AppStrings.get(R.string.str_comments),
+                "Komentar (${items.size})",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
@@ -773,7 +773,7 @@ internal fun EpisodeCommentsPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                AppStrings.get(R.string.str_comments),
+                "Komentar (${items.size})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
