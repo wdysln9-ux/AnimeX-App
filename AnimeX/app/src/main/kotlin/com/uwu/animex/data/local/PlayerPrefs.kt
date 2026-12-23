@@ -1,7 +1,6 @@
 package com.uwu.animex.data.local
 
 import android.content.Context
-import com.uwu.animex.R
 import com.uwu.animex.core.storage.PrefKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,85 +9,32 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 enum class PlayerButton(
-    private val labelProvider: () -> String,
+    val label: String,
 ) {
-    LOCK({ AppStrings.get(R.string.str_lock) }),
-    EXTERNAL({ AppStrings.get(R.string.str_external) }),
-    ROTATE({ AppStrings.get(R.string.str_play) }),
-    RESIZE({ AppStrings.get(R.string.str_size) }),
-    SPEED({ AppStrings.get(R.string.str_speed) }),
-    SLEEP({ AppStrings.get(R.string.str_sleep_timer) }),
-    VIDEO_EFFECT({ AppStrings.get(R.string.str_video_effects) }),
-    QUALITY({ AppStrings.get(R.string.str_quality) }),
-    EPISODES({ AppStrings.get(R.string.str_episode) }),
-
-    ;
-
-    val label: String
-        get() = labelProvider()
+    LOCK("Kunci"),
+    EXTERNAL("Eksternal"),
+    ROTATE("Putar"),
+    RESIZE("Ukuran"),
+    SPEED("Kecepatan"),
+    SLEEP("Timer tidur"),
+    QUALITY("Kualitas"),
+    EPISODES("Episode"),
 }
 
 enum class PlayerOrientation(
-    private val labelProvider: () -> String,
+    val label: String,
     val activityInfo: Int,
 ) {
-    Free({ AppStrings.get(R.string.str_auto) }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
-    Portrait(
-        { AppStrings.get(R.string.str_portrait) },
-        android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT,
-    ),
-    Landscape({
-        AppStrings.get(R.string.str_landscape)
-    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
-    ReversePortrait({
-        AppStrings.get(R.string.str_reverse_portrait)
-    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
-    ReverseLandscape({
-        AppStrings.get(R.string.str_reverse_landscape)
-    }, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
-
-    ;
-
-    val label: String
-        get() = labelProvider()
-}
-
-enum class PlaybackBufferSize(
-    private val labelProvider: () -> String,
-    val multiplier: Int,
-) {
-    DEFAULT({ AppStrings.get(R.string.str_buffer_default) }, 1),
-    LOW({ AppStrings.get(R.string.str_buffer_low) }, 2),
-    MEDIUM({ AppStrings.get(R.string.str_buffer_medium) }, 4),
-    MAXIMUM({ AppStrings.get(R.string.str_buffer_maximum) }, 8),
-    ;
-
-    val label: String
-        get() = labelProvider()
-
-    fun scaleDurationMs(baseMs: Int): Int =
-        if (this == DEFAULT) {
-            baseMs
-        } else {
-            (baseMs.toLong() * multiplier).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-        }
-
-    fun targetBufferBytes(): Int? =
-        if (this == DEFAULT) {
-            null
-        } else {
-            val scaled = 32L * 1024L * 1024L * multiplier
-            scaled.coerceAtMost(MAX_BYTE_LIMIT.toLong()).toInt()
-        }
-
-    companion object {
-        private const val MAX_BYTE_LIMIT = 128 * 1024 * 1024
-    }
+    Free("Bebas aja", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED),
+    Portrait("Portrait", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT),
+    Landscape("Landscape", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
+    ReversePortrait("Portrait kebalik", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
+    ReverseLandscape("Landscape kebalik", android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
 }
 
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
-        setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0", "4.0")
+        setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0")
 
     @Volatile
     private var appContext: Context? = null
@@ -101,7 +47,6 @@ object PlayerPrefs {
             PlayerButton.EXTERNAL,
             PlayerButton.ROTATE,
             PlayerButton.SLEEP,
-            PlayerButton.VIDEO_EFFECT,
         )
 
     private val _hiddenButtons = MutableStateFlow<Set<PlayerButton>>(DEFAULT_HIDDEN_BUTTONS)
@@ -199,15 +144,6 @@ object PlayerPrefs {
     private val _autoSkipRecap = MutableStateFlow(false)
     val autoSkipRecap: StateFlow<Boolean> = _autoSkipRecap.asStateFlow()
 
-    private val _skipFiller = MutableStateFlow(false)
-    val skipFiller: StateFlow<Boolean> = _skipFiller.asStateFlow()
-
-    private val _videoEffect = MutableStateFlow("")
-    val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
-
-    private val _playbackBufferSize = MutableStateFlow(PlaybackBufferSize.DEFAULT)
-    val playbackBufferSize: StateFlow<PlaybackBufferSize> = _playbackBufferSize.asStateFlow()
-
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -249,12 +185,8 @@ object PlayerPrefs {
         _controlsTimeoutMs.value = sp.getInt(PrefKeys.Player.CONTROLS_TIMEOUT, 4_000)
         _displayVolPer.value = sp.getBoolean(PrefKeys.Player.DISPLAY_VOL_PER, true)
         _invertDuration.value = sp.getBoolean(PrefKeys.Player.INVERT_DURATION, false)
-        val savedSpeedPresets =
+        _speedPresets.value =
             sp.getStringSet(PrefKeys.Player.SPEED_PRESETS, DEFAULT_SPEED_PRESETS) ?: DEFAULT_SPEED_PRESETS
-        _speedPresets.value = savedSpeedPresets + "4.0"
-        if ("4.0" !in savedSpeedPresets) {
-            sp.edit().putStringSet(PrefKeys.Player.SPEED_PRESETS, _speedPresets.value).apply()
-        }
         _playerFullscreen.value = sp.getBoolean(PrefKeys.Player.PLAYER_FULLSCREEN, true)
         _reduceMotion.value = sp.getBoolean(PrefKeys.Player.REDUCE_MOTION, false)
         _alwaysUseExternal.value = sp.getBoolean(PrefKeys.Player.ALWAYS_EXTERNAL, false)
@@ -271,11 +203,6 @@ object PlayerPrefs {
         _autoSkipOp.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_OP, false)
         _autoSkipEd.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_ED, false)
         _autoSkipRecap.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, false)
-        _skipFiller.value = sp.getBoolean(PrefKeys.Player.SKIP_FILLER, false)
-        _videoEffect.value = sp.getString(PrefKeys.Player.VIDEO_EFFECT, "") ?: ""
-        val bufName = sp.getString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, PlaybackBufferSize.DEFAULT.name)
-        _playbackBufferSize.value =
-            PlaybackBufferSize.entries.firstOrNull { it.name == bufName } ?: PlaybackBufferSize.DEFAULT
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -367,17 +294,6 @@ object PlayerPrefs {
         edit { putStringSet(PrefKeys.Player.SPEED_PRESETS, valid) }
     }
 
-    fun getAnimeSpeed(animeId: String): Float? {
-        if (animeId.isBlank()) return null
-        val prefs = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE) ?: return null
-        return prefs.getFloat("anime_speed_$animeId", 1f).takeIf { it in 0.1f..5f }
-    }
-
-    fun setAnimeSpeed(animeId: String, value: Float) {
-        if (animeId.isBlank() || value !in 0.1f..5f) return
-        edit { putFloat("anime_speed_$animeId", value) }
-    }
-
     fun setPlayerFullscreen(value: Boolean) {
         _playerFullscreen.value = value
         edit { putBoolean(PrefKeys.Player.PLAYER_FULLSCREEN, value) }
@@ -459,19 +375,13 @@ object PlayerPrefs {
         edit { putBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, value) }
     }
 
-    fun setSkipFiller(value: Boolean) {
-        _skipFiller.value = value
-        edit { putBoolean(PrefKeys.Player.SKIP_FILLER, value) }
-    }
-
-    fun setVideoEffect(value: String) {
-        _videoEffect.value = value
-        edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
-    }
-
-    fun setPlaybackBufferSize(value: PlaybackBufferSize) {
-        _playbackBufferSize.value = value
-        edit { putString(PrefKeys.Player.PLAYBACK_BUFFER_SIZE, value.name) }
+    fun aniSkipSubmitterId(): String {
+        val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
+        val existing = sp?.getString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, null)?.takeIf { it.isNotBlank() }
+        if (existing != null) return existing
+        val generated = java.util.UUID.randomUUID().toString()
+        sp?.edit()?.putString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, generated)?.apply()
+        return generated
     }
 
     fun exportJson(): JSONObject =
@@ -506,9 +416,6 @@ object PlayerPrefs {
             .put("autoSkipOp", _autoSkipOp.value)
             .put("autoSkipEd", _autoSkipEd.value)
             .put("autoSkipRecap", _autoSkipRecap.value)
-            .put("skipFiller", _skipFiller.value)
-            .put("videoEffect", _videoEffect.value)
-            .put("playbackBufferSize", _playbackBufferSize.value.name)
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -552,13 +459,5 @@ object PlayerPrefs {
         if (o.has("autoSkipOp")) setAutoSkipOp(o.optBoolean("autoSkipOp"))
         if (o.has("autoSkipEd")) setAutoSkipEd(o.optBoolean("autoSkipEd"))
         if (o.has("autoSkipRecap")) setAutoSkipRecap(o.optBoolean("autoSkipRecap"))
-        if (o.has("skipFiller")) setSkipFiller(o.optBoolean("skipFiller"))
-        if (o.has("videoEffect")) setVideoEffect(o.optString("videoEffect"))
-        PlaybackBufferSize.entries
-            .firstOrNull {
-                it.name == o.optString(
-                    "playbackBufferSize",
-                )
-            }?.let(::setPlaybackBufferSize)
     }
 }

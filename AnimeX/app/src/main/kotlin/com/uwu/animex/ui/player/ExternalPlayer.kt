@@ -9,8 +9,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.core.os.BundleCompat
-import com.uwu.animex.R
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
@@ -93,7 +91,7 @@ object ExternalPlayer {
     ): Boolean {
         val showMessage: (String) -> Unit = onMessage ?: { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
         if (url.isBlank()) {
-            showMessage(AppStrings.get(R.string.str_video_link_is_empty))
+            showMessage("Link videonya kosong nih")
             return false
         }
         val pkg = PlayerPrefs.externalPackage.value
@@ -118,13 +116,13 @@ object ExternalPlayer {
         } catch (_: Exception) {
             try {
                 intent.setPackage(null)
-                val chooser = Intent.createChooser(intent, AppStrings.get(R.string.str_open_with))
+                val chooser = Intent.createChooser(intent, "Buka pake")
                 if (needsUriReadGrant(uri.scheme)) chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 launcher.launch(chooser)
                 History.commit(epId)
                 true
             } catch (_: Exception) {
-                showMessage(AppStrings.get(R.string.str_no_external_player_found))
+                showMessage("Gak nemu player eksternal")
                 false
             }
         }

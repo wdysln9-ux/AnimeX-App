@@ -2,50 +2,74 @@
 
 package com.uwu.animex.ui.player
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.OrientationEventListener
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Tab
+import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,7 +78,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,15 +89,18 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
-import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AniSkip
 import com.uwu.animex.data.api.AniSkipActionResult
@@ -82,41 +108,138 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.SimilarMovie
 import com.uwu.animex.data.api.SimilarRepo
-import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
-import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
-import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.local.ThemeMode
+import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
+import androidx.compose.ui.graphics.lerp as lerpColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.UiState
+import com.uwu.animex.ui.common.floatingTabBarSpace
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.player.PipHelper
-import com.uwu.animex.ui.theme.GlassStyle
-import com.uwu.animex.ui.theme.barGlass
 import com.uwu.animex.ui.theme.rememberAppDarkTheme
-import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.viewmodel.DiscussionScope
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.lerp as lerpColor
+
+private const val AUTO_NEXT_SECONDS = 5
+
+val MiniPlayerBarHeight = 68.dp
+val MiniPlayerDockedSpace = 76.dp
+
+private val FloatingMiniWidth = 212.dp
+private val FloatingMiniVideoHeight = 119.dp
+private val FloatingMiniBarHeight = 37.dp
+private val FloatingMiniTotalHeight = FloatingMiniVideoHeight + FloatingMiniBarHeight
+
+internal tailrec fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }
+
+private fun setFullscreen(
+    activity: Activity?,
+    on: Boolean,
+) {
+    activity ?: return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        activity.window.attributes =
+            activity.window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    if (on) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+            }
+    }
+    val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+    if (on) {
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+    } else {
+        controller.show(WindowInsetsCompat.Type.systemBars())
+    }
+}
+
+private fun applyPlayerOrientation(
+    activity: Activity?,
+    on: Boolean,
+) {
+    activity ?: return
+    activity.requestedOrientation =
+        if (on) PlayerPrefs.defaultOrientation.value.activityInfo else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+}
+
+private class ExoTarget(
+    val url: String,
+    val subtitle: String,
+    val idx: Int,
+)
+
+internal fun Server.label(): String {
+    val source = "AnimeX"
+    return listOfNotNull(source, quality).joinToString(" ") + if (isDirect) "" else " · Embed"
+}
+
+@Composable
+fun PlayerHost(
+    hasFloatingBottomBar: Boolean,
+    hidden: Boolean = false,
+    onOpenAnime: (String) -> Unit,
+    onNeedLogin: () -> Unit,
+) {
+    val req = MiniPlayerController.request ?: return
+    val expanded = MiniPlayerController.expanded
+    val bottomClearance =
+        if (hasFloatingBottomBar) {
+            floatingTabBarSpace() + 8.dp
+        } else {
+            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp
+        }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = if (hidden) 0f else 1f },
+    ) {
+        if (!hidden || PlaybackSessions.current != null) {
+            PlayerScreen(
+                epId = req.epId,
+                title = req.title,
+                movieId = req.movieId,
+                epIndex = req.epIndex,
+                startAtMs = req.startAtMs,
+                requestNonce = req.nonce,
+                expanded = expanded,
+                miniBottomClearance = bottomClearance,
+                onMinimize = { MiniPlayerController.minimize() },
+                onExpand = { MiniPlayerController.expand() },
+                onBack = { MiniPlayerController.close() },
+                onOpenAnime = onOpenAnime,
+                onNeedLogin = onNeedLogin,
+            )
+        }
+    }
+}
 
 @Composable
 fun PlayerScreen(
@@ -128,11 +251,9 @@ fun PlayerScreen(
     onBack: () -> Unit,
     onOpenAnime: (String) -> Unit = {},
     onNeedLogin: () -> Unit = {},
-    onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
     requestNonce: Long = 0L,
     expanded: Boolean = true,
     miniBottomClearance: Dp = 16.dp,
-    miniBackdrop: LayerBackdrop? = null,
     onMinimize: (() -> Unit)? = null,
     onExpand: (() -> Unit)? = null,
     viewModel: PlayerViewModel = viewModel(factory = PlayerViewModel.factory(epId), key = "player"),
@@ -151,22 +272,9 @@ fun PlayerScreen(
     var showNext by remember { mutableStateOf(false) }
     var showPrev by remember { mutableStateOf(false) }
 
-    val skipFiller by PlayerPrefs.skipFiller.collectAsStateWithLifecycle()
-    val episodeFlags by viewModel.episodeFlags.collectAsStateWithLifecycle()
-    var nextCanonEp by remember(curEpId) { mutableStateOf<Episode?>(null) }
-    var skipFillerDismissed by remember(curEpId) { mutableStateOf(false) }
-    val aniZip by viewModel.aniZip.collectAsStateWithLifecycle()
-    val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
-    val artworkOverride = curMovieId?.trim()?.takeIf { it.isNotEmpty() }?.let { artworkOverrides[it] }
-    LaunchedEffect(curMovieId) {
-        viewModel.loadAniZip(curMovieId)
-        viewModel.loadEpisodeFlags(curMovieId)
-    }
-
     var nextLookup by remember { mutableStateOf<Api.NextEpisodeLookup>(Api.NextEpisodeLookup.Unknown) }
-    LaunchedEffect(curEpId, curMovieId, curIndex, skipFiller, episodeFlags) {
+    LaunchedEffect(curEpId, curMovieId, curIndex) {
         nextEp = null
-        nextCanonEp = null
         nextLookup = Api.NextEpisodeLookup.Unknown
         val mId = curMovieId
         if (mId != null && curIndex != null) {
@@ -175,41 +283,8 @@ fun PlayerScreen(
                     Api.lookupNextEpisode(mId, curIndex, requireServers = false)
                 }.getOrDefault(Api.NextEpisodeLookup.Unknown)
 
-            var candidate =
-                when (val lookup = nextLookup) {
-                    is Api.NextEpisodeLookup.Exists -> lookup.episode
-                    is Api.NextEpisodeLookup.NoNext -> null
-                    is Api.NextEpisodeLookup.Unknown -> runSuspendCatching {
-                        Api.nextEpisode(
-                            mId,
-                            curIndex,
-                        )
-                    }.getOrNull()
-                }
-
-            val curIsFiller = episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull())
-            if ((skipFiller || curIsFiller) && candidate != null && episodeFlags.filler.isNotEmpty()) {
-                var canon = candidate
-                var hops = 0
-                while (canon != null && episodeFlags.isFiller(canon.index?.trim()?.toIntOrNull()) && hops < 100) {
-                    val nextAfter = runSuspendCatching { Api.nextEpisode(mId, canon.index) }.getOrNull()
-                    if (nextAfter == null || nextAfter.id == canon.id) {
-                        canon = null
-                        break
-                    }
-                    canon = nextAfter
-                    hops++
-                }
-                if (curIsFiller) {
-                    nextCanonEp = canon
-                }
-                if (skipFiller) {
-                    candidate = canon
-                    nextLookup =
-                        if (canon != null) Api.NextEpisodeLookup.Exists(canon) else Api.NextEpisodeLookup.NoNext
-                }
-            }
-            nextEp = candidate
+            nextEp = runSuspendCatching { Api.nextEpisode(mId, curIndex) }.getOrNull()
+                ?: (nextLookup as? Api.NextEpisodeLookup.Exists)?.episode
         }
         showNext = nextEp != null
 
@@ -341,7 +416,6 @@ fun PlayerScreen(
     val fullscreen = expanded && (isLandscape || inPip)
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
-    val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var manualLock by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(inPip) {
@@ -408,9 +482,7 @@ fun PlayerScreen(
 
     LaunchedEffect(expanded, appDarkTheme) {
         val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-        val lightBars = if (expanded) false else !appDarkTheme
-        controller?.isAppearanceLightStatusBars = lightBars
-        controller?.isAppearanceLightNavigationBars = lightBars
+        controller?.isAppearanceLightStatusBars = if (expanded) false else !appDarkTheme
         if (!expanded) {
             setFullscreen(activity, false)
             activity?.window?.let { w ->
@@ -428,16 +500,13 @@ fun PlayerScreen(
         PipHelper.updateParams(activity)
         onDispose {
             val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
-            val sysNight =
-                (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-                    Configuration.UI_MODE_NIGHT_YES
+            val sysNight = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             val isDark = when (Appearance.settings.value.mode) {
                 ThemeMode.SYSTEM -> sysNight
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
             controller?.isAppearanceLightStatusBars = !isDark
-            controller?.isAppearanceLightNavigationBars = !isDark
             activity?.window?.let { w ->
                 w.attributes =
                     w.attributes.apply {
@@ -461,16 +530,12 @@ fun PlayerScreen(
     var showEpisodes by rememberSaveable { mutableStateOf(false) }
     var showSpeed by rememberSaveable { mutableStateOf(false) }
     var showSleep by rememberSaveable { mutableStateOf(false) }
-    var showVideoEffect by rememberSaveable { mutableStateOf(false) }
-    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
-    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showComments by rememberSaveable { mutableStateOf(false) }
     var showDescription by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var resize by rememberSaveable { mutableStateOf(PlayerResize.Fit) }
 
-    val speedAnimeId = curMovieId ?: activeEpId
-    var speed by rememberSaveable(speedAnimeId, activeEpId) {
+    var speed by rememberSaveable {
         mutableStateOf(
             if (PlaybackSessions.episodeId == activeEpId) {
                 runCatching {
@@ -478,14 +543,11 @@ fun PlayerScreen(
                         ?.player
                         ?.playbackParameters
                         ?.speed
-                }.getOrNull() ?: (PlayerPrefs.getAnimeSpeed(speedAnimeId) ?: 1f)
+                }.getOrNull() ?: 1f
             } else {
-                PlayerPrefs.getAnimeSpeed(speedAnimeId) ?: 1f
+                1f
             },
         )
-    }
-    LaunchedEffect(speedAnimeId, speed) {
-        PlayerPrefs.setAnimeSpeed(speedAnimeId, speed)
     }
     var sleepDeadlineMs by rememberSaveable { mutableStateOf(0L) }
     var sleepAfterEpisode by rememberSaveable { mutableStateOf(false) }
@@ -508,7 +570,6 @@ fun PlayerScreen(
             showDialog = false
             showSpeed = false
             showSleep = false
-            showVideoEffect = false
             locked = false
         }
     }
@@ -516,34 +577,50 @@ fun PlayerScreen(
     LaunchedEffect(fullscreen) { if (fullscreen) PipHelper.updateSourceRect(activity, null) }
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
+    var miniPlayWhenReady by remember { mutableStateOf(true) }
+    var miniEnded by remember { mutableStateOf(false) }
+    var miniBuffering by remember { mutableStateOf(false) }
+    var miniPos by remember { mutableLongStateOf(0L) }
+    var miniBuffered by remember { mutableLongStateOf(0L) }
+    var miniDur by remember { mutableLongStateOf(0L) }
 
-    PlayerRefreshRateEffect(
-        playerRef = playerRef,
-        expanded = expanded,
-        fullscreen = fullscreen,
-    )
+    DisposableEffect(playerRef) {
+        val p = playerRef ?: return@DisposableEffect onDispose {}
+        miniPlayWhenReady = p.playWhenReady
+        miniEnded = p.playbackState == Player.STATE_ENDED
+        miniBuffering = p.playbackState == Player.STATE_BUFFERING
+        miniPos = p.currentPosition.coerceAtLeast(0L)
+        miniBuffered = p.bufferedPosition.coerceAtLeast(0L)
+        miniDur = p.duration.coerceAtLeast(0L)
+        val listener =
+            object : Player.Listener {
+                override fun onPlayWhenReadyChanged(
+                    playWhenReady: Boolean,
+                    reason: Int,
+                ) {
+                    miniPlayWhenReady = playWhenReady
+                }
 
-    PlayerDiscordRpcEffect(
-        playerRef = playerRef,
-        activeTitle = activeTitle,
-        curIndex = curIndex,
-        aniZip = aniZip,
-        artworkOverride = artworkOverride,
-    )
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    miniEnded = playbackState == Player.STATE_ENDED
+                    miniBuffering = playbackState == Player.STATE_BUFFERING
+                    miniDur = p.duration.coerceAtLeast(0L)
+                }
+            }
+        p.addListener(listener)
+        onDispose { p.removeListener(listener) }
+    }
 
-    val miniSnapshot = rememberMiniPlayerSnapshot(playerRef = playerRef, expanded = expanded)
-
-    val activeServerId =
-        servers
-            .getOrNull(sel)
-            ?.id
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-    PlayerServerUsageReportEffect(
-        playerRef = playerRef,
-        activeEpId = activeEpId,
-        activeServerId = activeServerId,
-    )
+    LaunchedEffect(playerRef, expanded) {
+        val p = playerRef ?: return@LaunchedEffect
+        if (expanded) return@LaunchedEffect
+        while (true) {
+            miniPos = p.currentPosition.coerceAtLeast(0L)
+            miniBuffered = p.bufferedPosition.coerceAtLeast(0L)
+            miniDur = p.duration.coerceAtLeast(0L)
+            delay(400)
+        }
+    }
 
     fun toggleMiniPlayback() {
         val p = playerRef ?: PlaybackSessions.current?.player ?: return
@@ -607,7 +684,7 @@ fun PlayerScreen(
             streamError = null
             sel = next
         } else {
-            streamError = reason ?: AppStrings.get(R.string.str_all_servers_failed_to_play)
+            streamError = reason ?: "Semua server gagal diputar nih"
         }
     }
 
@@ -615,12 +692,12 @@ fun PlayerScreen(
     val cs = MaterialTheme.colorScheme
 
     val closeCompletely: () -> Unit = {
-        val _ = runCatching { playerRef?.pause() }
+        runCatching { playerRef?.pause() }
         onBack()
     }
     val minimizeOrClose: () -> Unit = {
         if (supportsMiniPlayer) {
-            onMinimize()
+            onMinimize?.invoke()
         } else {
             closeCompletely()
         }
@@ -633,7 +710,6 @@ fun PlayerScreen(
         when {
             showSpeed -> showSpeed = false
             showSleep -> showSleep = false
-            showVideoEffect -> showVideoEffect = false
             showDialog -> showDialog = false
             showEpisodes -> showEpisodes = false
             showComments -> showComments = false
@@ -658,38 +734,22 @@ fun PlayerScreen(
     val openExternalCurrent: () -> Unit = {
         val link = currentServer?.takeIf { it.isDirect }?.link.orEmpty()
         if (link.isBlank()) {
-            showMessage(AppStrings.get(R.string.str_source_not_ready_yet))
+            showMessage("Sumber belum siap")
         } else {
             playerRef?.pause()
             ExternalPlayer.open(ctx, chipExternalLauncher, activeEpId, link, activeTitle, showMessage)
         }
     }
 
-    val qualityChipLabel = currentServer?.quality?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_quality)
+    val qualityChipLabel = currentServer?.quality?.takeIf { it.isNotBlank() } ?: "Kualitas"
     val sleepChipLabel = sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode)
     val sleepActive = sleepDeadlineMs > 0L || sleepAfterEpisode
 
     val chips =
         buildList {
             add(
-                WatchChip(
-                    icon = Icons.Outlined.HighQuality,
-                    label = qualityChipLabel,
-                    menu = {
-                        QualityGlassMenu(
-                            expanded = showDialog && servers.isNotEmpty() && !fullscreen && expanded,
-                            servers = servers,
-                            selected = resolveSel(servers),
-                            onDismiss = { showDialog = false },
-                            onSelect = pickServer,
-                        )
-                    },
-                ) {
-                    if (servers.size > 1) {
-                        showDialog = true
-                    } else {
-                        showMessage(AppStrings.get(R.string.str_no_other_qualities_available_yet))
-                    }
+                WatchChip(Icons.Outlined.HighQuality, qualityChipLabel) {
+                    if (servers.size > 1) showDialog = true else showMessage("Kualitas lain belum tersedia")
                 },
             )
             add(
@@ -697,16 +757,6 @@ fun PlayerScreen(
                     icon = Icons.Outlined.Speed,
                     label = speedLabel(speed),
                     highlighted = speed != 1f,
-                    menu = {
-                        SpeedGlassMenu(
-                            expanded = showSpeed && !fullscreen && expanded,
-                            speed = speed,
-                            onDismiss = { showSpeed = false },
-                        ) { s ->
-                            showSpeed = false
-                            speed = s
-                        }
-                    },
                 ) { showSpeed = true },
             )
             add(
@@ -714,54 +764,10 @@ fun PlayerScreen(
                     icon = Icons.Outlined.Bedtime,
                     label = sleepChipLabel,
                     highlighted = sleepActive,
-                    menu = {
-                        SleepTimerGlassMenu(
-                            expanded = showSleep && !fullscreen && expanded,
-                            deadlineMs = sleepDeadlineMs,
-                            nowMs = sleepNow,
-                            afterEpisode = sleepAfterEpisode,
-                            onDismiss = { showSleep = false },
-                        ) { choice ->
-                            showSleep = false
-                            sleepDeadlineMs = choice.deadlineMs
-                            sleepAfterEpisode = choice.afterEpisode
-                            showMessage(choice.message)
-                        }
-                    },
                 ) { showSleep = true },
             )
-            if (VideoEffectsSupported) {
-                val effectChipLabel =
-                    if (videoEffect == VideoEffectPreset.OFF) {
-                        AppStrings.get(R.string.str_video_effects)
-                    } else {
-                        videoEffect.label
-                    }
-                add(
-                    WatchChip(
-                        icon =
-                            if (videoEffect == VideoEffectPreset.OFF) {
-                                Icons.Outlined.AutoFixHigh
-                            } else {
-                                videoEffect.icon()
-                            },
-                        label = effectChipLabel,
-                        highlighted = videoEffect != VideoEffectPreset.OFF,
-                        menu = {
-                            VideoEffectGlassMenu(
-                                expanded = showVideoEffect && !fullscreen && expanded,
-                                selected = videoEffect,
-                                onDismiss = { showVideoEffect = false },
-                            ) { preset ->
-                                PlayerPrefs.setVideoEffect(preset.id)
-                                showVideoEffect = false
-                            }
-                        },
-                    ) { showVideoEffect = true },
-                )
-            }
             add(
-                WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, AppStrings.get(R.string.str_external)) {
+                WatchChip(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
                     openExternalCurrent()
                 },
             )
@@ -875,10 +881,9 @@ fun PlayerScreen(
                 onEpisodes = { showEpisodes = true },
                 onBack = topBarBackOrMinimize,
                 epId = activeEpId,
-                onComment = if (animeinAccountEnabled) openComment else null,
+                onComment = openComment,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
-                onOpenVideoEffect = { showVideoEffect = true },
                 compact = !fullscreen,
                 minimized = isMinimizedVisual,
                 onToggleFullscreen = { toggleFullscreen() },
@@ -895,7 +900,7 @@ fun PlayerScreen(
                     if (supportsMiniPlayer && !fullscreen) {
                         { shouldMin ->
                             if (shouldMin || expandAnim.value < 0.72f) {
-                                onMinimize()
+                                onMinimize?.invoke()
                                 animScope.launch {
                                     expandAnim.animateTo(
                                         0f,
@@ -941,47 +946,6 @@ fun PlayerScreen(
                         }
                     }
                 },
-                posterUrl =
-                    artworkOverride?.poster?.takeIf { it.isNotBlank() }
-                        ?: MiniPlayerController.currentPoster?.takeIf { it.isNotBlank() }
-                        ?: artworkOverride?.cover?.takeIf { it.isNotBlank() },
-                epIndex = curIndex,
-                epTitle =
-                    curIndex?.trim()?.toIntOrNull()?.let { epNum ->
-                        aniZip
-                            ?.episodes
-                            ?.get(epNum)
-                            ?.title
-                            ?.trim()
-                            ?.takeIf { it.isNotBlank() }
-                    },
-                nextEpLabel =
-                    nextEp?.let { nxt ->
-                        val epLbl = nxt.index?.takeIf { it.isNotBlank() }?.let {
-                            AppStrings.get(R.string.nobar_episode_label, it)
-                        }
-                        val nxtTitle =
-                            nxt.index?.trim()?.toIntOrNull()?.let { epNum ->
-                                aniZip
-                                    ?.episodes
-                                    ?.get(epNum)
-                                    ?.title
-                                    ?.trim()
-                                    ?.takeIf { it.isNotBlank() }
-                            } ?: nxt.title?.trim()?.takeIf { it.isNotBlank() }
-                        buildString {
-                            append(AppStrings.get(R.string.nobar_next_up))
-                            epLbl?.let {
-                                append(" · ")
-                                append(it)
-                            }
-                            nxtTitle?.takeIf { !it.equals(epLbl, ignoreCase = true) }?.let {
-                                append(" · ")
-                                append(it)
-                            }
-                        }
-                    },
-                qualityLabel = qualityChipLabel,
             )
         }
     }
@@ -1002,7 +966,7 @@ fun PlayerScreen(
         }
 
     val density = LocalDensity.current
-    val statusBarTop = stableStatusBarTopPadding()
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenW = maxWidth
@@ -1032,10 +996,7 @@ fun PlayerScreen(
                 floatXAnim.snapTo((screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx))
                 floatYAnim.snapTo(maxFloatY)
             } else if (floatPosInitialized) {
-                val clampedX = floatXAnim.value.coerceIn(
-                    marginPx,
-                    (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx),
-                )
+                val clampedX = floatXAnim.value.coerceIn(marginPx, (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx))
                 val clampedY = floatYAnim.value.coerceIn(minFloatY, maxFloatY)
                 floatXAnim.snapTo(clampedX)
                 floatYAnim.snapTo(clampedY)
@@ -1062,16 +1023,16 @@ fun PlayerScreen(
         val containerY = if (fullscreen) 0.dp else lerp(miniTargetY, 0.dp, expandFrac)
         val containerW = if (fullscreen) screenW else lerp(miniTargetW, screenW, expandFrac)
         val containerH = if (fullscreen) screenH else lerp(miniTargetH, screenH, expandFrac)
-        val containerCorner = if (fullscreen) 0.dp else lerp(MiniPlayerCardCorner, 0.dp, expandFrac)
-        val containerElevation = if (fullscreen) 0.dp else lerp(12.dp, 0.dp, expandFrac)
+        val containerCorner = if (fullscreen) 0.dp else lerp(16.dp, 0.dp, expandFrac)
+        val containerElevation = if (fullscreen) 0.dp else lerp(10.dp, 0.dp, expandFrac)
 
         val videoExpandedH = if (fullscreen) screenH else screenW * 9f / 16f
         val videoExpandedY = if (fullscreen) 0.dp else statusBarTop
-        val videoMiniX = MiniPlayerVideoInset
-        val videoMiniY = MiniPlayerVideoInset
-        val videoMiniW = if (miniFloating) FloatingMiniVideoWidth else DockedMiniVideoWidth
-        val videoMiniH = if (miniFloating) FloatingMiniVideoHeight else DockedMiniVideoHeight
-        val videoMiniCorner = MiniPlayerVideoCorner
+        val videoMiniX = if (miniFloating) 0.dp else 4.dp
+        val videoMiniY = if (miniFloating) 0.dp else 4.dp
+        val videoMiniW = if (miniFloating) FloatingMiniWidth else 108.dp
+        val videoMiniH = if (miniFloating) FloatingMiniVideoHeight else 60.dp
+        val videoMiniCorner = if (miniFloating) 0.dp else 12.dp
 
         val curVideoX = if (fullscreen) 0.dp else lerp(videoMiniX, 0.dp, expandFrac)
         val curVideoY = if (fullscreen) 0.dp else lerp(videoMiniY, videoExpandedY, expandFrac)
@@ -1104,20 +1065,10 @@ fun PlayerScreen(
         }
 
         val shape = RoundedCornerShape(containerCorner)
-        val miniGlassStyle = resolveGlassStyle(miniBackdrop, appearance.barEffect)
-        val miniGlassActive =
-            !fullscreen && expandFrac < 0.05f && miniGlassStyle != GlassStyle.Flat && miniBackdrop != null
-        val miniTonalBtnContainer =
-            if (miniGlassActive) cs.onSurface.copy(alpha = 0.12f) else cs.surfaceContainerHighest
         Surface(
-            color =
-                when {
-                    fullscreen -> Color.Black
-                    miniGlassActive -> Color.Transparent
-                    else -> lerpColor(cs.surfaceContainerHigh, cs.background, expandFrac)
-                },
+            color = if (fullscreen) Color.Black else lerpColor(cs.surfaceContainerHigh, cs.background, expandFrac),
             shape = shape,
-            shadowElevation = if (miniGlassActive) 0.dp else containerElevation,
+            shadowElevation = containerElevation,
             modifier =
                 Modifier
                     .offset {
@@ -1126,20 +1077,7 @@ fun PlayerScreen(
                             with(density) { containerY.roundToPx() },
                         )
                     }.size(containerW, containerH)
-                    .then(
-                        if (miniGlassActive) {
-                            Modifier.barGlass(
-                                style = miniGlassStyle,
-                                backdrop = miniBackdrop,
-                                shape = shape,
-                                container = cs.surfaceContainerHigh,
-                                drawFlatBackground = false,
-                                strokeCornerRadius = containerCorner,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    ).graphicsLayer { alpha = dismissFade },
+                    .graphicsLayer { alpha = dismissFade },
         ) {
             Box(Modifier.fillMaxSize()) {
                 if (!fullscreen && expandFrac > 0.01f) {
@@ -1169,8 +1107,8 @@ fun PlayerScreen(
                             uploadDate = curUploadDate,
                             playerViewModel = viewModel,
                             commentsViewModel = commentsViewModel,
-                            commentsOpen = showComments && animeinAccountEnabled,
-                            onOpenComments = { if (animeinAccountEnabled) showComments = true },
+                            commentsOpen = showComments,
+                            onOpenComments = { showComments = true },
                             onCloseComments = { showComments = false },
                             descriptionOpen = showDescription,
                             onOpenDescription = { showDescription = true },
@@ -1181,9 +1119,6 @@ fun PlayerScreen(
                             onPickEpisode = { switchTo(it, false) },
                             onOpenAnime = onOpenAnime,
                             onNeedLogin = onNeedLogin,
-                            onOpenProfile = onOpenProfile,
-                            currentPositionMs = { playerRef?.currentPosition?.coerceAtLeast(0L) ?: 0L },
-                            durationMs = { playerRef?.duration?.coerceAtLeast(0L) ?: 0L },
                             onMetadataResolved = { epLbl, animeLbl, poster ->
                                 MiniPlayerController.syncMetadata(
                                     epId = activeEpId,
@@ -1228,11 +1163,7 @@ fun PlayerScreen(
                             UiState.Loading ->
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     if (isMinimizedVisual && !MiniPlayerController.currentPoster.isNullOrBlank()) {
-                                        Poster(
-                                            MiniPlayerController.currentPoster,
-                                            Modifier.fillMaxSize(),
-                                            radius = 0.dp,
-                                        )
+                                        Poster(MiniPlayerController.currentPoster, Modifier.fillMaxSize(), radius = 0.dp)
                                     }
                                     if (PlayerPrefs.showLoadingCircle.value) {
                                         AppLoadingIndicator(
@@ -1256,13 +1187,7 @@ fun PlayerScreen(
                                                         Icons.Outlined.KeyboardArrowDown
                                                     },
                                                     contentDescription =
-                                                        if (fullscreen) {
-                                                            AppStrings.get(
-                                                                R.string.str_back,
-                                                            )
-                                                        } else {
-                                                            AppStrings.get(R.string.str_minimize_to_mini_player)
-                                                        },
+                                                        if (fullscreen) "Balik" else "Kecilkan ke mini player",
                                                     tint = Color.White,
                                                 )
                                             }
@@ -1272,7 +1197,7 @@ fun PlayerScreen(
                             is UiState.Error -> {
                                 PlayerLoadError(
                                     title = activeTitle,
-                                    message = AppStrings.get(R.string.fmt_failed_to_load, s.msg),
+                                    message = "Yah gagal load: ${s.msg}",
                                     onRetry = { retryServers() },
                                     onBack = topBarBackOrMinimize,
                                     compact = !fullscreen,
@@ -1283,7 +1208,7 @@ fun PlayerScreen(
                                 if (servers.isEmpty()) {
                                     PlayerLoadError(
                                         title = activeTitle,
-                                        message = AppStrings.get(R.string.str_no_available_servers),
+                                        message = "Gak ada server yang bisa dipake",
                                         onRetry = { retryServers() },
                                         onBack = topBarBackOrMinimize,
                                         compact = !fullscreen,
@@ -1310,7 +1235,7 @@ fun PlayerScreen(
                                                             showDialog = true
                                                         },
                                                         shapes = ButtonDefaults.shapes(),
-                                                    ) { Text(AppStrings.get(R.string.str_choose_another_server)) }
+                                                    ) { Text("Pilih server lain") }
                                                 }
                                             },
                                         )
@@ -1346,16 +1271,10 @@ fun PlayerScreen(
                                                 }
                                             }
                                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                Text(
-                                                    AppStrings.get(R.string.str_opening_external_player),
-                                                    color = Color.White,
-                                                )
+                                                Text("Buka player eksternal dulu…", color = Color.White)
                                             }
                                         }
                                     } else {
-                                        LaunchedEffect(activeEpId, curMovieId) {
-                                            History.commit(activeEpId, curMovieId)
-                                        }
                                         WebEmbed(server.link.orEmpty())
                                         if (locked && !isMinimizedVisual) {
                                             Box(
@@ -1373,13 +1292,7 @@ fun PlayerScreen(
                                                 onSources = { showDialog = true },
                                                 onLock = { locked = it },
                                                 showLock = fullscreen,
-                                                onComment = if (fullscreen &&
-                                                    animeinAccountEnabled
-                                                ) {
-                                                    openComment
-                                                } else {
-                                                    null
-                                                },
+                                                onComment = if (fullscreen) openComment else null,
                                                 compact = !fullscreen,
                                             )
                                         }
@@ -1390,25 +1303,31 @@ fun PlayerScreen(
                     }
 
                     if (!isMinimizedVisual) {
-                        val fillerTarget = nextCanonEp
-                        PlayerQuickActionPills(
-                            fullscreen = fullscreen,
-                            autoNextSeconds = autoNext,
-                            showSkipFiller =
-                                !skipFillerDismissed &&
-                                    fillerTarget != null &&
-                                    episodeFlags.isFiller(curIndex?.trim()?.toIntOrNull()),
-                            fillerTargetIndex = fillerTarget?.index.orEmpty(),
-                            onPlayFillerTarget = {
-                                if (fillerTarget != null) {
-                                    nextEp = fillerTarget
-                                    goNext()
-                                }
-                            },
-                            onDismissSkipFiller = { skipFillerDismissed = true },
-                            onPlayAutoNext = { goNext() },
-                            onCancelAutoNext = { autoNext = null },
-                        )
+                        autoNext?.let { n ->
+                            Row(
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .then(if (fullscreen) Modifier.safeDrawingPadding() else Modifier)
+                                    .padding(end = 12.dp, bottom = if (fullscreen) 132.dp else 44.dp)
+                                    .background(Color(0xCC000000), RoundedCornerShape(24.dp))
+                                    .padding(start = 16.dp, end = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    if (fullscreen) "Episode berikutnya mulai dalam $n…" else "Lanjut dalam $n…",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                TextButton(
+                                    onClick = hapticClick { goNext() },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text("Putar") }
+                                TextButton(
+                                    onClick = hapticClick { autoNext = null },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text("Batal") }
+                            }
+                        }
                     }
                 }
 
@@ -1422,97 +1341,455 @@ fun PlayerScreen(
                         MiniPlayerController.currentAnimeTitle.ifBlank {
                             activeTitle.substringBeforeLast(" - Ep ", activeTitle)
                         }
-                    val epBadge = if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading
 
-                    MiniPlayerOverlay(
-                        miniFloating = miniFloating,
-                        miniAlpha = miniAlpha,
-                        miniGlassActive = miniGlassActive,
-                        containerCorner = containerCorner,
-                        animeSub = animeSub,
-                        epBadge = epBadge,
-                        miniPos = miniSnapshot.positionMs,
-                        miniBuffered = miniSnapshot.bufferedMs,
-                        miniDur = miniSnapshot.durationMs,
-                        miniBuffering = miniSnapshot.buffering,
-                        miniEnded = miniSnapshot.ended,
-                        miniPlayWhenReady = miniSnapshot.playWhenReady,
-                        showNext = showNext,
-                        miniTonalBtnContainer = miniTonalBtnContainer,
-                        collapseDistPx = collapseDistPx,
-                        screenWPx = screenWPx,
-                        floatWPx = floatWPx,
-                        marginPx = marginPx,
-                        minFloatY = minFloatY,
-                        maxFloatY = maxFloatY,
-                        expandAnim = expandAnim,
-                        floatXAnim = floatXAnim,
-                        floatYAnim = floatYAnim,
-                        dismissDragX = { dismissDragX },
-                        dismissDragY = { dismissDragY },
-                        onDismissDragXChange = { dismissDragX = it },
-                        onDismissDragYChange = { dismissDragY = it },
-                        animScope = animScope,
-                        onExpand = onExpand,
-                        onTogglePlayback = { toggleMiniPlayback() },
-                        onNext = { goNext() },
-                        onClose = { closeCompletely() },
-                    )
+                    if (!miniFloating) {
+                        val dismissYThreshold = with(density) { 52.dp.toPx() }
+                        val dismissXThreshold = with(density) { 96.dp.toPx() }
+                        val expandYThreshold = with(density) { 64.dp.toPx() }
+
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = miniAlpha }
+                                .pointerInput(collapseDistPx) {
+                                    var mode = 0
+                                    var accX = 0f
+                                    var accY = 0f
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            mode = 0
+                                            accX = 0f
+                                            accY = 0f
+                                        },
+                                        onDragEnd = {
+                                            when (mode) {
+                                                1 -> {
+                                                    if (-accY > expandYThreshold || expandAnim.value > 0.25f) {
+                                                        onExpand?.invoke()
+                                                        animScope.launch {
+                                                            expandAnim.animateTo(
+                                                                1f,
+                                                                spring(
+                                                                    dampingRatio = 0.88f,
+                                                                    stiffness = Spring.StiffnessMediumLow,
+                                                                ),
+                                                            )
+                                                        }
+                                                    } else {
+                                                        animScope.launch { expandAnim.animateTo(0f) }
+                                                    }
+                                                }
+                                                2 -> {
+                                                    val shouldDismiss = dismissDragY > dismissYThreshold
+                                                    dismissDragY = 0f
+                                                    if (shouldDismiss) closeCompletely()
+                                                }
+                                                3 -> {
+                                                    val shouldDismiss = abs(dismissDragX) > dismissXThreshold
+                                                    dismissDragX = 0f
+                                                    if (shouldDismiss) closeCompletely()
+                                                }
+                                            }
+                                            mode = 0
+                                        },
+                                        onDragCancel = {
+                                            dismissDragX = 0f
+                                            dismissDragY = 0f
+                                            if (mode == 1) animScope.launch { expandAnim.animateTo(0f) }
+                                            mode = 0
+                                        },
+                                        onDrag = { change, amount ->
+                                            change.consume()
+                                            accX += amount.x
+                                            accY += amount.y
+                                            if (mode == 0 && (abs(accX) > 12f || abs(accY) > 12f)) {
+                                                mode =
+                                                    if (abs(accX) > abs(accY)) {
+                                                        3
+                                                    } else if (accY < 0f) {
+                                                        1
+                                                    } else {
+                                                        2
+                                                    }
+                                            }
+                                            when (mode) {
+                                                1 -> {
+                                                    val f = (-accY / collapseDistPx).coerceIn(0f, 1f)
+                                                    animScope.launch { expandAnim.snapTo(f) }
+                                                }
+                                                2 -> dismissDragY = accY.coerceAtLeast(0f)
+                                                3 -> dismissDragX = accX
+                                            }
+                                        },
+                                    )
+                                }.clickable(
+                                    onClick = hapticClick { onExpand?.invoke() },
+                                ),
+                        ) {
+                            Row(
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(start = 118.dp, end = 4.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(
+                                    Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Text(
+                                        epHeading,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = cs.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        animeSub,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(true) },
+                                    modifier = Modifier.size(34.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Tab,
+                                        contentDescription = "Mode mengambang",
+                                        tint = cs.onSurface,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = hapticClick { toggleMiniPlayback() },
+                                    modifier = Modifier.size(38.dp),
+                                ) {
+                                    if (miniBuffering) {
+                                        AppLoadingIndicator(Modifier.size(18.dp))
+                                    } else {
+                                        Icon(
+                                            when {
+                                                miniEnded -> Icons.Outlined.Replay
+                                                miniPlayWhenReady -> Icons.Outlined.Pause
+                                                else -> Icons.Outlined.PlayArrow
+                                            },
+                                            contentDescription = "Putar atau jeda",
+                                            tint = cs.onSurface,
+                                            modifier = Modifier.size(24.dp),
+                                        )
+                                    }
+                                }
+
+                                if (showNext) {
+                                    IconButton(
+                                        onClick = hapticClick { goNext() },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Outlined.SkipNext,
+                                            contentDescription = "Episode berikutnya",
+                                            tint = cs.onSurface,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                }
+
+                                IconButton(
+                                    onClick = hapticClick { closeCompletely() },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Tutup mini player",
+                                        tint = cs.onSurface,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+
+                            if (miniDur > 0L) {
+                                val pFrac = (miniPos.toFloat() / miniDur).coerceIn(0f, 1f)
+                                val bFrac = (miniBuffered.toFloat() / miniDur).coerceIn(0f, 1f)
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .height(2.5.dp)
+                                        .background(cs.onSurface.copy(alpha = 0.12f)),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(bFrac)
+                                            .background(cs.onSurface.copy(alpha = 0.24f)),
+                                    )
+                                    Box(
+                                        Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(pFrac)
+                                            .background(cs.primary),
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = miniAlpha }
+                                .pointerInput(screenWPx, minFloatY, maxFloatY) {
+                                    detectDragGestures(
+                                        onDragEnd = {
+                                            val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
+                                            val snapX =
+                                                if (floatXAnim.value + floatWPx / 2f < screenWPx / 2f) {
+                                                    marginPx
+                                                } else {
+                                                    rightX
+                                                }
+                                            animScope.launch {
+                                                floatXAnim.animateTo(
+                                                    snapX,
+                                                    spring(
+                                                        dampingRatio = 0.8f,
+                                                        stiffness = Spring.StiffnessMediumLow,
+                                                    ),
+                                                )
+                                            }
+                                        },
+                                    ) { change, amount ->
+                                        change.consume()
+                                        val rightX = (screenWPx - floatWPx - marginPx).coerceAtLeast(marginPx)
+                                        val nextX = (floatXAnim.value + amount.x).coerceIn(marginPx, rightX)
+                                        val nextY = (floatYAnim.value + amount.y).coerceIn(minFloatY, maxFloatY)
+                                        animScope.launch {
+                                            floatXAnim.snapTo(nextX)
+                                            floatYAnim.snapTo(nextY)
+                                        }
+                                    }
+                                },
+                        ) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(FloatingMiniVideoHeight)
+                                    .clickable(onClick = hapticClick { onExpand?.invoke() }),
+                            )
+
+                            Row(
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .height(FloatingMiniBarHeight)
+                                    .background(cs.surfaceContainerHighest)
+                                    .padding(start = 10.dp, end = 2.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    if (!curIndex.isNullOrBlank()) "Ep $curIndex" else epHeading,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .clickable(onClick = hapticClick { onExpand?.invoke() }),
+                                )
+
+                                IconButton(
+                                    onClick = hapticClick { PlayerPrefs.setMiniPlayerFloating(false) },
+                                    modifier = Modifier.size(30.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.ViewAgenda,
+                                        contentDescription = "Mode bar bawah",
+                                        tint = cs.onSurface,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = hapticClick { toggleMiniPlayback() },
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        when {
+                                            miniEnded -> Icons.Outlined.Replay
+                                            miniPlayWhenReady -> Icons.Outlined.Pause
+                                            else -> Icons.Outlined.PlayArrow
+                                        },
+                                        contentDescription = "Putar atau jeda",
+                                        tint = cs.onSurface,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = hapticClick { closeCompletely() },
+                                    modifier = Modifier.size(30.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Close,
+                                        contentDescription = "Tutup",
+                                        tint = cs.onSurface,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            }
+
+                            if (miniDur > 0L) {
+                                val pFrac = (miniPos.toFloat() / miniDur).coerceIn(0f, 1f)
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .height(2.5.dp)
+                                        .background(cs.onSurface.copy(alpha = 0.15f)),
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxHeight()
+                                            .fillMaxWidth(pFrac)
+                                            .background(cs.primary),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        PlayerFullscreenOverlays(
-            expanded = expanded,
-            fullscreen = fullscreen,
-            animeinAccountEnabled = animeinAccountEnabled,
-            curMovieId = curMovieId,
-            curEpId = curEpId,
-            curIndex = curIndex,
-            activeTitle = activeTitle,
-            viewModel = viewModel,
-            commentsViewModel = commentsViewModel,
-            showEpisodes = showEpisodes,
-            onDismissEpisodes = { showEpisodes = false },
-            onPickEpisode = {
-                showEpisodes = false
-                switchTo(it, false)
-            },
-            showComments = showComments,
-            onDismissComments = { showComments = false },
-            onOpenProfile = onOpenProfile,
-            showEndSuggestions = showEndSuggestions,
-            similar = similar,
-            similarLoading = similarLoading,
-            onOpenAnime = onOpenAnime,
-            onDismissEndSuggestions = { showEndSuggestions = false },
-            showSpeed = showSpeed,
+        AnimatedVisibility(
+            visible = showEpisodes && curMovieId != null && fullscreen,
+            enter = AppMotion.slideInEnd(),
+            exit = AppMotion.slideOutEnd(),
+        ) {
+            val mId = curMovieId
+            if (mId != null) {
+                EpisodePanel(
+                    movieId = mId,
+                    currentEpId = curEpId,
+                    currentIndex = curIndex,
+                    viewModel = viewModel,
+                    onPick = {
+                        showEpisodes = false
+                        switchTo(it, false)
+                    },
+                    onDismiss = { showEpisodes = false },
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = showComments && fullscreen,
+            enter = AppMotion.slideInEnd(),
+            exit = AppMotion.slideOutEnd(),
+        ) {
+            CommentsPanel(
+                viewModel = commentsViewModel,
+                onDismiss = { showComments = false },
+            )
+        }
+
+        if (showEndSuggestions && expanded) {
+            EndSuggestions(
+                animeTitle = activeTitle.substringBeforeLast(" - Ep ", activeTitle),
+                movies = similar,
+                loading = similarLoading,
+                onOpen = onOpenAnime,
+                onDismiss = { showEndSuggestions = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        SpeedPanel(
+            visible = showSpeed && fullscreen,
             speed = speed,
-            onDismissSpeed = { showSpeed = false },
-            onSelectSpeed = { s ->
-                showSpeed = false
-                speed = s
-            },
-            showSleep = showSleep,
-            sleepDeadlineMs = sleepDeadlineMs,
-            sleepNow = sleepNow,
-            sleepAfterEpisode = sleepAfterEpisode,
-            onDismissSleep = { showSleep = false },
-            onApplySleep = { deadlineMs, afterEpisode, message ->
-                showSleep = false
-                sleepDeadlineMs = deadlineMs
-                sleepAfterEpisode = afterEpisode
-                showMessage(message)
-            },
-            showVideoEffect = showVideoEffect,
-            videoEffect = videoEffect,
-            onDismissVideoEffect = { showVideoEffect = false },
-            showQualityDialog = showDialog,
-            servers = servers,
-            selectedServerIndex = if (servers.isNotEmpty()) resolveSel(servers) else 0,
-            onDismissQualityDialog = { showDialog = false },
-            onSelectServer = pickServer,
-            snackbar = snackbar,
-        )
+            onDismiss = { showSpeed = false },
+        ) { s ->
+            showSpeed = false
+            speed = s
+        }
+
+        SleepTimerPanel(
+            visible = showSleep && fullscreen,
+            deadlineMs = sleepDeadlineMs,
+            nowMs = sleepNow,
+            afterEpisode = sleepAfterEpisode,
+            onDismiss = { showSleep = false },
+        ) { deadlineMs, afterEpisode, message ->
+            showSleep = false
+            sleepDeadlineMs = deadlineMs
+            sleepAfterEpisode = afterEpisode
+            showMessage(message)
+        }
+
+        AnimatedVisibility(
+            visible = showDialog && servers.isNotEmpty() && fullscreen,
+            enter = AppMotion.slideInEnd(),
+            exit = AppMotion.slideOutEnd(),
+        ) {
+            if (servers.isNotEmpty()) {
+                PlayerOptionPanel(
+                    title = "Kualitas",
+                    options = servers.map { it.label() },
+                    selected = resolveSel(servers),
+                    onDismiss = { showDialog = false },
+                    onSelect = pickServer,
+                )
+            }
+        }
+
+        if (!fullscreen && expanded) {
+            if (showSpeed) {
+                SpeedSheet(
+                    speed = speed,
+                    onDismiss = { showSpeed = false },
+                ) { s ->
+                    showSpeed = false
+                    speed = s
+                }
+            }
+            if (showSleep) {
+                SleepTimerSheet(
+                    deadlineMs = sleepDeadlineMs,
+                    nowMs = sleepNow,
+                    afterEpisode = sleepAfterEpisode,
+                    onDismiss = { showSleep = false },
+                ) { choice ->
+                    showSleep = false
+                    sleepDeadlineMs = choice.deadlineMs
+                    sleepAfterEpisode = choice.afterEpisode
+                    showMessage(choice.message)
+                }
+            }
+            if (showDialog && servers.isNotEmpty()) {
+                QualitySheet(
+                    servers = servers,
+                    selected = resolveSel(servers),
+                    onDismiss = { showDialog = false },
+                    onSelect = pickServer,
+                )
+            }
+        }
+
+        if (expanded) {
+            SnackbarHost(
+                hostState = snackbar,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .safeDrawingPadding()
+                        .padding(bottom = if (fullscreen) 72.dp else 0.dp),
+            )
+        }
     }
 }

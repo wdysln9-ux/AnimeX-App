@@ -8,21 +8,19 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
-import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -43,6 +41,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
@@ -55,7 +54,6 @@ import com.uwu.animex.MainActivity
 import com.uwu.animex.R
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.core.network.NetworkModule
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.data.local.Progress
@@ -63,13 +61,10 @@ import com.uwu.animex.service.PlaybackService
 import com.uwu.animex.service.PlaybackSessions
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.net.UnknownServiceException
-import kotlin.coroutines.resume
 import kotlin.math.abs
 
 private const val BUFFER_MIN_MS = 30_000
@@ -158,7 +153,7 @@ internal fun ExoView(
     val player =
         remember(epId, url) {
             (reusedSession?.player as? ExoPlayer) ?: run {
-                val _ = runCatching { PlaybackSessions.current?.player?.pause() }
+                runCatching { PlaybackSessions.current?.player?.pause() }
                 val client = NetworkModule.streamClient
                 val browserUa =
                     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
@@ -168,22 +163,19 @@ internal fun ExoView(
                         .Factory(client)
                         .setUserAgent(browserUa)
                 val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
-                val renderers = WsolaRenderersFactory(ctx).setEnableDecoderFallback(true)
+                val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
-                val bufferSize = PlayerPrefs.playbackBufferSize.value
                 val loadControl =
                     DefaultLoadControl
                         .Builder()
                         .setBufferDurationsMs(
-                            bufferSize.scaleDurationMs(BUFFER_MIN_MS),
-                            bufferSize.scaleDurationMs(BUFFER_MAX_MS),
+                            BUFFER_MIN_MS,
+                            BUFFER_MAX_MS,
                             BUFFER_FOR_PLAYBACK_MS,
                             BUFFER_FOR_REBUFFER_MS,
-                        ).apply {
-                            bufferSize.targetBufferBytes()?.let { setTargetBufferBytes(it) }
-                        }.setPrioritizeTimeOverSizeThresholds(true)
+                        ).setPrioritizeTimeOverSizeThresholds(true)
                         .build()
                 ExoPlayer
                     .Builder(ctx, renderers)
@@ -207,7 +199,7 @@ internal fun ExoView(
     LaunchedEffect(player, pauseOnNoisy) { player.setHandleAudioBecomingNoisy(pauseOnNoisy) }
 
     var appliedResume by remember(epId) { mutableStateOf(false) }
-    LaunchedEffect(player, url) {
+    LaunchedEffect(url) {
         if (reusing) {
             appliedResume = true
             player.setVideoDisabled(false)
@@ -238,19 +230,15 @@ internal fun ExoView(
         player.prepare()
         player.playWhenReady = true
         if (offline && start > 0L) {
-            suspendCancellableCoroutine<Unit> { cont ->
-                val reseekListener =
-                    object : Player.Listener {
-                        override fun onPlaybackStateChanged(playbackState: Int) {
-                            if (playbackState != Player.STATE_READY) return
-                            player.removeListener(this)
-                            if (abs(player.currentPosition - start) > RESEEK_TOLERANCE_MS) player.seekTo(start)
-                            if (cont.isActive) cont.resume(Unit)
-                        }
+            player.addListener(
+                object : Player.Listener {
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState != Player.STATE_READY) return
+                        player.removeListener(this)
+                        if (abs(player.currentPosition - start) > RESEEK_TOLERANCE_MS) player.seekTo(start)
                     }
-                player.addListener(reseekListener)
-                cont.invokeOnCancellation { player.removeListener(reseekListener) }
-            }
+                },
+            )
         }
     }
     LaunchedEffect(player) {
@@ -266,14 +254,13 @@ internal fun ExoView(
     var keepOn by remember(player) { mutableStateOf(player.shouldKeepScreenOn()) }
     DisposableEffect(player) {
         var retries = 0
-        var retryJob: Job? = null
         val listener =
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) {
-                        History.commit(epId, movieId)
+                        History.commit(epId)
                     } else if (player.playbackState == Player.STATE_READY && !player.playWhenReady) {
-                        val _ = runCatching {
+                        runCatching {
                             if (!latestIsFinished()) {
                                 val crossed = Progress.save(epId, player.currentPosition, player.duration)
                                 latestOnProgressSaved(crossed)
@@ -302,12 +289,10 @@ internal fun ExoView(
                     ) {
                         retries++
                         val attempt = retries
-                        retryJob?.cancel()
-                        retryJob =
-                            scope.launch {
-                                delay(RETRY_DELAY_MS * attempt)
-                                val _ = runCatching { if (player.playerError != null) player.prepare() }
-                            }
+                        scope.launch {
+                            delay(RETRY_DELAY_MS * attempt)
+                            runCatching { if (player.playerError != null) player.prepare() }
+                        }
                     } else {
                         latestOnStreamError(error)
                     }
@@ -316,8 +301,6 @@ internal fun ExoView(
         player.addListener(listener)
         if (reusing && player.playbackState == Player.STATE_ENDED) latestOnEnded()
         onDispose {
-            retryJob?.cancel()
-            retryJob = null
             player.removeListener(listener)
             if (PlaybackSessions.current?.player === player && !latestIsFinished()) {
                 val crossed = Progress.save(epId, player.currentPosition, player.duration)
@@ -329,22 +312,12 @@ internal fun ExoView(
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
 
     val lifecycleOwner: LifecycleOwner = (ctx.findActivity() as? LifecycleOwner) ?: LocalLifecycleOwner.current
-    val inPip by PipHelper.inPip.collectAsStateWithLifecycle()
-    var inForeground by remember(lifecycleOwner) {
-        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-    }
     DisposableEffect(player, lifecycleOwner, backgroundPlay) {
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_STOP -> {
-                        inForeground = false
-                        if (!PipHelper.inPip.value) player.onAppBackgrounded(backgroundPlay)
-                    }
-                    Lifecycle.Event.ON_START -> {
-                        inForeground = true
-                        player.setVideoDisabled(false)
-                    }
+                    Lifecycle.Event.ON_STOP -> if (!PipHelper.inPip.value) player.onAppBackgrounded(backgroundPlay)
+                    Lifecycle.Event.ON_START -> player.setVideoDisabled(false)
                     else -> Unit
                 }
             }
@@ -389,40 +362,6 @@ internal fun ExoView(
         PlaybackSessions.attachController(session, controller)
         onDispose { }
     }
-    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
-    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
-    val effectApplier = remember { VideoEffectApplier() }
-    var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
-
-    DisposableEffect(playerViewRef, videoEffect) {
-        val pv = playerViewRef ?: return@DisposableEffect onDispose { }
-        val target = pv.videoSurfaceView ?: pv
-        effectApplier.apply(target, videoEffect, 0f)
-        val listener =
-            View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                effectApplier.apply(v, videoEffect, 0f)
-            }
-        target.addOnLayoutChangeListener(listener)
-        onDispose {
-            target.removeOnLayoutChangeListener(listener)
-        }
-    }
-
-    val surfaceVisible = inForeground || inPip
-    LaunchedEffect(playerViewRef, videoEffect, keepOn, surfaceVisible) {
-        if (!VideoEffectsSupported || !videoEffect.animated || !keepOn || !surfaceVisible) return@LaunchedEffect
-        val pv = playerViewRef ?: return@LaunchedEffect
-        val target = pv.videoSurfaceView ?: pv
-        var startNanos = -1L
-        while (true) {
-            withFrameNanos { frameNanos ->
-                if (startNanos < 0L) startNanos = frameNanos
-                val elapsedSec = (frameNanos - startNanos) / 1_000_000_000f
-                effectApplier.apply(target, videoEffect, elapsedSec)
-            }
-        }
-    }
-
     Box(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { viewCtx ->
@@ -430,15 +369,12 @@ internal fun ExoView(
                     this.player = player
                     useController = false
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    playerViewRef = this
                 }
             },
             update = {
                 it.player = player
                 it.resizeMode = resize.exoMode
                 it.keepScreenOn = keepOn
-                if (playerViewRef !== it) playerViewRef = it
-                effectApplier.apply(it.videoSurfaceView ?: it, videoEffect, 0f)
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -470,30 +406,30 @@ internal fun PlaybackException.toStreamMessage(): String {
         chain.any {
             it.javaClass.simpleName == "CleartextNotPermittedException" || it is UnknownServiceException
         } ->
-            AppStrings.get(R.string.str_this_server_only_supports_insecure_http)
+            "Server ini cuma dukung HTTP (gak aman), jadi diblokir."
         networkFailure && !ConnectivityMonitor.isOnline() ->
-            AppStrings.get(R.string.str_you_re_offline_stream_cannot_be)
+            "Kamu lagi offline nih, stream gak bisa diputar."
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            AppStrings.get(R.string.str_server_timeout)
+            "Servernya kelamaan jawab."
         errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ->
-            AppStrings.get(R.string.str_cannot_connect_to_streaming_server)
+            "Gak bisa nyambung ke server stream."
         httpStatus == 401 || httpStatus == 403 ->
-            AppStrings.get(R.string.str_video_link_was_rejected_by_the)
+            "Link videonya ditolak server (kemungkinan udah kedaluwarsa)."
         httpStatus == 404 || httpStatus == 410 ->
-            AppStrings.get(R.string.str_this_video_is_no_longer_on)
+            "Videonya udah gak ada di server ini."
         httpStatus == 429 ->
-            AppStrings.get(R.string.str_server_is_receiving_too_many_requests)
+            "Server lagi kebanjiran request, coba lagi sebentar."
         httpStatus != null && httpStatus >= 500 ->
-            AppStrings.get(R.string.str_the_streaming_server_is_having_issues)
+            "Server streamnya lagi bermasalah."
         errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-            AppStrings.get(R.string.str_video_file_not_found)
+            "File videonya gak ketemu."
         errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
             errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
-            AppStrings.get(R.string.str_video_format_is_corrupted_or_unsupported)
+            "Format videonya rusak atau gak didukung."
         errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ||
             errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ->
-            AppStrings.get(R.string.str_your_device_cannot_decode_this_video)
-        else -> message ?: AppStrings.get(R.string.str_failed_to_play_stream)
+            "HP kamu gak bisa decode video ini."
+        else -> message ?: "Gagal putar stream"
     }
 }

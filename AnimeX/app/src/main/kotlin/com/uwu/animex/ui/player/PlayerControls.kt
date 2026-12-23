@@ -13,6 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,15 +30,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.BrightnessMedium
 import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Forward10
@@ -48,38 +49,41 @@ import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PauseCircleOutline
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Replay10
+import androidx.compose.material.icons.outlined.PauseCircleOutline
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -87,46 +91,39 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
-import com.uwu.animex.R
 import com.uwu.animex.data.api.SkipStamp
 import com.uwu.animex.data.api.SkipType
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppMotion
-import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private val PlayerTextShadow = Shadow(color = Color.Black.copy(alpha = 0.55f), offset = Offset(0f, 1f), blurRadius = 6f)
-
 @androidx.annotation.OptIn(UnstableApi::class)
 enum class PlayerResize(
-    private val labelProvider: () -> String,
+    val label: String,
     val exoMode: Int,
 ) {
-    Fit({ AppStrings.get(R.string.str_fit) }, AspectRatioFrameLayout.RESIZE_MODE_FIT),
-    Fill({ AppStrings.get(R.string.str_stretch) }, AspectRatioFrameLayout.RESIZE_MODE_FILL),
-    Zoom({ "Zoom" }, AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
+    Fit("Pas layar", AspectRatioFrameLayout.RESIZE_MODE_FIT),
+    Fill("Rentangkan", AspectRatioFrameLayout.RESIZE_MODE_FILL),
+    Zoom("Zoom", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     ;
-
-    val label: String
-        get() = labelProvider()
 
     fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
 }
@@ -155,32 +152,24 @@ internal fun formatTime(ms: Long): String {
     }
 }
 
+private fun clockNow(): String = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+
 @Composable
 private fun YouTubeAutoplayButton(
     checked: Boolean,
     onToggle: () -> Unit,
 ) {
-    OverlayButton(
-        onClick = onToggle,
-        size = 38.dp,
-        containerColor =
-            if (checked) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-            } else {
-                PlayerGlassFill
-            },
+    FilledIconButton(
+        onClick = hapticClick(block = onToggle),
+        modifier = Modifier.size(40.dp),
+        shapes = IconButtonDefaults.shapes(),
+        colors = overlayButtonColors(),
     ) {
         Icon(
             if (checked) Icons.Outlined.PlayCircleOutline else Icons.Outlined.PauseCircleOutline,
-            contentDescription = if (checked) {
-                AppStrings.get(
-                    R.string.str_autoplay_on,
-                )
-            } else {
-                AppStrings.get(R.string.str_autoplay_off)
-            },
-            tint = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-            modifier = Modifier.size(20.dp),
+            contentDescription = if (checked) "Autoplay aktif" else "Autoplay mati",
+            tint = Color.White,
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -212,7 +201,6 @@ fun PlayerChrome(
     epId: String,
     onOpenSpeed: () -> Unit = {},
     onOpenSleep: () -> Unit = {},
-    onOpenVideoEffect: () -> Unit = {},
     compact: Boolean = false,
     minimized: Boolean = false,
     onToggleFullscreen: () -> Unit = {},
@@ -224,11 +212,6 @@ fun PlayerChrome(
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
     loadStamps: suspend (durationMs: Long) -> List<SkipStamp> = { emptyList() },
     onVoteStamp: ((SkipStamp, Boolean) -> Unit)? = null,
-    posterUrl: String? = null,
-    epIndex: String? = null,
-    epTitle: String? = null,
-    nextEpLabel: String? = null,
-    qualityLabel: String? = null,
 ) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
@@ -259,8 +242,6 @@ fun PlayerChrome(
     val autoSkipOp by PlayerPrefs.autoSkipOp.collectAsStateWithLifecycle()
     val autoSkipEd by PlayerPrefs.autoSkipEd.collectAsStateWithLifecycle()
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
-    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
-    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var visible by remember { mutableStateOf(true) }
     var poke by remember { mutableIntStateOf(0) }
     val pillScroll = rememberScrollState()
@@ -301,6 +282,7 @@ fun PlayerChrome(
 
     var lockTapKey by remember { mutableIntStateOf(0) }
     var lockIconVisible by remember { mutableStateOf(true) }
+    var clock by remember { mutableStateOf(clockNow()) }
 
     var stamps by remember(epId) { mutableStateOf<List<SkipStamp>>(emptyList()) }
     var stampsRequested by remember(epId) { mutableStateOf(false) }
@@ -329,7 +311,7 @@ fun PlayerChrome(
         player.pause()
         onSleepTimer(0L, false)
         onSleepExpired()
-        showHint(AppStrings.get(R.string.str_sleep_timer_ended))
+        showHint("Timer tidur abis, video dijeda")
     }
 
     fun seekBy(delta: Long) {
@@ -379,7 +361,7 @@ fun PlayerChrome(
             val gain = (extra * 1000f).toInt()
             val existing = loudness
             if (existing != null) {
-                val _ = runCatching { existing.setTargetGain(gain) }
+                runCatching { existing.setTargetGain(gain) }
             } else {
                 val sessionId = (player as? ExoPlayer)?.audioSessionId
                 if (sessionId != null && sessionId != AudioManager.ERROR && sessionId != 0) {
@@ -517,11 +499,18 @@ fun PlayerChrome(
             dismissedStamp = stamp
             player.seekTo(stamp.endMs)
             pos = stamp.endMs
-            showHint(AppStrings.get(R.string.fmt_auto, stamp.type.label))
+            showHint("${stamp.type.label} otomatis")
             return@LaunchedEffect
         }
         delay(STAMP_SHOW_MS)
         dismissedStamp = stamp
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            clock = clockNow()
+            delay(15_000)
+        }
     }
 
     LaunchedEffect(player, speed, holding) {
@@ -648,8 +637,7 @@ fun PlayerChrome(
                     var accX = 0f
                     var accY = 0f
                     var startPos = 0L
-
-                    fun finish() {
+                    val finish = {
                         if (mode == 1) {
                             dragEndHaptic()
                             swipeSeek?.let { player.seekTo(it) }
@@ -681,9 +669,7 @@ fun PlayerChrome(
                         },
                         onDragEnd = { finish() },
                         onDragCancel = {
-                            if (mode == 4) {
-                                val _ = latestPullEnd?.invoke(false)
-                            }
+                            if (mode == 4) latestPullEnd?.invoke(false)
                             mode = 0
                             swipeSeek = null
                             dragging = false
@@ -759,7 +745,7 @@ fun PlayerChrome(
                                     }
                                     5 -> {
                                         if (accY < -pullUpFullscreenThresholdPx && hint == null) {
-                                            showHint(AppStrings.get(R.string.str_release_for_fullscreen))
+                                            showHint("Lepas buat layar penuh")
                                         }
                                     }
                                 }
@@ -802,18 +788,12 @@ fun PlayerChrome(
         AnimatedVisibility(
             visible = controlsShown,
             enter = if (reduceMotion) {
-                fadeIn(
-                    animationSpec = androidx.compose.animation.core
-                        .snap(),
-                )
+                fadeIn(animationSpec = androidx.compose.animation.core.snap())
             } else {
                 AppMotion.fadeEnter()
             },
             exit = if (reduceMotion) {
-                fadeOut(
-                    animationSpec = androidx.compose.animation.core
-                        .snap(),
-                )
+                fadeOut(animationSpec = androidx.compose.animation.core.snap())
             } else {
                 AppMotion.fadeExit()
             },
@@ -821,19 +801,17 @@ fun PlayerChrome(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .then(
+                    .background(
                         if (compact) {
-                            Modifier.background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color(0x88000000),
-                                        Color(0x33000000),
-                                        Color(0x88000000),
-                                    ),
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color(0x88000000),
+                                    Color(0x4D000000),
+                                    Color(0x88000000),
                                 ),
                             )
                         } else {
-                            Modifier
+                            Brush.verticalGradient(listOf(Color(0x66000000), Color(0x66000000)))
                         },
                     ),
             ) {
@@ -841,32 +819,27 @@ fun PlayerChrome(
                     Modifier
                         .align(Alignment.TopStart)
                         .fillMaxWidth()
-                        .then(
-                            if (compact) {
-                                Modifier
-                            } else {
-                                Modifier
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent),
-                                        ),
-                                    ).safeDrawingPadding()
-                            },
-                        ).padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 10.dp),
+                        .then(if (compact) Modifier else Modifier.safeDrawingPadding())
+                        .padding(horizontal = if (compact) 12.dp else 4.dp, vertical = if (compact) 4.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (compact) {
-                        OverlayButton(onBack, size = 38.dp) {
+                        FilledIconButton(
+                            onClick = hapticClick(block = onBack),
+                            modifier = Modifier.size(40.dp),
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = overlayButtonColors(),
+                        ) {
                             Icon(
                                 Icons.Outlined.KeyboardArrowDown,
-                                contentDescription = AppStrings.get(R.string.str_minimize_to_mini_player),
+                                contentDescription = "Kecilkan ke mini player",
                                 tint = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(28.dp),
                             )
                         }
                         Spacer(Modifier.weight(1f))
                         if (opVisible) {
-                            PillButton(Icons.Outlined.FastForward, AppStrings.get(R.string.str_skip_op)) { skipOp() }
+                            PillButton(Icons.Outlined.FastForward, "Lewati OP") { skipOp() }
                             Spacer(Modifier.width(8.dp))
                         }
                         YouTubeAutoplayButton(
@@ -874,228 +847,160 @@ fun PlayerChrome(
                             onToggle = {
                                 val next = !autoplayEnabled
                                 PlayerPrefs.setAutoplayEnabled(next)
-                                showHint(
-                                    if (next) {
-                                        AppStrings.get(
-                                            R.string.str_autoplay_on,
-                                        )
-                                    } else {
-                                        AppStrings.get(R.string.str_autoplay_disabled)
-                                    },
-                                )
+                                showHint(if (next) "Autoplay aktif" else "Autoplay nonaktif")
                                 poke++
                             },
                         )
                     } else {
-                        OverlayButton(onBack, size = 38.dp) {
+                        OverlayButton(onBack) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = AppStrings.get(R.string.str_back),
+                                contentDescription = "Balik",
                                 tint = Color.White,
-                                modifier = Modifier.size(19.dp),
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
-                        Row(
-                            Modifier
-                                .weight(1f)
-                                .horizontalScroll(pillScroll),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (onComment != null) {
-                                OverlayButton(onComment, size = 38.dp) {
-                                    Icon(
-                                        Icons.Outlined.Forum,
-                                        contentDescription = AppStrings.get(R.string.str_episode_comments),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
-                                    )
-                                }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                            Text(
+                                title,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            if (subtitle.isNotBlank()) {
+                                Text(
+                                    subtitle,
+                                    color = Color(0xB3FFFFFF),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                             }
-                            if (PlayerButton.LOCK !in hiddenButtons) {
-                                OverlayButton({ onLockedChange(true) }, size = 38.dp) {
-                                    Icon(
-                                        Icons.Outlined.Lock,
-                                        contentDescription = AppStrings.get(R.string.str_lock),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
-                                    )
-                                }
+                        }
+                        Text(clock, color = Color.White, style = MaterialTheme.typography.labelLarge)
+                        if (onComment != null) {
+                            Spacer(Modifier.width(8.dp))
+                            OverlayButton(onComment) {
+                                Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
                             }
-                            if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
-                                OverlayButton(
-                                    onClick = {
-                                        player.pause()
-                                        ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
-                                        poke++
-                                    },
-                                    size = 38.dp,
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Outlined.OpenInNew,
-                                        contentDescription = AppStrings.get(R.string.str_external),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
-                                    )
-                                }
-                            }
-                            if (PlayerButton.ROTATE !in hiddenButtons) {
-                                OverlayButton({ onToggleFullscreen() }, size = 38.dp) {
-                                    Icon(
-                                        Icons.Outlined.FullscreenExit,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(19.dp),
-                                    )
-                                }
-                            }
-                            if (PlayerButton.SLEEP !in hiddenButtons) {
-                                PillButton(
-                                    icon = Icons.Outlined.Bedtime,
-                                    label = sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
-                                    active = sleepDeadlineMs > 0L || sleepAfterEpisode,
-                                ) {
-                                    visible = false
-                                    onOpenSleep()
-                                }
-                            }
-                            if (VideoEffectsSupported && PlayerButton.VIDEO_EFFECT !in hiddenButtons) {
-                                val effectActive = videoEffect != VideoEffectPreset.OFF
-                                OverlayButton(
-                                    onClick = {
-                                        visible = false
-                                        onOpenVideoEffect()
-                                    },
-                                    size = 38.dp,
-                                    containerColor =
-                                        if (effectActive) {
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                                        } else {
-                                            PlayerGlassFill
-                                        },
-                                ) {
-                                    Icon(
-                                        if (effectActive) videoEffect.icon() else Icons.Outlined.AutoFixHigh,
-                                        contentDescription = AppStrings.get(R.string.str_video_effects),
-                                        tint =
-                                            if (effectActive) {
-                                                MaterialTheme.colorScheme.onPrimaryContainer
-                                            } else {
-                                                Color.White
-                                            },
-                                        modifier = Modifier.size(19.dp),
-                                    )
-                                }
-                            }
-                            if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(
-                                    icon = Icons.Outlined.HighQuality,
-                                    label =
-                                        qualityLabel?.takeIf { it.isNotBlank() } ?: AppStrings.get(
-                                            R.string.str_quality,
-                                        ),
-                                ) {
-                                    visible = false
-                                    onSources()
-                                }
-                            }
-                            if (PlayerButton.RESIZE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.AspectRatio, resize.label) {
-                                    val n = resize.next()
-                                    onResize(n)
-                                    showHint(n.label)
-                                    poke++
-                                }
-                            }
-                            if (PlayerButton.SPEED !in hiddenButtons) {
-                                PillButton(
-                                    icon = Icons.Outlined.Speed,
-                                    label = speedLabel(speed),
-                                    active = speed != 1f,
-                                ) {
-                                    visible = false
-                                    onOpenSpeed()
-                                }
-                            }
-                            if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                PillButton(Icons.Outlined.VideoLibrary, AppStrings.get(R.string.str_episode)) {
-                                    visible = false
-                                    onEpisodes()
-                                }
-                            }
+                            Spacer(Modifier.width(4.dp))
+                        } else {
+                            Spacer(Modifier.width(12.dp))
                         }
                     }
                 }
 
-                if (compact) {
-                    Row(
-                        Modifier.align(Alignment.Center),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OverlayButton(
-                            onClick = {
-                                seekBy(-SEEK_STEP_MS)
+                val sideBtn = if (compact) 42.dp else 56.dp
+                val sideIcon = if (compact) 26.dp else 32.dp
+                val mainBtn = if (compact) 56.dp else 76.dp
+                val mainIcon = if (compact) 34.dp else 44.dp
+                Row(
+                    Modifier.align(Alignment.Center),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 28.dp else 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!compact) {
+                        FilledIconButton(
+                            onClick = hapticClick {
+                                onPrev()
                                 poke++
                             },
-                            size = 42.dp,
+                            enabled = hasPrev,
+                            modifier = Modifier.size(sideBtn),
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = overlayButtonColors(),
                         ) {
                             Icon(
-                                Icons.Outlined.Replay10,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
-
-                        OverlayButton(
-                            onClick = {
-                                togglePlay()
-                                poke++
-                            },
-                            size = 54.dp,
-                        ) {
-                            if (buffering) {
-                                LoadingIndicator(
-                                    color = Color.White,
-                                    modifier = Modifier.size(26.dp),
-                                )
-                            } else {
-                                Icon(
-                                    imageVector =
-                                        when {
-                                            ended -> Icons.Outlined.Replay
-                                            playWhenReady -> Icons.Outlined.Pause
-                                            else -> Icons.Outlined.PlayArrow
-                                        },
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(32.dp),
-                                )
-                            }
-                        }
-
-                        OverlayButton(
-                            onClick = {
-                                seekBy(SEEK_STEP_MS)
-                                poke++
-                            },
-                            size = 42.dp,
-                        ) {
-                            Icon(
-                                Icons.Outlined.Forward10,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                Icons.Outlined.SkipPrevious,
+                                contentDescription = "Episode sebelumnya",
+                                tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
+                                modifier = Modifier.size(sideIcon),
                             )
                         }
                     }
-                } else if (buffering) {
-                    LoadingIndicator(
-                        color = Color.White,
-                        modifier = Modifier.align(Alignment.Center).size(44.dp),
-                    )
+
+                    FilledIconButton(
+                        onClick = hapticClick {
+                            seekBy(-SEEK_STEP_MS)
+                            poke++
+                        },
+                        modifier = Modifier.size(sideBtn),
+                        shapes = IconButtonDefaults.shapes(),
+                        colors = overlayButtonColors(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Replay10,
+                            contentDescription = "Mundur 10 detik",
+                            tint = Color.White,
+                            modifier = Modifier.size(sideIcon),
+                        )
+                    }
+
+                    FilledIconButton(
+                        onClick = hapticClick {
+                            togglePlay()
+                            poke++
+                        },
+                        modifier = Modifier.size(mainBtn),
+                        shapes = IconButtonDefaults.shapes(),
+                        colors = overlayButtonColors(),
+                    ) {
+                        if (buffering) {
+                            LoadingIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(if (compact) 28.dp else 36.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector =
+                                    when {
+                                        ended -> Icons.Outlined.Replay
+                                        playWhenReady -> Icons.Outlined.Pause
+                                        else -> Icons.Outlined.PlayArrow
+                                    },
+                                contentDescription = "Putar atau jeda",
+                                tint = Color.White,
+                                modifier = Modifier.size(mainIcon),
+                            )
+                        }
+                    }
+
+                    FilledIconButton(
+                        onClick = hapticClick {
+                            seekBy(SEEK_STEP_MS)
+                            poke++
+                        },
+                        modifier = Modifier.size(sideBtn),
+                        shapes = IconButtonDefaults.shapes(),
+                        colors = overlayButtonColors(),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Forward10,
+                            contentDescription = "Maju 10 detik",
+                            tint = Color.White,
+                            modifier = Modifier.size(sideIcon),
+                        )
+                    }
+
+                    if (!compact) {
+                        FilledIconButton(
+                            onClick = hapticClick {
+                                onNext()
+                                poke++
+                            },
+                            enabled = hasNext,
+                            modifier = Modifier.size(sideBtn),
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = overlayButtonColors(),
+                        ) {
+                            Icon(
+                                Icons.Outlined.SkipNext,
+                                contentDescription = "Episode selanjutnya",
+                                tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
+                                modifier = Modifier.size(sideIcon),
+                            )
+                        }
+                    }
                 }
 
                 if (compact) {
@@ -1117,39 +1022,38 @@ fun PlayerChrome(
                                     formatTime(scrubPos ?: pos)
                                 }
                             val totalStr = formatTime(dur)
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = PlayerGlassFill,
-                                border = PlayerGlassBorder,
-                            ) {
-                                Text(
-                                    buildAnnotatedString {
-                                        withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.SemiBold)) {
-                                            append(currentStr)
+                            Text(
+                                buildAnnotatedString {
+                                    withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.SemiBold)) {
+                                        append(currentStr)
+                                    }
+                                    if (dur > 0) {
+                                        withStyle(SpanStyle(color = Color(0xB3FFFFFF))) {
+                                            append(" / $totalStr")
                                         }
-                                        if (dur > 0) {
-                                            withStyle(SpanStyle(color = Color(0xB3FFFFFF))) {
-                                                append(" / $totalStr")
-                                            }
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                )
-                            }
+                                    }
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color(0x66000000))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
                             Spacer(Modifier.weight(1f))
-                            OverlayButton(
-                                onClick = {
+                            FilledIconButton(
+                                onClick = hapticClick {
                                     onToggleFullscreen()
                                     poke++
                                 },
-                                size = 38.dp,
+                                modifier = Modifier.size(40.dp),
+                                shapes = IconButtonDefaults.shapes(),
+                                colors = overlayButtonColors(),
                             ) {
                                 Icon(
                                     Icons.Outlined.Fullscreen,
-                                    contentDescription = AppStrings.get(R.string.str_fullscreen),
+                                    contentDescription = "Layar penuh",
                                     tint = Color.White,
-                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
@@ -1165,7 +1069,6 @@ fun PlayerChrome(
                             },
                             edgeToEdge = true,
                             stamps = stamps,
-                            isPlaying = isPlaying && !reduceMotion,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -1174,90 +1077,10 @@ fun PlayerChrome(
                         Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f)),
-                                ),
-                            ).displayCutoutPadding()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .safeDrawingPadding()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
-                        val animeName = title.substringBeforeLast(" - Ep ", title)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (!posterUrl.isNullOrBlank()) {
-                                Poster(
-                                    url = posterUrl,
-                                    modifier = Modifier.size(width = 44.dp, height = 60.dp),
-                                    radius = 10.dp,
-                                )
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = AppStrings.get(R.string.str_now_playing),
-                                    style = MaterialTheme.typography.labelSmall.copy(shadow = PlayerTextShadow),
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.8.sp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                )
-                                if (!epIndex.isNullOrBlank()) {
-                                    val epHeading =
-                                        if (!epTitle.isNullOrBlank()) {
-                                            AppStrings.get(R.string.nobar_episode_label, epIndex) + " · " + epTitle
-                                        } else {
-                                            AppStrings.get(R.string.nobar_episode_label, epIndex)
-                                        }
-                                    Text(
-                                        text = epHeading,
-                                        style = MaterialTheme.typography.titleLarge.copy(shadow = PlayerTextShadow),
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = animeName,
-                                        style = MaterialTheme.typography.bodyMedium.copy(shadow = PlayerTextShadow),
-                                        color = Color.White.copy(alpha = 0.9f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                } else {
-                                    Text(
-                                        text = animeName,
-                                        style = MaterialTheme.typography.titleLarge.copy(shadow = PlayerTextShadow),
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                        if (!nextEpLabel.isNullOrBlank()) {
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = nextEpLabel,
-                                style = MaterialTheme.typography.labelSmall.copy(shadow = PlayerTextShadow),
-                                color = Color.White.copy(alpha = 0.78f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Spacer(Modifier.height(2.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            val timeStyle =
-                                MaterialTheme.typography.labelLarge.copy(
-                                    shadow = PlayerTextShadow,
-                                    fontFeatureSettings = "tnum",
-                                )
-                            val hasHours = dur >= 3_600_000L
                             Text(
                                 if (invertDuration) {
                                     "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
@@ -1265,10 +1088,7 @@ fun PlayerChrome(
                                     formatTime(scrubPos ?: pos)
                                 },
                                 color = Color.White,
-                                style = timeStyle,
-                                softWrap = false,
-                                maxLines = 1,
-                                modifier = Modifier.widthIn(min = if (hasHours) 68.dp else 50.dp),
+                                style = MaterialTheme.typography.labelLarge,
                             )
                             SeekBar(
                                 position = pos,
@@ -1281,7 +1101,6 @@ fun PlayerChrome(
                                     poke++
                                 },
                                 stamps = stamps,
-                                isPlaying = isPlaying && !reduceMotion,
                                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                             )
                             Text(
@@ -1291,102 +1110,65 @@ fun PlayerChrome(
                                     "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
                                 },
                                 color = Color.White,
-                                style = timeStyle,
-                                softWrap = false,
-                                maxLines = 1,
-                                textAlign = TextAlign.End,
-                                modifier = Modifier.widthIn(min = if (hasHours) 72.dp else 54.dp),
+                                style = MaterialTheme.typography.labelLarge,
                             )
                         }
-                        Spacer(Modifier.height(2.dp))
                         Row(
-                            Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth().horizontalScroll(pillScroll),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OverlayButton(
-                                onClick = {
-                                    onPrev()
-                                    poke++
-                                },
-                                size = 38.dp,
-                                enabled = hasPrev,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.SkipPrevious,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
-                                    modifier = Modifier.size(19.dp),
-                                )
+                            if (PlayerButton.LOCK !in hiddenButtons) {
+                                PillButton(Icons.Outlined.Lock, "Kunci") { onLockedChange(true) }
                             }
-                            OverlayButton(
-                                onClick = {
-                                    seekBy(-SEEK_STEP_MS)
+                            if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
+                                PillButton(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
+                                    player.pause()
+                                    ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
                                     poke++
-                                },
-                                size = 38.dp,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Replay10,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(19.dp),
-                                )
+                                }
                             }
-                            OverlayButton(
-                                onClick = {
-                                    togglePlay()
+                            if (PlayerButton.ROTATE !in hiddenButtons) {
+                                PillButton(Icons.Outlined.FullscreenExit, "Kecilkan") {
+                                    onToggleFullscreen()
+                                }
+                            }
+                            if (PlayerButton.RESIZE !in hiddenButtons) {
+                                PillButton(Icons.Outlined.AspectRatio, resize.label) {
+                                    val n = resize.next()
+                                    onResize(n)
+                                    showHint(n.label)
                                     poke++
-                                },
-                                size = 38.dp,
-                            ) {
-                                Icon(
-                                    imageVector =
-                                        when {
-                                            ended -> Icons.Outlined.Replay
-                                            playWhenReady -> Icons.Outlined.Pause
-                                            else -> Icons.Outlined.PlayArrow
-                                        },
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                                }
                             }
-                            OverlayButton(
-                                onClick = {
-                                    seekBy(SEEK_STEP_MS)
-                                    poke++
-                                },
-                                size = 38.dp,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Forward10,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(19.dp),
-                                )
+                            if (PlayerButton.SPEED !in hiddenButtons) {
+                                PillButton(Icons.Outlined.Speed, speedLabel(speed)) {
+                                    visible = false
+                                    onOpenSpeed()
+                                }
                             }
-                            OverlayButton(
-                                onClick = {
-                                    onNext()
-                                    poke++
-                                },
-                                size = 38.dp,
-                                enabled = hasNext,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.SkipNext,
-                                    contentDescription = AppStrings.get(R.string.str_next_episode),
-                                    tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
-                                    modifier = Modifier.size(19.dp),
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                            if (opVisible) {
+                            if (PlayerButton.SLEEP !in hiddenButtons) {
                                 PillButton(
-                                    Icons.Outlined.FastForward,
-                                    AppStrings.get(R.string.str_skip_op),
-                                ) { skipOp() }
+                                    Icons.Outlined.Bedtime,
+                                    sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
+                                ) {
+                                    visible = false
+                                    onOpenSleep()
+                                }
+                            }
+                            if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
+                                PillButton(Icons.Outlined.HighQuality, "Kualitas") {
+                                    visible = false
+                                    onSources()
+                                }
+                            }
+                            if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
+                                PillButton(Icons.Outlined.VideoLibrary, "Episode") {
+                                    visible = false
+                                    onEpisodes()
+                                }
+                            }
+                            if (opVisible) {
+                                PillButton(Icons.Outlined.FastForward, "Lewati OP") { skipOp() }
                             }
                         }
                     }
@@ -1400,41 +1182,217 @@ fun PlayerChrome(
             animationSpec = tween(durationMillis = if (reduceMotion) 0 else 180),
             label = "skipPillBottom",
         )
+        val showSkipPill = activeStamp != null && !locked && !shouldAutoSkipActive
+        if (showSkipPill) {
+            val stamp = activeStamp!!
+            val stampVote = stamp.skipId?.let { votedStamps[it] }
+            Row(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .then(if (compact) Modifier else Modifier.safeDrawingPadding())
+                    .padding(end = 16.dp, bottom = skipBottomPad),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (stamp.skipId != null && onVoteStamp != null) {
+                    Row(
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xCC000000))
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            Icons.Outlined.ThumbUp,
+                            contentDescription = "Upvote skip",
+                            tint = if (stampVote == true) MaterialTheme.colorScheme.primary else Color.White,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        onClick = hapticClick {
+                                            val id = stamp.skipId
+                                            if (id != null && stampVote != true) {
+                                                votedStamps = votedStamps + (id to true)
+                                                onVoteStamp(stamp, true)
+                                            }
+                                        },
+                                    ).padding(6.dp)
+                                    .size(16.dp),
+                        )
+                        Icon(
+                            Icons.Outlined.ThumbDown,
+                            contentDescription = "Downvote skip",
+                            tint = if (stampVote == false) MaterialTheme.colorScheme.error else Color.White,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        onClick = hapticClick {
+                                            val id = stamp.skipId
+                                            if (id != null && stampVote != false) {
+                                                votedStamps = votedStamps + (id to false)
+                                                onVoteStamp(stamp, false)
+                                                dismissedStamp = stamp
+                                            }
+                                        },
+                                    ).padding(6.dp)
+                                    .size(16.dp),
+                        )
+                    }
+                }
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xCC000000))
+                        .clickable(
+                            onClick = hapticClick {
+                                player.seekTo(stamp.endMs)
+                                pos = stamp.endMs
+                                dismissedStamp = stamp
+                            },
+                        ).padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Outlined.FastForward,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stamp.type.label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+
+        if (seekAcc != 0) {
+            val forward = seekAcc > 0
+            Column(
+                Modifier
+                    .align(if (forward) Alignment.CenterEnd else Alignment.CenterStart)
+                    .padding(horizontal = if (compact) 36.dp else 56.dp)
+                    .background(Color(0x66000000), CircleShape)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(
+                    if (forward) Icons.Outlined.Forward10 else Icons.Outlined.Replay10,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(if (compact) 28.dp else 32.dp),
+                )
+                Text("${abs(seekAcc)} dtk", color = Color.White, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        swipeSeek?.let { target ->
+            val delta = (target - pos) / 1000
+            Text(
+                text = formatTime(target) + "  (" + (if (delta >= 0) "+" else "") + delta + " dtk)",
+                color = Color.White,
+                style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .background(Color(0x99000000), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+            )
+        }
+
+        if (side != 0) {
+            val controllingBrightness = if (swapVolBright) side == 2 else side == 1
+            val level = if (controllingBrightness) brightness else volume
+            val shownSide = if (swapIndicator) 3 - side else side
+            Column(
+                Modifier
+                    .align(if (shownSide == 1) Alignment.CenterStart else Alignment.CenterEnd)
+                    .safeDrawingPadding()
+                    .padding(horizontal = 32.dp)
+                    .background(Color(0x66000000), RoundedCornerShape(24.dp))
+                    .padding(vertical = 16.dp, horizontal = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
+                    contentDescription = null,
+                    tint = Color.White,
+                )
+                Box(
+                    Modifier
+                        .width(6.dp)
+                        .height(if (compact) 70.dp else 140.dp)
+                        .clip(CircleShape)
+                        .background(Color(0x40FFFFFF)),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    Box(Modifier.fillMaxHeight(level.coerceAtMost(1f)).width(6.dp).background(Color.White))
+                    if (!controllingBrightness && level > 1f) {
+                        Box(
+                            Modifier
+                                .fillMaxHeight((level - 1f).coerceIn(0f, 1f))
+                                .width(6.dp)
+                                .background(if (boostFailed) Color(0xFFE53935) else Color(0xFFFF9800)),
+                        )
+                    }
+                }
+                Text(
+                    when {
+                        PlayerPrefs.displayVolPer.value || (!controllingBrightness && level > 1f) ->
+                            "${(level * 100).roundToInt()}%"
+                        controllingBrightness -> "${(level * 255).roundToInt()}"
+                        else -> "${(
+                            level * (
+                                runCatching {
+                                    audio.getStreamMaxVolume(
+                                        android.media.AudioManager.STREAM_MUSIC,
+                                    )
+                                }.getOrDefault(15)
+                            )
+                        ).roundToInt()}"
+                    },
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+
         val topHint =
             when {
-                holding -> AppStrings.get(R.string.fmt_speeding_up, speedLabel(HOLD_SPEED))
+                holding -> "${speedLabel(HOLD_SPEED)} Mempercepat"
                 else -> hint
             }
-        PlayerHudIndicators(
-            compact = compact,
-            locked = locked,
-            lockIconVisible = lockIconVisible,
-            controlsShown = controlsShown,
-            activeStamp = activeStamp,
-            shouldAutoSkipActive = shouldAutoSkipActive,
-            votedStamps = votedStamps,
-            skipBottomPad = skipBottomPad,
-            onVoteStamp = onVoteStamp,
-            onVoteStampLocally = { id, vote -> votedStamps = votedStamps + (id to vote) },
-            onSkipStamp = { stamp ->
-                player.seekTo(stamp.endMs)
-                pos = stamp.endMs
-                dismissedStamp = stamp
-            },
-            onDismissStamp = { stamp -> dismissedStamp = stamp },
-            seekAcc = seekAcc,
-            swipeSeek = swipeSeek,
-            pos = pos,
-            side = side,
-            swapVolBright = swapVolBright,
-            swapIndicator = swapIndicator,
-            brightness = brightness,
-            volume = volume,
-            boostFailed = boostFailed,
-            audio = audio,
-            holding = holding,
-            topHint = topHint,
-            onUnlock = { onLockedChange(false) },
-        )
+        if (topHint != null) {
+            Row(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .then(if (compact) Modifier else Modifier.safeDrawingPadding())
+                    .padding(top = if (compact) 10.dp else 16.dp)
+                    .background(Color(0xB3000000), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (holding) {
+                    Icon(
+                        Icons.Outlined.FastForward,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Text(topHint, color = Color.White, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+
+        AnimatedVisibility(
+            visible = locked && lockIconVisible,
+            modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
+        ) {
+            OverlayButton({ onLockedChange(false) }) {
+                Icon(Icons.Outlined.Lock, contentDescription = "Buka kuncinya", tint = Color.White)
+            }
+        }
     }
 }
