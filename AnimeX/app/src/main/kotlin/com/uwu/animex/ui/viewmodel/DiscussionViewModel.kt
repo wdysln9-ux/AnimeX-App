@@ -98,11 +98,42 @@ class DiscussionViewModel private constructor(
     val loadMoreError: StateFlow<Boolean> = _loadMoreError.asStateFlow()
 
     private var loadMoreJob: Job? = null
+    private var totalCountJob: Job? = null
     private var pageGeneration: Long = 0L
+
+    private val _totalCount = MutableStateFlow<Int?>(null)
+    val totalCount: StateFlow<Int?> = _totalCount.asStateFlow()
+
+    private fun recountTotalComments(firstPageSize: Int? = null) {
+        if (scope != DiscussionScope.Episode) return
+        totalCountJob?.cancel()
+        val generation = pageGeneration
+        totalCountJob = viewModelScope.launch {
+            try {
+                var total = firstPageSize ?: pager.loadPage(pager.initialPage, force = true).size
+                _totalCount.value = total
+                var page = pager.initialPage + 1
+                while (true) {
+                    val result = pager.loadPage(page, force = true)
+                    total += result.size
+                    _totalCount.value = total
+                    if (result.size < DISCUSSION_PAGE_SIZE) break
+                    page++
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep the best count obtained so far; the next refresh can retry.
+            }
+        }
+    }
 
     init {
         pager.onReset = {
             pageGeneration++
+            totalCountJob?.cancel()
+            totalCountJob = null
+            _totalCount.value = null
             loadMoreJob?.cancel()
             loadMoreJob = null
             _loadingMore.value = false
@@ -111,6 +142,7 @@ class DiscussionViewModel private constructor(
         }
         pager.onFirstPage = { size ->
             _hasMore.value = scope != DiscussionScope.Cuplix && size >= DISCUSSION_PAGE_SIZE
+            if (scope == DiscussionScope.Episode) recountTotalComments(size)
         }
         refresh(force = false)
     }
