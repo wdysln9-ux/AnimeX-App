@@ -674,7 +674,7 @@ object UserApi {
 
     suspend fun discussionReport(id: String) = UserApiSocial.discussionReport(id)
 
-    suspend fun episodeCommentPage(
+    internal suspend fun episodeCommentPage(
         episodeId: String,
         page: Int = 0,
         sort: String = "new",
