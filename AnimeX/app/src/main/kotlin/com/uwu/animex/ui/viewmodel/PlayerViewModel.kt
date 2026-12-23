@@ -14,11 +14,13 @@ import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Server
 import com.uwu.animex.ui.common.UiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 data class PlayerEpisodeList(
@@ -67,7 +69,7 @@ class PlayerViewModel(
     private var currentEpId: String = initialEpId
     private var serversGeneration = 0
     private var loadedEpId: String? = null
-    private val preloadedServers = mutableMapOf<String, List<Server>>()
+    private val preloadingServers = mutableMapOf<String, Deferred<List<Server>?>>()
 
     init {
         loadServers(initialEpId, force = false)
@@ -93,10 +95,10 @@ class PlayerViewModel(
                     _servers.value = UiState.Loading
                 }
                 try {
-                    val cachedPreload = preloadedServers.remove(epId)
+                    val preloaded = preloadingServers.remove(epId)?.await()?.takeIf { it.isNotEmpty() }
                     val offlineUrl = Downloads.completedUrl(epId)
                     val list =
-                        cachedPreload ?: if (offlineUrl != null) {
+                        preloaded ?: if (offlineUrl != null) {
                             listOf(
                                 Server(
                                     id = epId,
@@ -136,13 +138,13 @@ class PlayerViewModel(
 
     fun refreshServers() = loadServers(currentEpId, force = true)
 
-    /** Resolve the next episode's available sources ahead of the episode transition. */
+    /** Resolve the next episode's sources early and let loadServers await the same request. */
     fun preloadServers(epId: String) {
-        if (epId.isBlank() || epId == currentEpId || preloadedServers.containsKey(epId)) return
-        viewModelScope.launch {
-            runCatching {
-                val offlineUrl = Downloads.completedUrl(epId)
-                val list =
+        if (epId.isBlank() || epId == currentEpId || preloadingServers.containsKey(epId)) return
+        preloadingServers[epId] =
+            viewModelScope.async {
+                runCatching {
+                    val offlineUrl = Downloads.completedUrl(epId)
                     if (offlineUrl != null) {
                         listOf(
                             Server(
@@ -157,9 +159,8 @@ class PlayerViewModel(
                             compareByDescending<Server> { it.isDirect }.thenByDescending { it.qualityValue },
                         )
                     }
-                if (list.isNotEmpty() && epId != currentEpId) preloadedServers[epId] = list
+                }.getOrNull()
             }
-        }
     }
 
     fun openEpisodeList(
