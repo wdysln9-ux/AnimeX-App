@@ -154,7 +154,7 @@ internal object UserApiSocial {
     suspend fun episodeCommentPage(
         episodeId: String,
         page: Int = 0,
-        sort: String = "new",
+        sort: String = "top",
         force: Boolean = false,
     ): EpisodeCommentPage {
         val cacheKey = "${UserSession.userId() ?: "0"}:episode:$episodeId:$page:$sort"
