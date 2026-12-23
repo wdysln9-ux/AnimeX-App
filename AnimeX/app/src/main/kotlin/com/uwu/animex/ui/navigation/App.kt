@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.align
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LocalContentColor
@@ -32,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.ConnectivityMonitor
@@ -147,7 +147,6 @@ fun App(state: AppState = rememberAppState()) {
             PlayerHost(
                 hasFloatingBottomBar = state.hasFloatingBottomBar(isLandscape || screenUsesNavRail),
                 hidden = state.hidePlayerOverlay,
-                backdrop = playerBackdrop,
                 onOpenAnime = { animeId ->
                     state.minimizePlayerIfExpanded()
                     state.openDetail(animeId)
@@ -155,10 +154,6 @@ fun App(state: AppState = rememberAppState()) {
                 onNeedLogin = {
                     state.minimizePlayerIfExpanded()
                     state.nav.push(Route.Login())
-                },
-                onOpenProfile = { uid, uname, av ->
-                    state.minimizePlayerIfExpanded()
-                    state.openAnimeinProfile(uid, uname, av)
                 },
             )
 
