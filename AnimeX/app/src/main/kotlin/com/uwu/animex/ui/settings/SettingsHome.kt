@@ -71,7 +71,7 @@ internal fun HomeGroup() {
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 7
+    val itemCount = 6
 
     SettingGroup(
         icon = Icons.Outlined.Dashboard,
