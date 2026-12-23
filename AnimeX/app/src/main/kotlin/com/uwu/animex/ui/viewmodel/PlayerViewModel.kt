@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.uwu.animex.cloudstream.CloudStreamEpisodeBridge
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.Api
@@ -95,10 +96,11 @@ class PlayerViewModel(
                     _servers.value = UiState.Loading
                 }
                 try {
+                    val cloudStream = CloudStreamEpisodeBridge.takeStagedSources(epId)?.takeIf { it.isNotEmpty() }
                     val preloaded = preloadingServers.remove(epId)?.await()?.takeIf { it.isNotEmpty() }
                     val offlineUrl = Downloads.completedUrl(epId)
                     val list =
-                        preloaded ?: if (offlineUrl != null) {
+                        cloudStream ?: preloaded ?: if (offlineUrl != null) {
                             listOf(
                                 Server(
                                     id = epId,
