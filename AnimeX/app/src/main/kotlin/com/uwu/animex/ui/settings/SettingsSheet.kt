@@ -740,6 +740,7 @@ private fun SyncSourceGroup() {
     val pref by SyncSourcePref.source.collectAsStateWithLifecycle()
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniListLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
+    val autoSync by AniList.autoSync.collectAsStateWithLifecycle()
 
     if (!malLoggedIn && !aniListLoggedIn) return
     val current = SyncSourcePref.effective(pref, malLoggedIn, aniListLoggedIn)
@@ -755,13 +756,25 @@ private fun SyncSourceGroup() {
                 if (malLoggedIn) add(Triple("MyAnimeList", Icons.Outlined.Cloud, SyncSource.MAL))
                 if (aniListLoggedIn) add(Triple("AniList", Icons.Outlined.Cloud, SyncSource.ANILIST))
             }
+        val itemCount = options.size + if (aniListLoggedIn) 1 else 0
         options.forEachIndexed { index, (label, icon, source) ->
             NightModeItem(
                 title = label,
                 icon = icon,
                 selected = current == source,
-                shape = itemShape(index, options.size),
+                shape = itemShape(index, itemCount),
                 onClick = { SyncSourcePref.set(source) },
+            )
+        }
+        if (aniListLoggedIn) {
+            SwitchItem(
+                icon = Icons.Outlined.Sync,
+                title = stringResource(R.string.str_auto_sync),
+                subtitle = stringResource(R.string.settings_anilist_auto_sync_subtitle),
+                shape = itemShape(options.size, itemCount),
+                checked = autoSync,
+                enabled = true,
+                onChange = AniList::updateAutoSync,
             )
         }
     }
