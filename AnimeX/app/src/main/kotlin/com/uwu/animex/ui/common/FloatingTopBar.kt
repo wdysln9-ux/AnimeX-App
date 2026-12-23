@@ -129,6 +129,7 @@ fun FloatingTopBar(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     title: (@Composable () -> Unit)? = null,
+    leadingActions: (@Composable RowScope.() -> Unit)? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     trailingIcon: ImageVector? = null,
     trailingDescription: String = "",
@@ -174,6 +175,12 @@ fun FloatingTopBar(
                 size = BarHeight,
             ) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+            }
+            if (leadingActions != null) {
+                Row(
+                    Modifier.height(BarHeight),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { CompositionLocalProvider(LocalContentColor provides cs.onSurface, LocalBlurBackdrop provides backdrop) { leadingActions() } }
             }
             if (title != null) {
                 Row(
