@@ -928,6 +928,7 @@ class AniListApi : SyncAPI() {
                     time = if (epoch > 0) historyTimeId(epoch * 1000) else "",
                     group = if (epoch > 0) historyGroup(epoch * 1000) else HISTORY_TODAY,
                     url = "https://anilist.co/anime/$mediaId",
+                    likeCount = listAct.likeCount.coerceAtLeast(0),
                 )
             }
     }
