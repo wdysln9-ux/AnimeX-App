@@ -674,6 +674,13 @@ object UserApi {
 
     suspend fun discussionReport(id: String) = UserApiSocial.discussionReport(id)
 
+    suspend fun episodeCommentPage(
+        episodeId: String,
+        page: Int = 0,
+        sort: String = "new",
+        force: Boolean = false,
+    ): EpisodeCommentPage = UserApiSocial.episodeCommentPage(episodeId, page, sort, force)
+
     suspend fun episodeCommentList(
         episodeId: String,
         page: Int = 0,
