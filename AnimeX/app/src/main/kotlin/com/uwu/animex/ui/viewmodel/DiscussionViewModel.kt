@@ -31,6 +31,7 @@ enum class DiscussionScope {
 private class DiscussionPager(
     private val targetId: String,
     private val scope: DiscussionScope,
+    var commentSort: String = "new",
 ) {
     val initialPage: Int = if (scope == DiscussionScope.Movie) 1 else 0
     var nextPage: Int = initialPage + 1
@@ -45,7 +46,7 @@ private class DiscussionPager(
         if (!AnimeinAccountPrefs.enabled.value) return emptyList()
         return when (scope) {
             DiscussionScope.Movie -> UserApi.discussionList(targetId, page, force = force)
-            DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page, force = force)
+            DiscussionScope.Episode -> UserApi.episodeCommentList(targetId, page, sort = commentSort, force = force)
             DiscussionScope.Cuplix ->
                 if (page == initialPage) UserApi.cuplixCommentList(targetId, force = force) else emptyList()
         }
@@ -54,7 +55,7 @@ private class DiscussionPager(
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()
         if (scope == DiscussionScope.Episode && AnimeinAccountPrefs.enabled.value) {
-            val result = UserApi.episodeCommentPage(targetId, initialPage, force = force)
+            val result = UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = force)
             onFirstPage?.invoke(result.comments.size)
             onTotalCount?.invoke(result.totalCount)
             return result.comments
@@ -64,7 +65,7 @@ private class DiscussionPager(
 
     suspend fun refreshTotalCount(): Int? {
         if (scope != DiscussionScope.Episode || !AnimeinAccountPrefs.enabled.value) return null
-        return UserApi.episodeCommentPage(targetId, initialPage, force = true).totalCount
+        return UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = true).totalCount
     }
 
     suspend fun reloadLoadedPages(): List<UserApi.Discussion> {
@@ -112,6 +113,9 @@ class DiscussionViewModel private constructor(
     private var loadMoreJob: Job? = null
     private var pageGeneration: Long = 0L
 
+    private val _commentSort = MutableStateFlow("new")
+    val commentSort: StateFlow<String> = _commentSort.asStateFlow()
+
     private val _totalCount = MutableStateFlow<Int?>(null)
     val totalCount: StateFlow<Int?> = _totalCount.asStateFlow()
 
@@ -140,6 +144,13 @@ class DiscussionViewModel private constructor(
 
     private val _actionBusy = MutableStateFlow(false)
     val actionBusy: StateFlow<Boolean> = _actionBusy.asStateFlow()
+
+    fun setCommentSort(sort: String) {
+        if (scope != DiscussionScope.Episode || sort !in setOf("new", "top") || _commentSort.value == sort) return
+        _commentSort.value = sort
+        pager.commentSort = sort
+        refresh(force = true)
+    }
 
     fun loadMore() {
         if (_loadingMore.value || !_hasMore.value) return
