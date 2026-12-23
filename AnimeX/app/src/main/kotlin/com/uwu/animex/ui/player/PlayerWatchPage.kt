@@ -172,6 +172,7 @@ internal fun PlayerWatchPage(
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
     val episodeFlags by playerViewModel.episodeFlags.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
+    val totalCommentCount by commentsViewModel.totalCount.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
     val synced = rememberSyncedWatched(movieId)
@@ -471,6 +472,7 @@ internal fun PlayerWatchPage(
                         item(key = "yt-comments-teaser") {
                             CommentsPreviewCard(
                                 state = commentsState,
+                                totalCount = totalCommentCount,
                                 onClick = onOpenComments,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             )
