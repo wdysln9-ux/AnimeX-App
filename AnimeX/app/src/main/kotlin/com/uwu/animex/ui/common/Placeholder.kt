@@ -505,6 +505,10 @@ fun HomePlaceholder() {
                     SectionHeaderPlaceholder()
                     PopularRowPlaceholder(scale)
                 }
+                HomeSection.Random -> {
+                    SectionHeaderPlaceholder()
+                    PosterRowPlaceholder(scale)
+                }
                 HomeSection.NewTitles -> {
                     SectionHeaderPlaceholder()
                     NewTitleRowPlaceholder(scale)
