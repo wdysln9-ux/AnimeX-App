@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.PlayerButton
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
@@ -83,6 +84,8 @@ internal fun PlayerGroup() {
     val audioFocus by PlayerPrefs.audioFocus.collectAsStateWithLifecycle()
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
+    val aniListLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
+    val autoSync by AniList.autoSync.collectAsStateWithLifecycle()
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
@@ -343,6 +346,17 @@ internal fun PlayerGroup() {
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
         )
+        if (aniListLoggedIn) {
+            SwitchItem(
+                icon = Icons.Outlined.Sync,
+                title = androidx.compose.ui.res.stringResource(R.string.str_auto_sync),
+                subtitle = androidx.compose.ui.res.stringResource(R.string.settings_anilist_auto_sync_subtitle),
+                shape = itemShape(26, 27),
+                checked = autoSync,
+                enabled = true,
+                onChange = AniList::updateAutoSync,
+            )
+        }
     }
 
     if (showSkipIntroDialog) {
