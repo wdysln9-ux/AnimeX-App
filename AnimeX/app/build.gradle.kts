@@ -145,7 +145,10 @@ android {
         }
 
         ndk {
-            abiFilters += supportedAbis
+            // ABI splits control release APKs; ndk.abiFilters is only used for non-release builds.
+            if (!isReleaseBuild) {
+                abiFilters += supportedAbis
+            }
         }
     }
 
