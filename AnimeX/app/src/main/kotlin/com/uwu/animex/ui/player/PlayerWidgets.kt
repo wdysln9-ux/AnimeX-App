@@ -325,6 +325,7 @@ internal fun CommentsPanel(
 ) {
     val cs = MaterialTheme.colorScheme
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
     val hasMore by viewModel.hasMore.collectAsStateWithLifecycle()
     val loadMoreError by viewModel.loadMoreError.collectAsStateWithLifecycle()
@@ -386,7 +387,7 @@ internal fun CommentsPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Komentar",
+                    totalCount?.let { "Komentar ($it)" } ?: "Komentar",
                     color = cs.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
