@@ -89,8 +89,21 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: animex-release
-          path: AnimeX/app/build/outputs/apk/release/*.apk
+          name: animex-arm64-v8a
+          path: AnimeX/app/build/outputs/apk/release/*arm64-v8a*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: animex-armeabi-v7a
+          path: AnimeX/app/build/outputs/apk/release/*armeabi-v7a*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: animex-x86-64
+          path: AnimeX/app/build/outputs/apk/release/*x86_64*.apk
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (inputs.tag != null && inputs.tag != '')
@@ -105,14 +118,31 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: animex-release
-          path: dist
+          pattern: animex-*
+          path: dist/apks
+          merge-multiple: true
+
+      - name: Package one ZIP per ABI
+        run: |
+          mkdir -p dist
+          shopt -s nullglob
+          for apk in dist/apks/*.apk; do
+            filename="$(basename "$apk")"
+            case "$filename" in
+              *arm64-v8a*) abi="arm64-v8a" ;;
+              *armeabi-v7a*) abi="armeabi-v7a" ;;
+              *x86_64*) abi="x86-64" ;;
+              *) echo "Unknown APK ABI: $filename" >&2; exit 1 ;;
+            esac
+            zip -j "dist/AnimeX-$abi.zip" "$apk"
+          done
+          test -n "$(find dist -maxdepth 1 -name 'AnimeX-*.zip' -print -quit)"
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: dist/*.apk
+          files: dist/AnimeX-*.zip
           generate_release_notes: true
           prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
 
