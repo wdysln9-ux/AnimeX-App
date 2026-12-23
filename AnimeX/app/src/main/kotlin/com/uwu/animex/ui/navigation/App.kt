@@ -119,7 +119,7 @@ fun App(state: AppState = rememberAppState()) {
                 val target = NavigationProfilePrefs.target.collectAsStateWithLifecycle().value
                 val labels = listOf("Beranda", "Jadwal", "Jelajah", "Bookmark", if (target == NavigationProfileTarget.ANIMEIN) "AnimeIn" else "AniList")
                 val icons = listOf(Icons.Outlined.Home, Icons.Outlined.DateRange, Icons.Outlined.Explore, Icons.Outlined.BookmarkBorder, if (target == NavigationProfileTarget.ANIMEIN) Icons.Outlined.AccountCircle else Icons.Outlined.Public)
-                val selectedIcons = listOf(Icons.Filled.Home, Icons.Filled.DateRange, Icons.Filled.Explore, Icons.Filled.Bookmark, Icons.Filled.AccountCircle)
+                val selectedIcons = listOf(Icons.Filled.Home, Icons.Filled.DateRange, Icons.Filled.Explore, Icons.Filled.Bookmark, if (target == NavigationProfileTarget.ANIMEIN) Icons.Filled.AccountCircle else Icons.Outlined.Public)
                 NavigationBar(modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().height(80.dp)) {
                     labels.forEachIndexed { index, label ->
                         NavigationBarItem(

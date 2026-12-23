@@ -206,7 +206,7 @@ internal fun ProfileScaffold(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
             if (showBar) {
-                Box(Modifier.fillMaxSize().offset(y = -floatingTabBarSpace())) {
+                Box(Modifier.fillMaxSize().offset(y = -(floatingTabBarSpace() - stableNavBarBottomPadding()))) {
                     FloatingTabBarOverlay(
                     items = tabItems,
                     selectedIndex = { tabs.selected },
