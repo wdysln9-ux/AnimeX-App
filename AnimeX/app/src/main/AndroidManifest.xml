@@ -39,6 +39,11 @@
         android:theme="@style/Theme.AnimeX"
         android:usesCleartextTraffic="false">
         <activity
+            android:name=".cloudstream.CsPluginLoaderActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AnimeX" />
+
+        <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:theme="@style/Theme.App.Starting"

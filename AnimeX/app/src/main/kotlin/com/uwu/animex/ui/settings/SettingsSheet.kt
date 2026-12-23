@@ -200,7 +200,6 @@ fun SettingsSheet(
                         NotificationsGroup()
                         LanguageGroup()
                         NetworkGroup()
-                        CloudStreamGroup()
                         StorageGroup(onOpenDownloads = onOpenDownloads)
                         AboutGroup(onOpenAbout = onOpenAbout)
                         DeveloperGroup(

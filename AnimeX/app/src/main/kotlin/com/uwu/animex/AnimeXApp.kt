@@ -61,6 +61,9 @@ class AnimeXApp :
         CrashLogManager.install(this)
         AppLogManager.start(this)
 
+        // Start the CloudStream bridge without blocking application startup.
+        com.uwu.animex.cloudstream.CloudStreamRuntime.initialize(this)
+
         // Core & network
         DohSettings.init(this)
         ConnectivityMonitor.init(this)
