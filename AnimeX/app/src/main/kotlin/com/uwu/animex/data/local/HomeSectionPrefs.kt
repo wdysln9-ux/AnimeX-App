@@ -33,11 +33,12 @@ enum class HomeSection(
 
 data class HomeSectionLayout(
     val order: List<HomeSection> = HomeSection.entries,
+    val hidden: Set<HomeSection> = emptySet(),
 ) {
-    val isDefault: Boolean get() = order == HomeSection.entries
+    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty()
 }
 
-object HomeSectionPrefs {
+object HomeSectionPrefs {\n    private const val HIDDEN_KEY = "hidden_sections"
     private lateinit var appContext: Context
 
     private val _layout = MutableStateFlow(HomeSectionLayout())
@@ -47,7 +48,7 @@ object HomeSectionPrefs {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(PrefKeys.HomeSection.FILE, Context.MODE_PRIVATE)
-        _layout.value = build(parse(prefs.getString(PrefKeys.HomeSection.ORDER, null)))
+        _layout.value = build(\n            parse(prefs.getString(PrefKeys.HomeSection.ORDER, null)),\n            parse(prefs.getString(HIDDEN_KEY, null)).toSet(),\n        )
     }
 
     fun move(
@@ -71,20 +72,20 @@ object HomeSectionPrefs {
         persist()
     }
 
-    fun reset() {
+    fun setHidden(section: HomeSection, hidden: Boolean) {\n        _layout.update { current ->\n            current.copy(hidden = if (hidden) current.hidden + section else current.hidden - section)\n        }\n        persist()\n    }\n\n    fun reset() {
         _layout.value = HomeSectionLayout()
         persist()
     }
 
     fun exportJson(): JSONObject =
         JSONObject()
-            .put("order", JSONArray(_layout.value.order.map { it.key }))
+            .put("order", JSONArray(_layout.value.order.map { it.key }))\n            .put("hidden", JSONArray(_layout.value.hidden.map { it.key }))
 
     fun restoreJson(o: JSONObject) {
         val order = o.optJSONArray("order")?.let { arr ->
             parse((0 until arr.length()).joinToString(",") { arr.optString(it) })
         }
-        _layout.value = build(order.orEmpty())
+        val hidden = o.optJSONArray("hidden")?.let { arr ->\n            parse((0 until arr.length()).joinToString(",") { arr.optString(it) }).toSet()\n        }.orEmpty()\n        _layout.value = build(order.orEmpty(), hidden)
         persist()
     }
 
