@@ -65,6 +65,7 @@
     <string name="settings_animein_profile_subtitle">Ketuk buat lihat profil Animein</string>
     <string name="settings_anilist_connect_subtitle">Sambungin progres nonton ke daftar AniList kamu</string>
     <string name="settings_sync_local">Lokal</string>
+    <string name="settings_anilist_auto_sync_subtitle">Sinkronkan episode yang ditonton dan perubahan status ke AniList secara otomatis.</string>
 
     <!-- Home settings -->
     <string name="settings_home_reorder">Atur daftar beranda</string>
