@@ -257,7 +257,7 @@ private fun HomeSectionRow(
                 Icon(
                     if (section in hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                     contentDescription = if (section in hidden) "Tampilkan katalog" else "Sembunyikan katalog",
-                    tint = if (section in layout.hidden) cs.onSurfaceVariant else cs.primary,
+                    tint = if (section in hidden) cs.onSurfaceVariant else cs.primary,
                 )
             }
             IconButton(onClick = moveUp, enabled = index > 0) {
