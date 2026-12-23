@@ -613,6 +613,7 @@ query GetUserHistory($userId: Int) {
         status
         progress
         createdAt
+        likeCount
         media {
           id
           type
