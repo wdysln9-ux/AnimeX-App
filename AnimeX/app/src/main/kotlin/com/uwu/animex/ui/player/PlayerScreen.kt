@@ -382,6 +382,8 @@ fun PlayerScreen(
     val rawState by viewModel.servers.collectAsStateWithLifecycle()
     val serversEpId by viewModel.serversEpId.collectAsStateWithLifecycle()
     val state: UiState<List<Server>> = if (serversEpId == activeEpId) rawState else UiState.Loading
+    val allServers: List<Server> = (state as? UiState.Ready)?.value.orEmpty()
+    val servers: List<Server> = allServers
     val commentsViewModel: DiscussionViewModel =
         viewModel(
             factory = DiscussionViewModel.factory(activeEpId, DiscussionScope.Episode),
