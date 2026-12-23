@@ -15,9 +15,26 @@ object CloudStreamRuntime {
     private val ready = CountDownLatch(1)
 
     fun initialize(context: Context) {
-        if (host != null) return
+        val existing = host
+        if (existing != null) {
+            val activity = context as? Activity ?: return
+            Thread {
+                runCatching { ready.await(60, TimeUnit.SECONDS) }
+                launchPendingActivityLoads(existing, activity)
+            }.apply { isDaemon = true }.start()
+            return
+        }
         synchronized(lock) {
-            if (host != null) return
+            if (host != null) {
+                val activity = context as? Activity
+                if (activity != null) {
+                    Thread {
+                        runCatching { ready.await(60, TimeUnit.SECONDS) }
+                        host?.let { launchPendingActivityLoads(it, activity) }
+                    }.apply { isDaemon = true }.start()
+                }
+                return
+            }
             val appContext = context.applicationContext
             val pluginHost = PluginHost(appContext)
             host = pluginHost
@@ -30,23 +47,27 @@ object CloudStreamRuntime {
                         if (runCatching { pluginHost.loadPlugin(file, appContext) }.getOrDefault(false)) loaded++
                     }
                     pluginHost.firePluginsLoaded()
-                    val activityLoads = pluginHost.pendingActivityLoads()
-                    val activity = context as? Activity
-                    if (activityLoads.isNotEmpty() && activity != null) {
-                        activity.runOnUiThread {
-                            runCatching {
-                                activity.startActivity(
-                                    Intent(activity, CsPluginLoaderActivity::class.java)
-                                        .putExtra(CsPluginLoaderActivity.EXTRA_PATHS, activityLoads.toTypedArray())
-                                )
-                            }
-                        }
-                    }
-                    Log.i("AniSyncCloudStream", "Loaded $loaded of ${extensions.size} CloudStream extensions")
+                    (context as? Activity)?.let { launchPendingActivityLoads(pluginHost, it) }
+                    Log.i("AnimeXCloudStream", "Loaded $loaded of ${extensions.size} CloudStream extensions")
                 } finally {
                     ready.countDown()
                 }
             }, "AnimeX-CloudStream-Loader").apply { isDaemon = true }.start()
+        }
+    }
+
+    private fun launchPendingActivityLoads(pluginHost: PluginHost, activity: Activity) {
+        val paths = pluginHost.pendingActivityLoads()
+        if (paths.isEmpty() || activity.isFinishing || activity.isDestroyed) return
+        activity.runOnUiThread {
+            runCatching {
+                activity.startActivity(
+                    Intent(activity, CsPluginLoaderActivity::class.java)
+                        .putExtra(CsPluginLoaderActivity.EXTRA_PATHS, paths.toTypedArray())
+                )
+            }.onFailure {
+                Log.w("AnimeXCloudStream", "Could not launch activity plugin loader", it)
+            }
         }
     }
 
