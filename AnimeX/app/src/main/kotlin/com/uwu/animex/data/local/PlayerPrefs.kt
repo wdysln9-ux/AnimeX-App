@@ -88,7 +88,7 @@ enum class PlaybackBufferSize(
 
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
-        setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0")
+        setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0", "4.0")
 
     @Volatile
     private var appContext: Context? = null
@@ -249,8 +249,12 @@ object PlayerPrefs {
         _controlsTimeoutMs.value = sp.getInt(PrefKeys.Player.CONTROLS_TIMEOUT, 4_000)
         _displayVolPer.value = sp.getBoolean(PrefKeys.Player.DISPLAY_VOL_PER, true)
         _invertDuration.value = sp.getBoolean(PrefKeys.Player.INVERT_DURATION, false)
-        _speedPresets.value =
+        val savedSpeedPresets =
             sp.getStringSet(PrefKeys.Player.SPEED_PRESETS, DEFAULT_SPEED_PRESETS) ?: DEFAULT_SPEED_PRESETS
+        _speedPresets.value = savedSpeedPresets + "4.0"
+        if ("4.0" !in savedSpeedPresets) {
+            sp.edit().putStringSet(PrefKeys.Player.SPEED_PRESETS, _speedPresets.value).apply()
+        }
         _playerFullscreen.value = sp.getBoolean(PrefKeys.Player.PLAYER_FULLSCREEN, true)
         _reduceMotion.value = sp.getBoolean(PrefKeys.Player.REDUCE_MOTION, false)
         _alwaysUseExternal.value = sp.getBoolean(PrefKeys.Player.ALWAYS_EXTERNAL, false)
