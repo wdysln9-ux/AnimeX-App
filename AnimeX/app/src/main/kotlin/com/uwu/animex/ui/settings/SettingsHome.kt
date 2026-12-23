@@ -256,7 +256,7 @@ private fun HomeSectionRow(
             IconButton(onClick = { HomeSectionPrefs.setHidden(section, section !in hidden) }) {
                 Icon(
                     if (section in hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (section in layout.hidden) "Tampilkan katalog" else "Sembunyikan katalog",
+                    contentDescription = if (section in hidden) "Tampilkan katalog" else "Sembunyikan katalog",
                     tint = if (section in layout.hidden) cs.onSurfaceVariant else cs.primary,
                 )
             }
