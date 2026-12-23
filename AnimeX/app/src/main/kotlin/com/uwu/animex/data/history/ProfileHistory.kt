@@ -15,6 +15,7 @@ data class ProfileHistoryItem(
     val time: String,
     val group: String,
     val url: String? = null,
+    val likeCount: Int = 0,
 )
 
 data class ProfileHistoryState(
