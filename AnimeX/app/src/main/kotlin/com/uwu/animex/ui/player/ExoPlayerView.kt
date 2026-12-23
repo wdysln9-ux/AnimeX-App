@@ -152,7 +152,7 @@ internal fun ExoView(
         }
     val reusing = reusedSession != null
     val player =
-        remember(epId, url) {
+        remember(epId, url, requestHeaders) {
             (reusedSession?.player as? ExoPlayer) ?: run {
                 runCatching { PlaybackSessions.current?.player?.pause() }
                 val client = NetworkModule.streamClient
