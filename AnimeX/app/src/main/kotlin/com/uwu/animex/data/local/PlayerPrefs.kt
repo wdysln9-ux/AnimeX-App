@@ -144,6 +144,9 @@ object PlayerPrefs {
     private val _autoSkipRecap = MutableStateFlow(false)
     val autoSkipRecap: StateFlow<Boolean> = _autoSkipRecap.asStateFlow()
 
+    private val _videoEffect = MutableStateFlow("")
+    val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -203,6 +206,7 @@ object PlayerPrefs {
         _autoSkipOp.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_OP, false)
         _autoSkipEd.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_ED, false)
         _autoSkipRecap.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, false)
+        _videoEffect.value = sp.getString(PrefKeys.Player.VIDEO_EFFECT, "") ?: ""
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -373,6 +377,11 @@ object PlayerPrefs {
     fun setAutoSkipRecap(value: Boolean) {
         _autoSkipRecap.value = value
         edit { putBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, value) }
+    }
+
+    fun setVideoEffect(value: String) {
+        _videoEffect.value = value
+        edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
     }
 
     fun aniSkipSubmitterId(): String {
