@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Onboarding
+import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.PredictiveBackAnimation
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.ui.anilist.AniListProfileScreen
@@ -166,6 +168,10 @@ internal fun AppNavHost(
                         onPlayCuplix = state::openCuplix,
                         onOpenManra = { nav.push(Route.ManraDetail(it)) },
                         onOpenProfile = state::openSettings,
+                        onOpenNavigationProfile = state::openNavigationProfile,
+                        isNavigationProfileActive = state.top is Route.AniList || state.top is Route.Animein,
+                        requestedMainTab = state.requestedMainTab,
+                        onMainTabRequestConsumed = state::consumeMainTabRequest,
                         onOpenNotifications = { nav.push(Route.Notifications()) },
                         onOpenGlobalChat = { nav.push(Route.GlobalChat()) },
                         onOpenNobar = state::openNobar,

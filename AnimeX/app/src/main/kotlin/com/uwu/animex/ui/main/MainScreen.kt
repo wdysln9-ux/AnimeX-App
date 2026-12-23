@@ -57,6 +57,7 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -105,6 +106,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
@@ -246,6 +249,10 @@ fun MainScreen(
     onPlayCuplix: (Cuplix) -> Unit = {},
     onOpenManra: (String) -> Unit = {},
     onOpenProfile: () -> Unit = {},
+    onOpenNavigationProfile: () -> Unit = {},
+    isNavigationProfileActive: Boolean = false,
+    requestedMainTab: Int = -1,
+    onMainTabRequestConsumed: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenGlobalChat: () -> Unit = {},
     onOpenNobar: () -> Unit = {},
@@ -260,6 +267,7 @@ fun MainScreen(
 
     val newReleases = PreloadTabData(syncSource)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val navigationProfileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val historyCount = NotificationHistory.items
         .collectAsStateWithLifecycle()
         .value.size
@@ -396,6 +404,12 @@ fun MainScreen(
 
     val landscape = LocalWindowLayoutInfo.current.useNavigationRail
     val baseNav = rememberNavItems()
+    val profileNavItem =
+        if (navigationProfileTarget == NavigationProfileTarget.ANIMEIN) {
+            NavItem("AnimeIn", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
+        } else {
+            NavItem("AniList", Icons.Outlined.Public, Icons.Outlined.Public)
+        }
     val navItems =
         baseNav.mapIndexed { i, item ->
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
@@ -408,14 +422,14 @@ fun MainScreen(
             } else {
                 item
             }
-        }
+        } + profileNavItem.let { listOf(it) }
     val topInset =
         when {
             landscape -> 0.dp
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, estimatedBarHeight)
             else -> estimatedBarHeight
         }
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { navItems.size })
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
     LaunchedEffect(currentPage) {
@@ -423,10 +437,18 @@ fun MainScreen(
     }
     val tab = mainPagerState.selectedPage
     val selectTab: (Int) -> Unit = { i ->
-        if (i != tab) {
-            mainPagerState.animateToPage(i)
+        if (i == baseNav.size) {
+            onOpenNavigationProfile()
+        } else {
+            if (i != tab) mainPagerState.animateToPage(i)
+            if (query.isNotBlank()) clearSearch()
         }
-        if (query.isNotBlank()) clearSearch()
+    }
+    LaunchedEffect(requestedMainTab) {
+        if (requestedMainTab in 0 until baseNav.size) {
+            mainPagerState.animateToPage(requestedMainTab)
+            onMainTabRequestConsumed()
+        }
     }
 
     val tabBackEventState = rememberNavigationEventState(NavigationEventInfo.None)
@@ -810,7 +832,7 @@ fun MainScreen(
                         Box(Modifier.fillMaxSize()) {
                             FloatingTabBarOverlay(
                                 items = navItems,
-                                selectedIndex = { tab.coerceIn(0, navItems.lastIndex) },
+                                selectedIndex = { if (isNavigationProfileActive) navItems.lastIndex else tab.coerceIn(0, baseNav.lastIndex) },
                                 onSelected = selectTab,
                                 backdrop = backdrop,
                                 fadeExtra = MAIN_FADE_EXTRA,

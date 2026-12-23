@@ -17,6 +17,11 @@ class Navigator(
         stack[stack.lastIndex] = route
     }
 
+    fun popToMain() {
+        val index = stack.indexOfLast { it is Route.Main }
+        if (index >= 0) while (stack.size > index + 1) stack.removeAt(stack.lastIndex)
+    }
+
     /** Closes the login page and everything above it. */
     fun closeLogin() {
         val index = stack.indexOfLast { it is Route.Login }

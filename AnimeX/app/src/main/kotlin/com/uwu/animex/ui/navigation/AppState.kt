@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,6 +16,8 @@ import com.uwu.animex.data.api.cuplixKey
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppearanceSettings
 import com.uwu.animex.data.local.Onboarding
+import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserSession
@@ -39,6 +42,9 @@ class AppState(
         private set(value) {
             showSettingsState.value = value
         }
+
+    var requestedMainTab: Int by mutableIntStateOf(-1)
+        private set
 
     var statusTarget: Movie? by mutableStateOf(null)
         private set
@@ -128,6 +134,22 @@ class AppState(
 
     fun openSettings() {
         showSettings = true
+    }
+
+    fun openNavigationProfile() {
+        when (NavigationProfilePrefs.target.value) {
+            NavigationProfileTarget.ANIMEIN -> nav.push(Route.Animein())
+            NavigationProfileTarget.ANILIST -> nav.push(Route.AniList())
+        }
+    }
+
+    fun requestMainTab(index: Int) {
+        requestedMainTab = index
+        nav.popToMain()
+    }
+
+    fun consumeMainTabRequest() {
+        requestedMainTab = -1
     }
 
     fun dismissSettings() {
