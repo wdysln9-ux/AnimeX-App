@@ -367,6 +367,17 @@ object PlayerPrefs {
         edit { putStringSet(PrefKeys.Player.SPEED_PRESETS, valid) }
     }
 
+    fun getAnimeSpeed(animeId: String): Float? {
+        if (animeId.isBlank()) return null
+        val prefs = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE) ?: return null
+        return prefs.getFloat("anime_speed_$animeId", 1f).takeIf { it in 0.1f..5f }
+    }
+
+    fun setAnimeSpeed(animeId: String, value: Float) {
+        if (animeId.isBlank() || value !in 0.1f..5f) return
+        edit { putFloat("anime_speed_$animeId", value) }
+    }
+
     fun setPlayerFullscreen(value: Boolean) {
         _playerFullscreen.value = value
         edit { putBoolean(PrefKeys.Player.PLAYER_FULLSCREEN, value) }
