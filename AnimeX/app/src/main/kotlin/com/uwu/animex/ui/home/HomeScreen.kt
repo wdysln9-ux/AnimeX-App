@@ -73,7 +73,7 @@ fun HomeScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val scheduleState by scheduleViewModel.state.collectAsStateWithLifecycle()
     val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
-    val needsTodaySchedule = HomeSection.Today in layout.order
+    val needsTodaySchedule = HomeSection.Today in layout.order && HomeSection.Today !in layout.hidden
     val displayState =
         if (state is UiState.Ready && needsTodaySchedule && scheduleState is UiState.Loading) {
             UiState.Loading
