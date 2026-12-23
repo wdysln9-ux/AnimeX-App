@@ -5,6 +5,7 @@ package com.uwu.animex.ui.player
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -168,7 +169,36 @@ internal fun SleepTimerPanel(
             onDismiss = onDismiss,
         ) { index ->
             val choice = sleepSelection(index)
-            onSelect(choice.deadlineMs, choice.afterEpisode, choice.message)
+            onSelect(choice.deadlineMs, choice.a@Composable
+internal fun VideoEffectPanel(
+    visible: Boolean,
+    selected: VideoEffectPreset,
+    onDismiss: () -> Unit,
+    onSelect: (VideoEffectPreset) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = AppMotion.slideInEnd(),
+        exit = AppMotion.slideOutEnd(),
+    ) {
+        val presets = VideoEffectPreset.entries
+        PlayerOptionPanel(
+            title = AppStrings.get(R.string.str_video_effects),
+            options = presets.map { it.label },
+            selected = presets.indexOf(selected).coerceAtLeast(0),
+            onDismiss = onDismiss,
+        ) { index ->
+            onSelect(presets[index])
+        }
+    }
+}
+
+internal val PlayerGlassFill = Color(0x78000000)
+internal val PlayerGlassPanelFill = Color(0xCC0A0A0D)
+internal val PlayerGlassHudFill = Color(0xB8000000)
+internal val PlayerGlassBorder = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+
+fterEpisode, choice.message)
         }
     }
 }
