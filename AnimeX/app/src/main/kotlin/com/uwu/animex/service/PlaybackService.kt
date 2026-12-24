@@ -67,6 +67,16 @@ object PlaybackSessions {
         val cached = preloadedPlayback ?: return null
         if (cached.episodeId != episodeId || cached.url != url || cached.headers != headers) return null
         preloadedPlayback = null
+        val healthy =
+            runCatching {
+                cached.player.mediaItemCount > 0 &&
+                    cached.player.playbackState != androidx.media3.common.Player.STATE_IDLE &&
+                    cached.player.playerError == null
+            }.getOrDefault(false)
+        if (!healthy) {
+            runCatching { cached.player.release() }
+            return null
+        }
         return cached.player
     }
 
