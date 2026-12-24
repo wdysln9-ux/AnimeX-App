@@ -582,21 +582,18 @@ private fun PosterArtworkCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(
-                                    if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(13.dp),
-                                )
-                                Text(
-                                    text = artwork.pointValue.toString(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
+                            Icon(
+                                if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                                tint = if (artwork.isLiked) cs.primary else cs.onSurfaceVariant,
+                            )
+                            Text(
+                                text = artwork.pointValue.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (artwork.isLiked) cs.primary else cs.onSurfaceVariant,
+                            )
                         }
                     }
                 }
