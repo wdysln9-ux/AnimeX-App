@@ -2,8 +2,12 @@
 
 package com.uwu.animex.ui.search
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,11 +35,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.apollographql.apollo.api.Optional
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.graphql.GetStudioProfileQuery
+import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -48,7 +56,6 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 fun StudioProfileScreen(
@@ -57,14 +64,17 @@ fun StudioProfileScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
-    val movies = remember(studio) { mutableStateListOf<Movie>() }
-    var studioName by remember(studio) { mutableStateOf(studio) }
-    var studioFilter by remember(studio) { mutableStateOf(studio) }
-    var page by remember(studio) { mutableStateOf(0) }
-    var hasNext by remember(studio) { mutableStateOf(true) }
-    var loading by remember(studio) { mutableStateOf(false) }
-    var refreshing by remember(studio) { mutableStateOf(false) }
-    var error by remember(studio) { mutableStateOf<String?>(null) }
+    val movies = remember(studio, studioId) { mutableStateListOf<Movie>() }
+    var studioName by remember(studio, studioId) { mutableStateOf(studio) }
+    var favourites by remember(studio, studioId) { mutableStateOf<Int?>(null) }
+    var siteUrl by remember(studio, studioId) { mutableStateOf<String?>(null) }
+    var isAnimationStudio by remember(studio, studioId) { mutableStateOf<Boolean?>(null) }
+    var page by remember(studio, studioId) { mutableStateOf(1) }
+    var hasNext by remember(studio, studioId) { mutableStateOf(true) }
+    var loading by remember(studio, studioId) { mutableStateOf(false) }
+    var refreshing by remember(studio, studioId) { mutableStateOf(false) }
+    var error by remember(studio, studioId) { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val backdrop = rememberBlurBackdrop()
@@ -75,55 +85,65 @@ fun StudioProfileScreen(
         loading = true
         if (reset) {
             refreshing = true
-            page = 0
+            page = 1
             hasNext = true
             movies.clear()
             error = null
         }
         try {
-            if (reset) {
-                // Resolve the displayed studio name to AnimeX's own studio identifier.
-                val studios = withContext(Dispatchers.IO) { Api.exploreStudios() }
-                val normalize: (String) -> String = { value ->
-                    value.lowercase(Locale.ROOT)
-                        .replace("&", "and")
-                        .replace(Regex("[^\\p{L}\\p{N}]"), "")
-                }
-                val wanted = normalize(studio)
-                val resolved = studios.firstOrNull { normalize(it.displayName) == wanted }
-                    ?: studios.firstOrNull {
-                        val candidate = normalize(it.displayName)
-                        candidate.contains(wanted) || wanted.contains(candidate)
-                    }
-                studioName = resolved?.displayName ?: studio
-                studioFilter = resolved?.id?.takeIf { it.isNotBlank() } ?: resolved?.displayName ?: studio
-            }
-            val batch = withContext(Dispatchers.IO) {
-                Api.exploreMovies(
-                    kind = "studio",
-                    idOrName = studioFilter,
-                    title = studioName,
-                    page = if (reset) 0 else page,
-                    sort = "newest",
-                    force = reset,
+            val response = withContext(Dispatchers.IO) {
+                AniListApolloClient.query(
+                    GetStudioProfileQuery(
+                        id = Optional.Present(studioId),
+                        search = Optional.Present(if (studioId == null) studio else null),
+                        page = Optional.Present(if (reset) 1 else page),
+                        perPage = Optional.Present(24),
+                    ),
                 )
             }
-            val unique = batch.filter { !it.id.isNullOrBlank() }
-                .distinctBy { it.id }
-                .filterNot { movie -> movies.any { it.id == movie.id } }
-            movies.addAll(unique)
-            hasNext = batch.size >= Api.API_LIMIT
-            page = (if (reset) 0 else page) + 1
-            if (reset && movies.isEmpty()) error = "Belum ada anime untuk studio ini"
+            val profile = response.Studio
+            if (profile == null) {
+                error = "Studio tidak ditemukan di AniList"
+                hasNext = false
+            } else {
+                studioName = profile.name
+                favourites = profile.favourites
+                siteUrl = profile.siteUrl
+                isAnimationStudio = profile.isAnimationStudio
+                val connection = profile.media
+                val mapped = connection?.nodes.orEmpty().mapNotNull { item ->
+                    val id = item?.id ?: return@mapNotNull null
+                    if (item.type?.name != "ANIME") return@mapNotNull null
+                    val title = item.title?.english?.takeIf { it.isNotBlank() }
+                        ?: item.title?.romaji?.takeIf { it.isNotBlank() }
+                        ?: item.title?.native?.takeIf { it.isNotBlank() }
+                        ?: return@mapNotNull null
+                    Movie(
+                        id = "anilist:$id",
+                        title = title,
+                        image_poster = item.coverImage?.extraLarge ?: item.coverImage?.large,
+                        type = item.format?.name,
+                        year = (item.seasonYear ?: item.startDate?.year)?.toString(),
+                        score = item.averageScore?.toString(),
+                        favorites = item.popularity?.toString(),
+                        genre = item.genres.orEmpty().joinToString(", "),
+                        studio = studioName,
+                        episode_index = item.episodes?.let { "$it eps" },
+                    )
+                }
+                movies.addAll(mapped.filterNot { movie -> movies.any { it.id == movie.id } })
+                hasNext = connection?.pageInfo?.hasNextPage == true
+                page = (if (reset) 1 else page) + 1
+            }
         } catch (t: Throwable) {
-            if (movies.isEmpty()) error = t.message ?: "Gagal memuat daftar anime studio"
+            if (movies.isEmpty()) error = t.message ?: "Gagal memuat studio dari AniList"
         } finally {
             loading = false
             refreshing = false
         }
     }
 
-    LaunchedEffect(studio) { load(true) }
+    LaunchedEffect(studio, studioId) { load(true) }
     val lastVisible by remember {
         derivedStateOf { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
     }
@@ -166,6 +186,34 @@ fun StudioProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
+                                Text(
+                                    if (isAnimationStudio == true) "Studio animasi" else "Studio",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                favourites?.let {
+                                    Text(
+                                        "$it favorit di AniList",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                siteUrl?.let { url ->
+                                    Text(
+                                        "Lihat profil di AniList",
+                                        modifier = Modifier.clickable {
+                                            runCatching {
+                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                            }
+                                        }.padding(top = 6.dp),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        }
                         items(movies, key = { it.id.orEmpty() }) { movie ->
                             PortraitCard(
                                 movie,
