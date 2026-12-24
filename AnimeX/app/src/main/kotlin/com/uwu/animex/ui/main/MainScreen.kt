@@ -106,8 +106,6 @@ import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.NavigationProfilePrefs
-import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
@@ -267,7 +265,6 @@ fun MainScreen(
 
     val newReleases = PreloadTabData(syncSource)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-    val navigationProfileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val historyCount = NotificationHistory.items
         .collectAsStateWithLifecycle()
         .value.size
@@ -404,12 +401,6 @@ fun MainScreen(
 
     val landscape = LocalWindowLayoutInfo.current.useNavigationRail
     val baseNav = rememberNavItems()
-    val profileNavItem =
-        if (navigationProfileTarget == NavigationProfileTarget.ANIMEIN) {
-            NavItem("AnimeIn", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
-        } else {
-            NavItem("AniList", Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle)
-        }
     val navItems =
         baseNav.mapIndexed { i, item ->
             if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
@@ -422,7 +413,7 @@ fun MainScreen(
             } else {
                 item
             }
-        } + profileNavItem.let { listOf(it) }
+        }
     val topInset =
         when {
             landscape -> 0.dp
@@ -437,12 +428,8 @@ fun MainScreen(
     }
     val tab = mainPagerState.selectedPage
     val selectTab: (Int) -> Unit = { i ->
-        if (i == baseNav.size) {
-            onOpenNavigationProfile()
-        } else {
-            if (i != tab) mainPagerState.animateToPage(i)
-            if (query.isNotBlank()) clearSearch()
-        }
+        if (i in baseNav.indices && i != tab) mainPagerState.animateToPage(i)
+        if (query.isNotBlank()) clearSearch()
     }
     LaunchedEffect(requestedMainTab) {
         if (requestedMainTab in 0 until baseNav.size) {
@@ -832,7 +819,7 @@ fun MainScreen(
                         Box(Modifier.fillMaxSize()) {
                             FloatingTabBarOverlay(
                                 items = navItems,
-                                selectedIndex = { if (isNavigationProfileActive) navItems.lastIndex else tab.coerceIn(0, baseNav.lastIndex) },
+                                selectedIndex = { tab.coerceIn(0, baseNav.lastIndex) },
                                 onSelected = selectTab,
                                 backdrop = backdrop,
                                 fadeExtra = MAIN_FADE_EXTRA,
