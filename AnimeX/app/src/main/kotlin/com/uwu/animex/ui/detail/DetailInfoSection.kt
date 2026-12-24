@@ -3,6 +3,9 @@
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.AnimatedVisibility
+import com.apollographql.apollo.api.Optional
+import com.uwu.animex.sync.anilist.AniListApolloClient
+import com.uwu.animex.graphql.GetPublicAnimeByIdQuery
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -76,6 +79,7 @@ internal fun InfoSection(
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
     onOpenAnimeByTitle: (String) -> Unit = {},
+    onOpenStudio: (Int, String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -112,6 +116,24 @@ internal fun InfoSection(
             val movieId = match?.id?.takeIf { it.isNotBlank() }
             if (movieId != null) onOpenAnimeByTitle(movieId)
             else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
+        }
+    }
+    var studioLinks by remember(scores.aniListId) { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
+    LaunchedEffect(scores.aniListId, scores.malId) {
+        val aniId = scores.aniListId ?: scores.malId?.let { malId ->
+            runCatching { AniListApi.fetchPublicInfo(aniId = null, malId = malId)?.aniId }.getOrNull()
+        }
+        if (aniId != null) {
+            runCatching {
+                val data = AniListApolloClient.query(
+                    GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
+                )
+                data.Media?.studioCredits?.edges.orEmpty().mapNotNull { edge ->
+                    edge?.node?.let { it.id to it.name }
+                }
+            }.onSuccess { studioLinks = it }
+        } else {
+            studioLinks = emptyList()
         }
     }
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
@@ -176,7 +198,7 @@ internal fun InfoSection(
             streamingEpisodes.isNotEmpty() ||
             background != null ||
             links.isNotEmpty()
-    if (!hasAnyTracker && period == null && synonyms == null) return
+    if (!hasAnyTracker && period == null && synonyms == null && studioLinks.isEmpty()) return
 
     var lastNextAiring by remember { mutableStateOf<TrackerAiring?>(null) }
     if (nextAiring != null) lastNextAiring = nextAiring
