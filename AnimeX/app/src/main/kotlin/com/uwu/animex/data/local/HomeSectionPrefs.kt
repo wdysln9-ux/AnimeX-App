@@ -32,7 +32,7 @@ enum class HomeSection(
 }
 
 enum class HomeCardStyle(val label: String) {
-    Portrait("Portrait"), Trending("Trending"), Popular("Popular"), NewTitle("Judul Baru"), Waiting("Paling Ditunggu"),
+    Portrait("Portrait"), Trending("Trending"), Popular("Popular"), NewTitle("Judul Baru"), Waiting("Paling Ditunggu"), ContinueWatching("Lanjut Tonton"),
 }
 
 enum class HomeCardElement(val label: String) {
