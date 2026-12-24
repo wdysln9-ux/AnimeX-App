@@ -266,8 +266,12 @@ data class AppearanceSettings(
     val compactNumbers: Boolean = false,
     val hideStats: Boolean = false,
     val flattenedContainers: Set<String> = setOf(
-        "detail_synopsis", "detail_alt_titles", "detail_stats", "detail_airing",
+        "detail_synopsis", "detail_alt_titles", "detail_stats", "detail_rankings", "detail_status_distribution", "detail_airing",
         "detail_episode_list", "detail_staff", "detail_recommendations", "detail_related",
+        "detail_stat_rank", "detail_stat_popularity", "detail_stat_mean_score", "detail_stat_members",
+        "detail_stat_favorites", "detail_stat_trending", "detail_stat_scored_by", "detail_stat_source",
+        "detail_stat_country", "detail_stat_producers", "detail_stat_hashtag", "detail_stat_licensed",
+        "detail_stat_age_rating", "detail_stat_content_classification", "detail_stat_adult",
         "detail_tags_genres", "detail_score_distribution", "detail_next_episode",
         "detail_external_links", "detail_tracker_info",
         "discussion_comment_item", "discussion_reply", "character_info",
