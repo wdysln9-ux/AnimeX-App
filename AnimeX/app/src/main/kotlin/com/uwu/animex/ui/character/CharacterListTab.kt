@@ -111,7 +111,7 @@ private fun CharacterListRow(
 ) {
     Row(
         modifier
-            .hapticClick(onClick)
+            .hapticClick(onClick = onClick)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 10.dp),
