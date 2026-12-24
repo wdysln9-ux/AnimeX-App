@@ -259,6 +259,7 @@ fun ListScreen(
                     genreAsChip = key == "update",
                     asList = asList,
                     minFullPage = 20,
+                    pullRefreshEnabled = key != "random",
                 )
             }
         }
