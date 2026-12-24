@@ -82,7 +82,7 @@ internal fun Header(
     scores: AnimeScoreInfo = AnimeScoreInfo(),
     syncSource: SyncSource = SyncSource.LOCAL,
     onOpenAnimeByTitle: (String) -> Unit = {},
-    onOpenStudio: (Int, String) -> Unit = { _, _ -> },
+    onOpenStudio: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
@@ -205,7 +205,7 @@ internal fun Header(
                 }
             }
         }
-        StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 4.dp))
+        StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 4.dp) )
         GalleryEntryRow(
             onOpenPosters = onOpenPosters,
             onOpenCovers = onOpenCovers,
@@ -379,6 +379,7 @@ internal fun HeaderLandscape(
                 syncSource = syncSource,
                 modifier = Modifier.padding(top = 16.dp),
                 inset = 0.dp,
+                onOpenStudio = onOpenStudio,
             )
             GalleryEntryRow(
                 onOpenPosters = onOpenPosters,
