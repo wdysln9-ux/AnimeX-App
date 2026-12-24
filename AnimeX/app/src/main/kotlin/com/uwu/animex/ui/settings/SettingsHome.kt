@@ -515,9 +515,8 @@ private fun HomeCardStyleSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    val isContinueWatching = section == HomeSection.ContinueWatching
     val isContinueStyle = selected == HomeCardStyle.ContinueWatching
-    val availableElements = if (isContinueWatching || isContinueStyle) {
+    val availableElements = if (isContinueStyle) {
         listOf(
             HomeCardElement.ContinuePoster,
             HomeCardElement.ContinuePlayIcon,
@@ -556,7 +555,7 @@ private fun HomeCardStyleSheet(
                 )
             }
             Text(
-                if (isContinueWatching || isContinueStyle) "Tampilkan informasi kartu" else "Sembunyikan elemen",
+                if (isContinueStyle) "Tampilkan informasi kartu" else "Sembunyikan elemen",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
@@ -570,9 +569,9 @@ private fun HomeCardStyleSheet(
                 ) {
                     Text(element.label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                     Checkbox(
-                        checked = if (isContinueWatching || isContinueStyle) element !in hiddenElements else element in hiddenElements,
+                        checked = if (isContinueStyle) element !in hiddenElements else element in hiddenElements,
                         onCheckedChange = { checked ->
-                            onElementToggle(element, if (isContinueWatching || isContinueStyle) !checked else checked)
+                            onElementToggle(element, if (isContinueStyle) !checked else checked)
                         },
                     )
                 }
