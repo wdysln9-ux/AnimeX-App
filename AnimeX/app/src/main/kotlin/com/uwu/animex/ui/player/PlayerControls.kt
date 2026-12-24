@@ -1385,24 +1385,25 @@ fun PlayerChrome(
                         )
                     }
                 }
-                Text(
-                    when {
-                        PlayerPrefs.displayVolPer.value || (!controllingBrightness && level > 1f) ->
-                            "${(level * 100).roundToInt()}%"
-                        controllingBrightness -> "${(level * 255).roundToInt()}"
-                        else -> "${(
-                            level * (
-                                runCatching {
-                                    audio.getStreamMaxVolume(
-                                        android.media.AudioManager.STREAM_MUSIC,
-                                    )
-                                }.getOrDefault(15)
-                            )
-                        ).roundToInt()}"
-                    },
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                if (!controllingBrightness) {
+                    Text(
+                        when {
+                            PlayerPrefs.displayVolPer.value || level > 1f ->
+                                "${(level * 100).roundToInt()}%"
+                            else -> "${(
+                                level * (
+                                    runCatching {
+                                        audio.getStreamMaxVolume(
+                                            android.media.AudioManager.STREAM_MUSIC,
+                                        )
+                                    }.getOrDefault(15)
+                                )
+                            ).roundToInt()}"
+                        },
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
         }
 
