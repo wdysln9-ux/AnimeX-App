@@ -432,10 +432,11 @@ private fun NavigationEntryRow(
         NavigationEntry.Settings -> "Pengaturan" to Icons.Outlined.Settings
     }
     SheetItemSurface(shape = groupedItemShape(index, count)) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
             ShapedIconBadge(icon = icon)
             Text(
                 label,
@@ -456,8 +457,33 @@ private fun NavigationEntryRow(
             IconButton(onClick = onMoveUp, enabled = index > 0) {
                 Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Pindahkan $label ke atas")
             }
-            IconButton(onClick = onMoveDown, enabled = index < count - 1) {
-                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Pindahkan $label ke bawah")
+                IconButton(onClick = onMoveDown, enabled = index < count - 1) {
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Pindahkan $label ke bawah")
+                }
+            }
+            Text(
+                "Tempatkan di",
+                style = MaterialTheme.typography.labelMedium,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 4.dp),
+            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, bottom = 8.dp)) {
+                SheetOptionItem(
+                    index = 0,
+                    count = 2,
+                    icon = Icons.Outlined.VerticalAlignTop,
+                    label = "Top Bar",
+                    selected = top,
+                    onClick = { onSetTop(true) },
+                )
+                SheetOptionItem(
+                    index = 1,
+                    count = 2,
+                    icon = Icons.Outlined.VerticalAlignBottom,
+                    label = "Navigasi Bawah",
+                    selected = !top,
+                    onClick = { onSetTop(false) },
+                )
             }
         }
     }
