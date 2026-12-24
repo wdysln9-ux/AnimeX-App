@@ -286,12 +286,13 @@ internal fun TrackerDistributionCard(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         statusDistribution.forEach { bucket ->
+                            val flattenedStatus = isContainerFlattened("detail_status_distribution")
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                shape = if (flattenedStatus) RectangleShape else RoundedCornerShape(10.dp),
+                                color = if (flattenedStatus) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(if (flattenedStatus) 0.dp else 10.dp).then(if (flattenedStatus) Modifier else Modifier.padding(vertical = 0.dp)),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
