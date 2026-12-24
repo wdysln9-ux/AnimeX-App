@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.navigation
 
+import com.uwu.animex.data.local.Appearance
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -42,6 +43,10 @@ class MainPagerState(
             coroutineScope.launch {
                 val myJob = coroutineContext.job
                 try {
+                    if (Appearance.settings.value.disableNavigationAnimations) {
+                        pagerState.scrollToPage(targetIndex)
+                        return@launch
+                    }
                     pagerState.scroll(MutatePriority.UserInput) {
                         val distance = abs(targetIndex - pagerState.currentPage).coerceAtLeast(2)
                         val duration = 100 * distance + 100
