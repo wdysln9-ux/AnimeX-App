@@ -854,138 +854,143 @@ private fun YouTubeActionPillsRow(
             onClick = onShare,
         )
 
-        Box {
-            val dlLabel =
-                when (currentDownload?.status) {
-                    null -> "Unduh"
-                    Downloads.Status.QUEUED -> "Antrean..."
-                    Downloads.Status.DOWNLOADING ->
-                        if (currentDownload.percent >= 0f) {
-                            "${currentDownload.percent.toInt()}%"
-                        } else {
-                            "Mengunduh"
-                        }
-                    Downloads.Status.PAUSED -> "Dijeda"
-                    Downloads.Status.COMPLETED -> "Tersimpan"
-                    Downloads.Status.FAILED -> "Gagal unduh"
-                }
-            val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
-            Row(
-                Modifier
-                    .height(36.dp)
-                    .clip(CircleShape)
-                    .background(if (dlHighlighted) cs.secondaryContainer else cs.surfaceContainer)
-                    .clickable(
-                        onClick = hapticClick {
-                            if (currentDownload == null) onStartDownload() else dlMenu = true
-                        },
-                    ).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                when (currentDownload?.status) {
-                    null -> Icon(Icons.Outlined.Download, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
-                    Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(16.dp))
-                    Downloads.Status.DOWNLOADING ->
-                        if (currentDownload.percent >= 0f) {
-                            SmallWavyProgress(
-                                progress = { (currentDownload.percent / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.size(16.dp),
-                            )
-                        } else {
-                            AppLoadingIndicator(Modifier.size(16.dp))
-                        }
-                    Downloads.Status.PAUSED ->
-                        Icon(Icons.Outlined.Pause, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
-                    Downloads.Status.COMPLETED ->
-                        Icon(
-                            Icons.Outlined.CheckCircle,
-                            null,
-                            tint = cs.onSecondaryContainer,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    Downloads.Status.FAILED ->
-                        Icon(Icons.Outlined.Error, null, tint = cs.error, modifier = Modifier.size(18.dp))
-                }
-                Text(
-                    dlLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = if (dlHighlighted) cs.onSecondaryContainer else cs.onSurface,
-                    maxLines = 1,
-                )
-            }
-            AppDropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
-                val item = currentDownload ?: return@AppDropdownMenu
-                val id = item.id
-                when (item.status) {
-                    Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
-                        DropdownMenuItem(
-                            text = { Text("Pause") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.pause(ctx, id)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Batalkan") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.PAUSED -> {
-                        DropdownMenuItem(
-                            text = { Text("Lanjutkan") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.resume(ctx, id)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Hapus") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.FAILED -> {
-                        DropdownMenuItem(
-                            text = { Text("Coba lagi") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.retry(ctx, id)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Hapus") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.COMPLETED ->
-                        DropdownMenuItem(
-                            text = { Text("Hapus unduhan") },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                }
-            }
-        }
 
-        chips.forEach { chip ->
+
+        chips.forEachIndexed { index, chip ->
             YouTubePillActionChip(
                 icon = chip.icon,
                 label = chip.label,
                 highlighted = chip.highlighted,
                 onClick = chip.onClick,
             )
+            // The speed control is the second chip (after quality); keep download
+            // immediately to its right on the portrait episode page.
+            if (index == 1) {
+            Box {
+                val dlLabel =
+                    when (currentDownload?.status) {
+                        null -> "Unduh"
+                        Downloads.Status.QUEUED -> "Antrean..."
+                        Downloads.Status.DOWNLOADING ->
+                            if (currentDownload.percent >= 0f) {
+                                "${currentDownload.percent.toInt()}%"
+                            } else {
+                                "Mengunduh"
+                            }
+                        Downloads.Status.PAUSED -> "Dijeda"
+                        Downloads.Status.COMPLETED -> "Tersimpan"
+                        Downloads.Status.FAILED -> "Gagal unduh"
+                    }
+                val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
+                Row(
+                    Modifier
+                        .height(36.dp)
+                        .clip(CircleShape)
+                        .background(if (dlHighlighted) cs.secondaryContainer else cs.surfaceContainer)
+                        .clickable(
+                            onClick = hapticClick {
+                                if (currentDownload == null) onStartDownload() else dlMenu = true
+                            },
+                        ).padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    when (currentDownload?.status) {
+                        null -> Icon(Icons.Outlined.Download, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                        Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(16.dp))
+                        Downloads.Status.DOWNLOADING ->
+                            if (currentDownload.percent >= 0f) {
+                                SmallWavyProgress(
+                                    progress = { (currentDownload.percent / 100f).coerceIn(0f, 1f) },
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            } else {
+                                AppLoadingIndicator(Modifier.size(16.dp))
+                            }
+                        Downloads.Status.PAUSED ->
+                            Icon(Icons.Outlined.Pause, null, tint = cs.onSurface, modifier = Modifier.size(18.dp))
+                        Downloads.Status.COMPLETED ->
+                            Icon(
+                                Icons.Outlined.CheckCircle,
+                                null,
+                                tint = cs.onSecondaryContainer,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        Downloads.Status.FAILED ->
+                            Icon(Icons.Outlined.Error, null, tint = cs.error, modifier = Modifier.size(18.dp))
+                    }
+                    Text(
+                        dlLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = if (dlHighlighted) cs.onSecondaryContainer else cs.onSurface,
+                        maxLines = 1,
+                    )
+                }
+                AppDropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
+                    val item = currentDownload ?: return@AppDropdownMenu
+                    val id = item.id
+                    when (item.status) {
+                        Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
+                            DropdownMenuItem(
+                                text = { Text("Pause") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.pause(ctx, id)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Batalkan") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.remove(ctx, id)
+                                },
+                            )
+                        }
+                        Downloads.Status.PAUSED -> {
+                            DropdownMenuItem(
+                                text = { Text("Lanjutkan") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.resume(ctx, id)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Hapus") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.remove(ctx, id)
+                                },
+                            )
+                        }
+                        Downloads.Status.FAILED -> {
+                            DropdownMenuItem(
+                                text = { Text("Coba lagi") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.retry(ctx, id)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Hapus") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.remove(ctx, id)
+                                },
+                            )
+                        }
+                        Downloads.Status.COMPLETED ->
+                            DropdownMenuItem(
+                                text = { Text("Hapus unduhan") },
+                                onClick = hapticClick {
+                                    dlMenu = false
+                                    Downloads.remove(ctx, id)
+                                },
+                            )
+                    }
+                }
+            }
+            }
         }
     }
 }
