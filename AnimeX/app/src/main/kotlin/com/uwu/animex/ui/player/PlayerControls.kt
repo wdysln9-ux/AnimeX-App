@@ -1398,7 +1398,7 @@ fun PlayerChrome(
 
         val topHint =
             when {
-                holding -> "${speedLabel(HOLD_SPEED)} Mempercepat"
+                holding -> speedLabel(HOLD_SPEED)
                 else -> hint
             }
         if (topHint != null) {
@@ -1410,16 +1410,7 @@ fun PlayerChrome(
                     .background(Color(0xB3000000), RoundedCornerShape(24.dp))
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (holding) {
-                    Icon(
-                        Icons.Outlined.FastForward,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
                 Text(topHint, color = Color.White, style = MaterialTheme.typography.labelMedium)
             }
         }
