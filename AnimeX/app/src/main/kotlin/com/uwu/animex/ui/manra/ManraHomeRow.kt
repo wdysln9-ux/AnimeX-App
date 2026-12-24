@@ -78,9 +78,11 @@ fun ManraPosterCard(
     item: ManraSummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    flattenContainer: Boolean = false,
 ) {
     val cs = MaterialTheme.colorScheme
     val hideStats = rememberHideStats()
+    val flattened = flattenContainer && isContainerFlattened("catalog_manra_card")
     val metaLabel =
         when {
             item.chapterCount > 0 -> stringResource(R.string.fmt_manra_chapters, item.chapterCount)
@@ -92,9 +94,7 @@ fun ManraPosterCard(
         modifier =
             modifier
                 .hapticClick(onClick = onClick)
-                .squircleClip(20.dp)
-                .cardBackground()
-                .padding(8.dp),
+                .then(if (flattened) Modifier else Modifier.squircleClip(20.dp).cardBackground().padding(8.dp)),
     ) {
         Box(
             modifier =
