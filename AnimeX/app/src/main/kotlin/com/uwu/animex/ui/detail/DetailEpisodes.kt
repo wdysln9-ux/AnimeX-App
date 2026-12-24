@@ -691,7 +691,7 @@ internal fun EpisodeListContent(
                             scores = scores,
                             syncSource = source,
                             onOpenAnimeByTitle = onOpen,
-                            onOpenStudio = onOpenStudio,
+                            onOpenStudio = { _, studioName -> onOpenStudio(studioName) },
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {
