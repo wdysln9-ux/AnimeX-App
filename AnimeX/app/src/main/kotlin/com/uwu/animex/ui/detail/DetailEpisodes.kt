@@ -41,6 +41,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.anilist.AniListTracker
 import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
@@ -56,6 +57,7 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.character.CharacterListTab
+import com.uwu.animex.ui.character.CharacterDetailSheet
 import com.uwu.animex.ui.common.EpisodeRowPlaceholder
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
@@ -156,6 +158,8 @@ internal fun EpisodeListContent(
     val latestNow = episodeUi.latestNow
     val characters = sideUi.characters
     val charactersLoading = sideUi.charactersLoading
+    val characterDetailUi by viewModel.characterDetail.collectAsStateWithLifecycle()
+    var selectedCharacter by remember { mutableStateOf<AnimeCharacter?>(null) }
     val trailers = sideUi.trailers.ifEmpty { initialTrailers }
     val trailersLoading = sideUi.trailersLoading
     val oldest = episodeSort == EpisodeSort.Oldest
@@ -759,7 +763,21 @@ internal fun EpisodeListContent(
                     loading = charactersLoading,
                     listState = characterState,
                     modifier = Modifier.fillMaxSize(),
+                    onCharacterClick = { character ->
+                        selectedCharacter = character
+                        viewModel.loadCharacterDetail(character)
+                    },
                 )
         }
+    }
+    selectedCharacter?.let { character ->
+        CharacterDetailSheet(
+            character = character,
+            ui = characterDetailUi,
+            onDismiss = {
+                selectedCharacter = null
+                viewModel.clearCharacterDetail()
+            },
+        )
     }
 }
