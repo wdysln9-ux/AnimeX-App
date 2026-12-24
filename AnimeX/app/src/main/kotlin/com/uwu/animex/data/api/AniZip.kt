@@ -496,8 +496,8 @@ object AniZip {
         var failed = false
         val queries =
             listOfNotNull(
-                ids.malId?.let { "mal_id" to it },
                 ids.aniId?.let { "anilist_id" to it },
+                ids.malId?.let { "mal_id" to it },
             )
         for (query in queries) {
             if (!tried.add(query)) continue
@@ -539,9 +539,12 @@ object AniZip {
     private suspend fun download(movieId: String): Download {
         val tried = HashSet<Pair<String, Int>>()
         val cached = MalIdLookup.cachedIds(movieId)
+        val aniListId =
+            AniList.aniListIdFor(movieId)
+                ?: runSuspendCatching { AniList.resolveId(movieId) }.getOrNull()
         val linked = MalIdLookup.Ids(
             Mal.malIdFor(movieId) ?: cached?.malId,
-            AniList.aniListIdFor(movieId) ?: cached?.aniId,
+            aniListId ?: cached?.aniId,
         )
         val first = attempt(linked, tried)
         var info = first.info
