@@ -149,7 +149,7 @@ internal fun ProfileScaffold(
     val showBar = tabs != null && !useNavRail
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
-    val profileTabOffset = if (embeddedInMain && showBar) floatingTabBarSpace() + 8.dp else 0.dp
+    val profileTabOffset = if (embeddedInMain && showBar) floatingTabBarSpace() - stableNavBarBottomPadding() + 8.dp else 0.dp
     val bottomInset =
         if (showBar) floatingTabBarSpace() + 8.dp + profileTabOffset
         else if (embeddedInMain) floatingTabBarSpace() + 8.dp
