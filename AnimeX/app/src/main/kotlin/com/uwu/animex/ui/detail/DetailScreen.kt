@@ -237,7 +237,7 @@ fun DetailScreen(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
-    LaunchedEffect(currentPage) {
+    LaunchedEffect(currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     LaunchedEffect(id) {
