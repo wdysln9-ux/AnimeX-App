@@ -101,9 +101,9 @@ internal fun InfoSection(
         }
     }
     var studioLinks by remember(scores.aniListId) { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
-    LaunchedEffect(scores.aniListId, syncSource) {
+    LaunchedEffect(scores.aniListId) {
         val aniId = scores.aniListId
-        if (syncSource == SyncSource.ANILIST && aniId != null) {
+        if (aniId != null) {
             runCatching {
                 val data = AniListApolloClient.query(
                     GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
