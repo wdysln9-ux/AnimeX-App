@@ -1154,63 +1154,77 @@ fun PlayerChrome(
                             )
                         }
                         Row(
-                            Modifier.fillMaxWidth().horizontalScroll(pillScroll),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (PlayerButton.LOCK !in hiddenButtons) {
-                                PillButton(Icons.Outlined.Lock, "Kunci") { onLockedChange(true) }
-                            }
-                            if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
-                                PillButton(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
-                                    player.pause()
-                                    ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
-                                    poke++
+                            Row(
+                                Modifier.weight(1f).horizontalScroll(pillScroll),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (PlayerButton.LOCK !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.Lock, "Kunci") { onLockedChange(true) }
+                                }
+                                if (streamUrl.isNotBlank() && PlayerButton.EXTERNAL !in hiddenButtons) {
+                                    PillButton(Icons.AutoMirrored.Outlined.OpenInNew, "Eksternal") {
+                                        player.pause()
+                                        ExternalPlayer.open(ctx, externalLauncher, epId, streamUrl, title, onMessage)
+                                        poke++
+                                    }
+                                }
+                                if (PlayerButton.ROTATE !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.FullscreenExit, "Kecilkan") {
+                                        onToggleFullscreen()
+                                    }
+                                }
+                                if (PlayerButton.RESIZE !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.AspectRatio, resize.label) {
+                                        val n = resize.next()
+                                        onResize(n)
+                                        showHint(n.label)
+                                        poke++
+                                    }
+                                }
+                                if (PlayerButton.SLEEP !in hiddenButtons) {
+                                    PillButton(
+                                        Icons.Outlined.Bedtime,
+                                        sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
+                                    ) {
+                                        visible = false
+                                        onOpenSleep()
+                                    }
+                                }
+                                if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.VideoLibrary, "Episode") {
+                                        visible = false
+                                        onEpisodes()
+                                    }
+                                }
+                                if (opVisible) {
+                                    PillButton(Icons.Outlined.FastForward, "Lewati OP") { skipOp() }
                                 }
                             }
-                            if (PlayerButton.ROTATE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.FullscreenExit, "Kecilkan") {
-                                    onToggleFullscreen()
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (PlayerButton.SPEED !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.Speed, speedLabel(speed)) {
+                                        visible = false
+                                        onOpenSpeed()
+                                    }
+                                }
+                                if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
+                                    PillButton(
+                                        Icons.Outlined.HighQuality,
+                                        player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto",
+                                    ) {
+                                        visible = false
+                                        onSources()
+                                    }
                                 }
                             }
-                            if (PlayerButton.RESIZE !in hiddenButtons) {
-                                PillButton(Icons.Outlined.AspectRatio, resize.label) {
-                                    val n = resize.next()
-                                    onResize(n)
-                                    showHint(n.label)
-                                    poke++
-                                }
-                            }
-                            if (PlayerButton.SPEED !in hiddenButtons) {
-                                PillButton(Icons.Outlined.Speed, speedLabel(speed)) {
-                                    visible = false
-                                    onOpenSpeed()
-                                }
-                            }
-                            if (PlayerButton.SLEEP !in hiddenButtons) {
-                                PillButton(
-                                    Icons.Outlined.Bedtime,
-                                    sleepButtonLabel(sleepDeadlineMs, sleepNow, sleepAfterEpisode),
-                                ) {
-                                    visible = false
-                                    onOpenSleep()
-                                }
-                            }
-                            if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(Icons.Outlined.HighQuality, player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto") {
-                                    visible = false
-                                    onSources()
-                                }
-                            }
-                            if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                PillButton(Icons.Outlined.VideoLibrary, "Episode") {
-                                    visible = false
-                                    onEpisodes()
-                                }
-                            }
-                            if (opVisible) {
-                                PillButton(Icons.Outlined.FastForward, "Lewati OP") { skipOp() }
-                            }
-                        }
+                        }               }
                     }
                 }
             }
