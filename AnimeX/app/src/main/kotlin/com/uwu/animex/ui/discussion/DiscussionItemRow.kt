@@ -70,6 +70,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -279,7 +281,8 @@ private fun ReplyItem(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Box {
-                    Surface(
+                    ContainerSurface(
+                        id = "discussion_reply",
                         color = bubbleColor,
                         shape = RoundedCornerShape(18.dp),
                         modifier =
@@ -297,7 +300,7 @@ private fun ReplyItem(
                                 ),
                     ) {
                         Column(
-                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            Modifier.containerContentPadding("discussion_reply", 12.dp, 8.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
@@ -541,7 +544,8 @@ internal fun DiscussionRow(
                         label = "discussion-highlight",
                     )
                     Box {
-                        Surface(
+                        ContainerSurface(
+                            id = "discussion_comment_item",
                             color = bubbleColor,
                             shape = BubbleShape,
                             modifier =
@@ -553,7 +557,7 @@ internal fun DiscussionRow(
                                     ),
                         ) {
                             Column(
-                                Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                Modifier.containerContentPadding("discussion_comment_item", 14.dp, 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Row(
