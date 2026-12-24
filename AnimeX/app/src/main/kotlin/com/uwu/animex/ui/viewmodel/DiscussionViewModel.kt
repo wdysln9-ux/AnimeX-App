@@ -149,7 +149,8 @@ class DiscussionViewModel private constructor(
         if (scope != DiscussionScope.Episode || sort !in setOf("new", "top") || _commentSort.value == sort) return
         _commentSort.value = sort
         pager.commentSort = sort
-        refresh(force = true)
+        // Sorting is an explicit user action and must bypass the pull-to-refresh cooldown.
+        refresh(force = true, showIndicator = false)
     }
 
     fun loadMore() {
