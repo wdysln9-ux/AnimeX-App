@@ -1280,16 +1280,15 @@ fun PlayerChrome(
         if (side != 0) {
             val controllingBrightness = if (swapVolBright) side == 2 else side == 1
             val level = if (controllingBrightness) brightness else volume
-            val shownSide = if (swapIndicator) 3 - side else side
-            Column(
+            Row(
                 Modifier
-                    .align(if (shownSide == 1) Alignment.CenterStart else Alignment.CenterEnd)
+                    .align(Alignment.TopCenter)
                     .safeDrawingPadding()
-                    .padding(horizontal = 32.dp)
+                    .padding(top = if (compact) 10.dp else 16.dp)
                     .background(Color(0x66000000), RoundedCornerShape(24.dp))
-                    .padding(vertical = 16.dp, horizontal = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(
                     if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
@@ -1298,23 +1297,28 @@ fun PlayerChrome(
                 )
                 Box(
                     Modifier
-                        .width(6.dp)
-                        .height(if (compact) 70.dp else 140.dp)
+                        .width(if (compact) 100.dp else 160.dp)
+                        .height(6.dp)
                         .clip(CircleShape)
                         .background(Color(0x40FFFFFF)),
-                    contentAlignment = Alignment.BottomCenter,
                 ) {
-                    Box(Modifier.fillMaxHeight(level.coerceAtMost(1f)).width(6.dp).background(Color.White))
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxWidth(level.coerceAtMost(1f))
+                            .height(6.dp)
+                            .background(Color.White),
+                    )
                     if (!controllingBrightness && level > 1f) {
                         Box(
                             Modifier
-                                .fillMaxHeight((level - 1f).coerceIn(0f, 1f))
-                                .width(6.dp)
+                                .align(Alignment.CenterEnd)
+                                .fillMaxWidth((level - 1f).coerceIn(0f, 1f))
+                                .height(6.dp)
                                 .background(if (boostFailed) Color(0xFFE53935) else Color(0xFFFF9800)),
                         )
                     }
                 }
-
             }
         }
 
