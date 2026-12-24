@@ -534,7 +534,7 @@ private fun HomeCardStyleSheet(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
-            if (!isContinueWatching) HomeCardStyle.entries.forEachIndexed { index, style ->
+            HomeCardStyle.entries.forEachIndexed { index, style ->
                 SheetOptionItem(
                     index = index,
                     count = HomeCardStyle.entries.size,
