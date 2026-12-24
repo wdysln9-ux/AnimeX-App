@@ -370,6 +370,7 @@ internal fun ExoView(
                 (LayoutInflater.from(viewCtx).inflate(R.layout.player_texture_view, null, false) as PlayerView).apply {
                     this.player = player
                     useController = false
+                    setKeepContentOnPlayerReset(true)
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                 }
             },
