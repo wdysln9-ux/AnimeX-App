@@ -431,15 +431,15 @@ fun MainScreen(
                 NavigationEntry.Settings -> NavItem(entry, label = stringResource(R.string.nav_settings), icon = Icons.Outlined.Settings, selectedIcon = Icons.Outlined.Settings)
             }
         }
-    val topNavItems = navItems.filter { it.entry in navigationLayout.top }
-    val bottomNavItems = navItems.filterNot { it.entry in navigationLayout.top }
+    // Navigation placement is global: keep every item inside one AnimeX tab bar.
+    val navigationAtTop = navigationLayout.top.isNotEmpty()
     val baseTopInset =
         when {
             landscape -> 0.dp
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
             else -> statusBarTop + 8.dp
         }
-    val topInset = baseTopInset + if (!landscape && topNavItems.isNotEmpty()) floatingTabBarSpace() - stableNavBarBottomPadding() else 0.dp
+    val topInset = baseTopInset + if (!landscape && navigationAtTop) floatingTabBarSpace() - stableNavBarBottomPadding() else 0.dp
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
@@ -481,7 +481,7 @@ fun MainScreen(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
         val navBottomInset = if (landscape) 0.dp else stableNavBarBottomPadding() + 8.dp
-        val bottomInset = (if (landscape || bottomNavItems.isEmpty()) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
+        val bottomInset = (if (landscape || navigationAtTop) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
         Row(Modifier.fillMaxSize()) {
             if (landscape) {
                 NavigationRail(
@@ -638,25 +638,6 @@ fun MainScreen(
                     }
                 }
 
-                if (!landscape) {
-                    val bg = MaterialTheme.colorScheme.background
-                    val fadeHeight = maxOf(floatingTabBarSpace() + MAIN_FADE_EXTRA, topInset + 16.dp)
-                    val fadeBrush = remember(bg) { topScrim(bg) }
-                    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(fadeHeight)
-                            .then(
-                                if (useProgressiveBlur) {
-                                    Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
-                                } else {
-                                    Modifier.background(fadeBrush)
-                                },
-                            ),
-                    )
-                }
-
                 if (!landscape && searchExpanded) {
                     val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
                     val portraitFocusRequester = remember { FocusRequester() }
@@ -724,48 +705,27 @@ fun MainScreen(
                     }
                 }
 
-                if (!landscape && topNavItems.isNotEmpty()) {
+                if (!landscape && navItems.isNotEmpty()) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = !searchExpanded,
-                        enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) + slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { -it / 3 },
-                        exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) + slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { -it / 3 },
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        FloatingTabBarOverlay(
-                            items = topNavItems,
-                            selectedIndex = { topNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
-                            onSelected = { i -> topNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
-                            backdrop = backdrop,
-                            fadeExtra = MAIN_FADE_EXTRA,
-                            atTop = true,
-                            topOffset = baseTopInset + 8.dp,
-                            label = { it.label },
-                            icon = { item, _ ->
-                                val selected = item.tabIndex >= 0 && tab == item.tabIndex
-                                when (item.entry) {
-                                    NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
-                                    NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
-                                    else -> NavIcon(item, selected, 0)
-                                }
+                        enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) +
+                            slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) {
+                                if (navigationAtTop) -it / 3 else it / 3
                             },
-                        )
-                    }
-                }
-                if (!landscape && bottomNavItems.isNotEmpty()) {
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = !searchExpanded,
-                        enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) + slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
-                        exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) + slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
+                        exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) +
+                            slideOutVertically(tween(180, easing = FastOutLinearInEasing)) {
+                                if (navigationAtTop) -it / 3 else it / 3
+                            },
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         FloatingTabBarOverlay(
-                            items = bottomNavItems,
-                            selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
-                            onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
+                            items = navItems,
+                            selectedIndex = { navItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
+                            onSelected = { i -> selectNavigationItem(i) },
                             backdrop = backdrop,
                             fadeExtra = MAIN_FADE_EXTRA,
-                            atTop = false,
-                            topOffset = topInset + 8.dp,
+                            atTop = navigationAtTop,
+                            topOffset = baseTopInset + 8.dp,
                             label = { it.label },
                             icon = { item, _ ->
                                 val selected = item.tabIndex >= 0 && tab == item.tabIndex
