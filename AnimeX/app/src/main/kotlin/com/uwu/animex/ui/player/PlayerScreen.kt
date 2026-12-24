@@ -510,6 +510,7 @@ fun PlayerScreen(
                     }
             }
             PipHelper.onPlayerDisposed(activity)
+            PlaybackSessions.clearPreloadedPlayer()
             setFullscreen(activity, false)
             applyPlayerOrientation(activity, false)
         }
@@ -588,14 +589,6 @@ fun PlayerScreen(
     LaunchedEffect(fullscreen) { if (fullscreen) PipHelper.updateSourceRect(activity, null) }
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
-    // Start fetching the upcoming episode's server list as soon as its episode
-    // metadata is available, rather than waiting for the current video to end.
-    // This warms the server lookup only; it deliberately does not create a
-    // second ExoPlayer or download the next episode's video data.
-    LaunchedEffect(activeEpId, nextEp?.id) {
-        val upcomingId = nextEp?.id ?: return@LaunchedEffect
-        viewModel.preloadServers(upcomingId)
-    }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
     var miniBuffering by remember { mutableStateOf(false) }
@@ -708,6 +701,62 @@ fun PlayerScreen(
     }
 
     val currentServer: Server? = if (allServers.isEmpty()) null else allServers[resolveSel(allServers)]
+
+    // Wait until the current stream's buffered range reaches its end, then
+    // prepare the next episode with a dedicated player capped at three minutes.
+    LaunchedEffect(activeEpId, nextEp?.id, currentServer?.link) {
+        PlaybackSessions.clearPreloadedUnless(activeEpId)
+        val upcoming = nextEp ?: return@LaunchedEffect
+        val upcomingId = upcoming.id ?: return@LaunchedEffect
+        viewModel.preloadServers(upcomingId)
+
+        while (true) {
+            val currentPlayer = playerRef
+            if (currentPlayer != null) {
+                val duration = currentPlayer.duration
+                val buffered = currentPlayer.bufferedPosition
+                if (duration > 0L &&
+                    duration != androidx.media3.common.C.TIME_UNSET &&
+                    buffered >= (duration - 10_000L).coerceAtLeast(0L)
+                ) {
+                    val server = runCatching {
+                        viewModel.resolvePreloadServer(upcomingId, PlayerPrefs.quality)
+                    }.getOrNull()
+                    val streamUrl = server?.link?.takeIf { it.isNotBlank() }
+                    if (server != null && streamUrl != null) {
+                        val headers =
+                            server.headers +
+                                (server.referer?.let { mapOf("Referer" to it) } ?: emptyMap())
+                        val baseTitle = curTitle.substringBeforeLast(" - Ep ", curTitle)
+                        val episodeTitle =
+                            upcoming.title?.takeIf { it.isNotBlank() }
+                                ?: "Episode ${upcoming.index.orEmpty()}"
+                        val preloadPlayer =
+                            runCatching {
+                                prepareNextEpisodePlayer(
+                                    context = ctx,
+                                    episodeId = upcomingId,
+                                    url = streamUrl,
+                                    title = "$baseTitle - Ep ${upcoming.index.orEmpty()}",
+                                    subtitle = episodeTitle,
+                                    requestHeaders = headers,
+                                )
+                            }.getOrNull()
+                        if (preloadPlayer != null) {
+                            PlaybackSessions.storePreloadedPlayer(
+                                episodeId = upcomingId,
+                                url = streamUrl,
+                                headers = headers,
+                                player = preloadPlayer,
+                            )
+                        }
+                    }
+                    break
+                }
+            }
+            delay(750)
+        }
+    }
     val cs = MaterialTheme.colorScheme
 
     val closeCompletely: () -> Unit = {
