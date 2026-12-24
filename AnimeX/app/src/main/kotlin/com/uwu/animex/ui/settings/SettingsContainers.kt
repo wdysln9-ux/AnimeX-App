@@ -42,14 +42,14 @@ private val detailOptions = listOf(
     ContainerOption("detail_airing", "Wadah informasi penayangan"),
     ContainerOption("detail_episode_list", "Wadah daftar layanan streaming episode"),
     ContainerOption("detail_staff", "Wadah staf produksi"),
-    ContainerOption("detail_recommendations", "Wadah rekomendasi anime"),
-    ContainerOption("detail_related", "Wadah anime terkait"),
+    ContainerOption("detail_recommendations", "Wadah bagian rekomendasi anime AniList"),
+    ContainerOption("detail_related", "Wadah bagian anime terkait AniList"),
     ContainerOption("detail_tags_genres", "Wadah tag dan genre"),
     ContainerOption("detail_score_distribution", "Wadah distribusi skor"),
     ContainerOption("detail_status_distribution", "Wadah distribusi status penonton AniList (Watching, Completed, dan lainnya)"),
     ContainerOption("detail_next_episode", "Wadah jadwal episode berikutnya"),
     ContainerOption("detail_external_links", "Wadah tautan eksternal"),
-    ContainerOption("detail_tracker_info", "Wadah latar belakang AniList/MAL"),
+    ContainerOption("detail_tracker_info", "Wadah informasi latar belakang AniList/MAL"),
 )
 private val discussionOptions = listOf(
     ContainerOption("discussion_comment_item", "Wadah setiap komentar"),
