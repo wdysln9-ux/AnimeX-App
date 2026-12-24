@@ -277,6 +277,7 @@ data class AppearanceSettings(
         "detail_external_links", "detail_tracker_info",
         "episode_comment_item", "episode_comment_reply", "discussion_comment_item", "discussion_comment_reply", "character_info",
         "gallery_poster_card", "gallery_cover_card",
+        "cuplix_rail_card", "manra_rail_card",
     ),
     val hapticsEnabled: Boolean = true,
     val refreshRateHz: Int = 0,
