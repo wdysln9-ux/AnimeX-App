@@ -110,8 +110,6 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.rememberStableHapticAction
 import com.uwu.animex.ui.player.PipHelper
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -151,8 +149,6 @@ internal fun formatTime(ms: Long): String {
         String.format(Locale.ROOT, "%02d:%02d", m, s)
     }
 }
-
-private fun clockNow(): String = SimpleDateFormat("HH:mm", Locale.US).format(Date())
 
 @Composable
 private fun YouTubeAutoplayButton(
@@ -286,8 +282,6 @@ fun PlayerChrome(
 
     var lockTapKey by remember { mutableIntStateOf(0) }
     var lockIconVisible by remember { mutableStateOf(true) }
-    var clock by remember { mutableStateOf(clockNow()) }
-
     var stamps by remember(epId) { mutableStateOf<List<SkipStamp>>(emptyList()) }
     var stampsRequested by remember(epId) { mutableStateOf(false) }
     var stampsLoaded by remember(epId) { mutableStateOf(false) }
@@ -511,13 +505,6 @@ fun PlayerChrome(
         }
         delay(STAMP_SHOW_MS)
         dismissedStamp = stamp
-    }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            clock = clockNow()
-            delay(15_000)
-        }
     }
 
     LaunchedEffect(player, speed, holding) {
@@ -905,7 +892,6 @@ fun PlayerChrome(
                                 )
                             }
                         }
-                        Text(clock, color = Color.White, style = MaterialTheme.typography.labelLarge)
                         if (onComment != null) {
                             Spacer(Modifier.width(8.dp))
                             OverlayButton(onComment) {
