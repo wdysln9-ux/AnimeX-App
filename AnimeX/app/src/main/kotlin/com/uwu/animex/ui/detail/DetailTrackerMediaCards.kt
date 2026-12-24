@@ -143,7 +143,7 @@ internal fun TrackerStaffCard(
 @Composable
 internal fun TrackerRelationsCard(
     relations: List<TrackerRelation>,
-    onOpenTitle: (String) -> Unit,
+    onOpenTitle: (TrackerRelation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalPlatformContext.current
@@ -169,7 +169,7 @@ internal fun TrackerRelationsCard(
                         modifier =
                             Modifier
                                 .width(118.dp)
-                                .hapticClick(role = Role.Button) { onOpenTitle(item.title) },
+                                .hapticClick(role = Role.Button) { onOpenTitle(item) },
                     ) {
                         Column {
                             Box(
@@ -239,7 +239,7 @@ internal fun TrackerRelationsCard(
 @Composable
 internal fun TrackerRecommendationsCard(
     recommendations: List<TrackerRecommendation>,
-    onOpenTitle: (String) -> Unit,
+    onOpenTitle: (TrackerRecommendation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalPlatformContext.current
@@ -265,7 +265,7 @@ internal fun TrackerRecommendationsCard(
                         modifier =
                             Modifier
                                 .width(118.dp)
-                                .hapticClick(role = Role.Button) { onOpenTitle(item.title) },
+                                .hapticClick(role = Role.Button) { onOpenTitle(item) },
                     ) {
                         Column {
                             Box(
