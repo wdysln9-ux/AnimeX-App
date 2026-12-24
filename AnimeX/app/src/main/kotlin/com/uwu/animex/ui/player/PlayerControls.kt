@@ -889,9 +889,13 @@ fun PlayerChrome(
                             OverlayButton(onComment) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                                 ) {
-                                    Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                                    Text(
+                                        "Komentar",
+                                        color = Color.White,
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
                                     if (commentCount != null) {
                                         Text(
                                             commentCount.coerceAtLeast(0).toString(),
