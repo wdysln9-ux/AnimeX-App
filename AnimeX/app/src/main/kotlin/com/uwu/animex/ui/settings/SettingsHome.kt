@@ -528,12 +528,12 @@ private fun HomeCardStyleSheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Text(
-                if (isContinueWatching) "Kartu ${section.title}" else "Jenis tampilan ${section.title}",
+                if (isContinueWatching) "Gaya kartu Lanjut Tonton" else "Jenis tampilan ${section.title}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
-            if (!isContinueWatching) HomeCardStyle.entries.forEachIndexed { index, style ->
+            HomeCardStyle.entries.forEachIndexed { index, style ->
                 SheetOptionItem(
                     index = index,
                     count = HomeCardStyle.entries.size,
