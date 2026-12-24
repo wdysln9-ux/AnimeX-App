@@ -55,7 +55,6 @@ import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
@@ -476,14 +475,6 @@ fun MainScreen(
                                 },
                                 label = { Text(stringResource(R.string.nav_global_chat)) },
                             )
-                            NavigationRailItem(
-                                selected = false,
-                                onClick = hapticClick(block = onOpenNobar),
-                                icon = {
-                                    Icon(Icons.Outlined.LiveTv, contentDescription = null)
-                                },
-                                label = { Text(stringResource(R.string.nobar_title)) },
-                            )
                         }
                         NavigationRailItem(
                             selected = false,
@@ -678,29 +669,6 @@ fun MainScreen(
                             .padding(top = statusBarTop + 8.dp)
                             .padding(horizontal = 16.dp),
                     ) {
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = !searchExpanded,
-                            enter =
-                                fadeIn(tween(200, delayMillis = 80, easing = LinearOutSlowInEasing)) +
-                                    scaleIn(tween(260, easing = AppMotion.EaseOutQuint), initialScale = 0.85f),
-                            exit =
-                                fadeOut(tween(120, easing = FastOutLinearInEasing)) +
-                                    scaleOut(tween(180, easing = FastOutLinearInEasing), targetScale = 0.85f),
-                            modifier = Modifier.align(Alignment.CenterStart),
-                        ) {
-                            FloatingGlassButton(
-                                contentDescription = stringResource(R.string.nav_settings),
-                                onClick = hapticClick(block = onOpenProfile),
-                                backdrop = backdrop,
-                                size = 56.dp,
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Settings,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
                         Row(
                             modifier =
                                 Modifier
@@ -738,16 +706,6 @@ fun MainScreen(
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
-                                    IconButton(
-                                        onClick = hapticClick(block = onOpenNobar),
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.LiveTv,
-                                            contentDescription = stringResource(R.string.nobar_title),
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                    }
                                 }
                                 IconButton(
                                     onClick = hapticClick(block = onOpenNotifications),
@@ -760,6 +718,16 @@ fun MainScreen(
                                             tint = MaterialTheme.colorScheme.onSurface,
                                         )
                                     }
+                                }
+                                IconButton(
+                                    onClick = hapticClick(block = onOpenProfile),
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Settings,
+                                        contentDescription = stringResource(R.string.nav_settings),
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
                                 }
                             }
                         }
