@@ -516,6 +516,12 @@ fun PlayerScreen(
     }
 
     LaunchedEffect(fullscreen) {
+        if (fullscreen) {
+            // Orientation changes can restore the IME even after the toggle handler
+            // dismissed it. Clear focus and hide it again once fullscreen is active.
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+        }
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
 
