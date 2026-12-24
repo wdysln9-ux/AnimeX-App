@@ -63,6 +63,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -243,6 +245,7 @@ fun DetailScreen(
     var episodeCount by remember(id) { mutableIntStateOf(0) }
     var unwatchedCount by remember(id) { mutableIntStateOf(0) }
     val ctx = LocalContext.current
+    val isLandscapeLayout = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val sortPrefs = remember { ctx.getSharedPreferences(PrefKeys.EpisodeSort.FILE, Context.MODE_PRIVATE) }
     var episodeSort by remember(id) {
         mutableStateOf(
@@ -485,15 +488,17 @@ fun DetailScreen(
                             else -> null
                         }
                     val alertOn = alertKey != null
-                    DetailActionButton(
-                        enabled = ready,
-                        onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
-                    ) {
-                        Icon(
-                            Icons.Outlined.Share,
-                            contentDescription = AppStrings.get(R.string.str_share),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
+                    if (isLandscapeLayout) {
+                        DetailActionButton(
+                            enabled = ready,
+                            onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
+                        ) {
+                            Icon(
+                                Icons.Outlined.Share,
+                                contentDescription = AppStrings.get(R.string.str_share),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                     if (animeinAccountEnabled) {
                         DetailActionButton(
