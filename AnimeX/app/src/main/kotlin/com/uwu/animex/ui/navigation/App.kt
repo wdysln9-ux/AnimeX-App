@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationPrefs
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.background.AnimatedBackground
@@ -42,6 +43,7 @@ fun App(state: AppState = rememberAppState()) {
     val context = LocalContext.current
     androidx.compose.runtime.LaunchedEffect(context) {
         NavigationProfilePrefs.init(context)
+        NavigationPrefs.init(context)
         AnimeinAccountPrefs.init(context)
     }
     AppEffects(state)
