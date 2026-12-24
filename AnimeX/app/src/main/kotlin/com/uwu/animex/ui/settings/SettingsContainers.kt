@@ -53,8 +53,9 @@ private val detailOptions = listOf(
 )
 private val discussionOptions = listOf(
     ContainerOption("episode_comment_item", "Wadah setiap komentar"),
+    ContainerOption("episode_comment_reply", "Wadah setiap balasan komentar"),
     ContainerOption("discussion_comment_item", "Wadah setiap komentar di diskusi"),
-    ContainerOption("discussion_reply", "Wadah balasan komentar"),
+    ContainerOption("discussion_comment_reply", "Wadah setiap balasan di diskusi"),
 )
 private val characterOptions = listOf(
     ContainerOption("character_info", "Wadah informasi karakter"),
