@@ -261,6 +261,7 @@ data class AppearanceSettings(
     val colorAnimationMs: Int = COLOR_ANIM_DEFAULT_MS,
     val uiScale: Float = UI_SCALE_DEFAULT,
     val fontScale: Float = FONT_SCALE_DEFAULT,
+    val customFontUri: String? = null,
     val autoScaleUi: Boolean = false,
     val homeCardScale: Float = HOME_CARD_SCALE_DEFAULT,
     val compactNumbers: Boolean = false,
