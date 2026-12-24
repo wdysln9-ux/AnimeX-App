@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.main
 
+import android.os.SystemClock
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -446,10 +448,21 @@ fun MainScreen(
         if (i in baseNav.indices && i != tab) mainPagerState.animateToPage(i)
         if (query.isNotBlank()) clearSearch()
     }
+    var lastExploreClickAt by remember { mutableLongStateOf(0L) }
     val selectNavigationItem: (Int) -> Unit = { index ->
         navItems.getOrNull(index)?.let { item ->
             when (item.entry) {
-                NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Explore, NavigationEntry.Bookmark ->
+                NavigationEntry.Explore -> {
+                    val now = SystemClock.elapsedRealtime()
+                    val isDoubleClick = lastExploreClickAt != 0L && now - lastExploreClickAt <= 350L
+                    lastExploreClickAt = if (isDoubleClick) 0L else now
+                    if (isDoubleClick) {
+                        searchExpanded = true
+                    } else {
+                        selectTab(item.tabIndex)
+                    }
+                }
+                NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Bookmark ->
                     selectTab(item.tabIndex)
                 NavigationEntry.Profile -> onOpenNavigationProfile()
                 NavigationEntry.GlobalChat -> onOpenGlobalChat()
