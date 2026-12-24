@@ -70,6 +70,8 @@ fun PortraitCard(
     showTime: Boolean = false,
     showReleaseDate: Boolean = false,
     showPopularity: Boolean = false,
+    showEpisodeLabel: Boolean = true,
+    showPosterScore: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     labelOverride: String? = null,
     genreAsChip: Boolean = false,
@@ -81,7 +83,7 @@ fun PortraitCard(
     val statusLongClick = rememberStatusLongClick(m)
     val chipLabel =
         labelOverride?.takeIf { it.isNotBlank() }
-            ?: m.episode_index?.takeIf { it.isNotBlank() }?.let { "Ep $it" }
+            ?: m.episode_index?.takeIf { showEpisodeLabel && it.isNotBlank() }?.let { "Ep $it" }
     val time = if (showTime) m.time?.takeIf { it.isNotBlank() }?.let(AppStrings::scheduleTime) else null
     val genre = m.genre?.takeIf { it.isNotBlank() }
     val chipFromGenre = if (genreAsChip) genre?.replace(EpisodePrefix, "Ep ") else null
@@ -97,8 +99,8 @@ fun PortraitCard(
                 .squircleClip(12.dp),
         ) {
             Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
-            val scoreText = m.score?.takeIf { it.isNotBlank() }
-            val starText = scoreText ?: m.favorites.takeUnless { hideStats }
+            val scoreText = m.score?.takeIf { showPosterScore && it.isNotBlank() }
+            val starText = if (showPosterScore) scoreText ?: m.favorites.takeUnless { hideStats } else null
             if (!starText.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements) {
                 Box(
                     Modifier
