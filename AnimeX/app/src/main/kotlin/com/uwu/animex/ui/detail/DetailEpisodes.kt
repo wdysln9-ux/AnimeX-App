@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import com.uwu.animex.data.local.Appearance
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
@@ -655,7 +656,7 @@ internal fun EpisodeListContent(
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
     HorizontalPager(
         state = pagerState,
-        userScrollEnabled = true,
+        userScrollEnabled = !Appearance.settings.value.disableNavigationAnimations,
         overscrollEffect = null,
         beyondViewportPageCount = 4,
         modifier = modifier.fillMaxSize(),
