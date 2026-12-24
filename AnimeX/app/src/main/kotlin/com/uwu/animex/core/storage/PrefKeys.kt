@@ -220,6 +220,12 @@ object PrefKeys {
         const val SKIP_FILLER = "skip_filler"
         const val MINI_PLAYER_FLOATING = "mini_player_floating"
         const val VIDEO_EFFECT = "video_effect"
+        const val CINEMATIC_ENABLED = "cinematic_lighting_enabled"
+        const val CINEMATIC_RESOLUTION = "cinematic_lighting_resolution"
+        const val CINEMATIC_BLUR = "cinematic_lighting_blur"
+        const val CINEMATIC_BRIGHTNESS = "cinematic_lighting_brightness"
+        const val CINEMATIC_VIGNETTE = "cinematic_lighting_vignette"
+        const val CINEMATIC_ZOOM = "cinematic_lighting_zoom"
         const val PLAYBACK_BUFFER_SIZE = "playback_buffer_size"
     }
 
