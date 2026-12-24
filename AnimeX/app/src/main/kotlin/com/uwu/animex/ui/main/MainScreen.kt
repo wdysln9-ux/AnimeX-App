@@ -433,12 +433,13 @@ fun MainScreen(
         }
     val topNavItems = navItems.filter { it.entry in navigationLayout.top }
     val bottomNavItems = navItems.filterNot { it.entry in navigationLayout.top }
-    val topInset =
+    val baseTopInset =
         when {
             landscape -> 0.dp
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
             else -> statusBarTop + 8.dp
-        } + if (!landscape && topNavItems.isNotEmpty()) floatingTabBarSpace() - stableNavBarBottomPadding() else 0.dp
+        }
+    val topInset = baseTopInset + if (!landscape && topNavItems.isNotEmpty()) floatingTabBarSpace() - stableNavBarBottomPadding() else 0.dp
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
@@ -737,7 +738,7 @@ fun MainScreen(
                             backdrop = backdrop,
                             fadeExtra = MAIN_FADE_EXTRA,
                             atTop = true,
-                            topOffset = statusBarTop + 8.dp,
+                            topOffset = baseTopInset + 8.dp,
                             label = { it.label },
                             icon = { item, _ ->
                                 val selected = item.tabIndex >= 0 && tab == item.tabIndex
