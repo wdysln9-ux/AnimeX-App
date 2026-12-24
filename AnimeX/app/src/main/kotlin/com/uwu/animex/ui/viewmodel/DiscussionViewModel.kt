@@ -52,9 +52,9 @@ private class DiscussionPager(
         }
     }
 
-    private suspend fun loadEpisodeFirstPage(force: Boolean): UserApi.EpisodeCommentPage {
+    private suspend fun loadEpisodeFirstPage(force: Boolean): Pair<UserApi.EpisodeCommentPage, Int> {
         val result = UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = force)
-        if (commentSort != "top") return result
+        if (commentSort != "top") return result to result.comments.size
 
         // Keep the newest comment visible above the popularity-ranked comments.
         val newest = UserApi.episodeCommentPage(targetId, page = 0, sort = "new", force = force)
@@ -66,18 +66,15 @@ private class DiscussionPager(
             } else {
                 result.comments
             }
-        return result.copy(comments = comments)
+        return result.copy(comments = comments) to result.comments.size
     }
 
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()
         if (scope == DiscussionScope.Episode && AnimeinAccountPrefs.enabled.value) {
-            val result = loadEpisodeFirstPage(force)
-            // Pagination is based on the actual "top" page, not the extra pinned item.
-            val topPageSize = if (commentSort == "top") {
-                UserApi.episodeCommentPage(targetId, initialPage, sort = "top", force = false).comments.size
-            } else result.comments.size
-            onFirstPage?.invoke(topPageSize)
+            val (result, originalPageSize) = loadEpisodeFirstPage(force)
+            // Pagination is based on the actual sorted page, not the extra pinned item.
+            onFirstPage?.invoke(originalPageSize)
             onTotalCount?.invoke(result.totalCount)
             return result.comments
         }
@@ -96,7 +93,7 @@ private class DiscussionPager(
         for (i in 0 until pageCount) {
             val pageItems =
                 if (i == 0 && scope == DiscussionScope.Episode && commentSort == "top" && AnimeinAccountPrefs.enabled.value) {
-                    loadEpisodeFirstPage(force = true).comments
+                    loadEpisodeFirstPage(force = true).first.comments
                 } else {
                     loadPage(initialPage + i, force = true)
                 }
