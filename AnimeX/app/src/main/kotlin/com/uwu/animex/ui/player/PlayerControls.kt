@@ -1163,11 +1163,7 @@ fun PlayerChrome(
                                 modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                             )
                             Text(
-                                if (invertDuration) {
-                                    formatTime(scrubPos ?: pos)
-                                } else {
-                                    "-" + formatTime((dur - (scrubPos ?: pos)).coerceAtLeast(0))
-                                },
+                                formatTime(dur),
                                 color = Color.White,
                                 style = MaterialTheme.typography.labelLarge,
                             )
