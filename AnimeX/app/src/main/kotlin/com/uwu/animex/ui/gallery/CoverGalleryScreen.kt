@@ -593,16 +593,11 @@ private fun CoverArtworkCard(
                         )
                     }
                     if (onVote != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
-                            contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                            modifier =
-                                Modifier
-                                    .clip(CircleShape)
-                                    .clickable(onClick = hapticClick { onVote("Y") }),
+                        Row(
+                            modifier = Modifier.clickable(onClick = hapticClick { onVote("Y") }),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
