@@ -162,7 +162,6 @@ fun CuplixAllScreen(
                             onPlay = onPlay,
                             modifier = Modifier.fillMaxWidth(),
                             badge = ui.sort.cardBadge,
-                            flattenContainer = true,
                         )
                     }
                     if (clips.isEmpty() && !feed.loadMoreFailed && (feed.clips.isEmpty() || feed.hasMore)) {
