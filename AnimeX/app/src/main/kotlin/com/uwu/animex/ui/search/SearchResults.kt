@@ -69,7 +69,6 @@ internal fun CategoryContent(
     listState: LazyListState,
     onFilter: (kind: String, id: String, title: String) -> Unit,
     onOpenCategory: () -> Unit,
-    onOpenStudio: () -> Unit,
     onOpenYear: () -> Unit,
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit = {},
@@ -78,7 +77,6 @@ internal fun CategoryContent(
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
-    val studios = data.studio
     val years = data.year.take(PREVIEW_LIMIT)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val characters = data.character.take(PREVIEW_LIMIT)
@@ -145,36 +143,6 @@ internal fun CategoryContent(
                     val filterId = item.id?.takeIf { it.isNotBlank() } ?: item.displayName
                     onFilter("genre", filterId, item.displayName)
                 }
-            }
-        }
-
-        item {
-            SectionHeader(
-                AppStrings.get(R.string.str_studios),
-                onMore = onOpenStudio,
-                topPadding = if (genres.isEmpty()) 4.dp else 18.dp,
-                icon = Icons.Outlined.Movie,
-            )
-            if (studios.isNotEmpty()) {
-                Row(
-                    Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    studios.forEach { item ->
-                        TypeCard(item.displayName) {
-                            onFilter("studio", item.displayName, item.displayName)
-                        }
-                    }
-                }
-            } else {
-                Text(
-                    AppStrings.get(R.string.str_no_studios_found),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    fontSize = 13.sp,
-                )
             }
         }
 
