@@ -150,7 +150,6 @@ import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.theme.resolveGlassStyle
 import com.uwu.animex.ui.theme.topScrim
-import com.uwu.animex.ui.update.UpdateBanner
 import com.uwu.animex.ui.viewmodel.BookmarkViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
@@ -641,16 +640,6 @@ fun MainScreen(
                                 },
                             ),
                     )
-                }
-
-                if (!searchExpanded) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = topInset + 16.dp),
-                    ) {
-                        UpdateBanner(onOpenDetails = onOpenUpdate)
-                    }
                 }
 
                 if (!landscape) {
