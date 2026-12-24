@@ -68,10 +68,6 @@ import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
 import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
 import com.uwu.animex.ui.viewmodel.TrackerTag
-import com.uwu.animex.graphql.GetPublicAnimeByIdQuery
-import com.uwu.animex.sync.anilist.AniListApolloClient
-import com.uwu.animex.sync.anilist.AniListApi
-import com.apollographql.apollo.api.Optional
 
 @Composable
 internal fun InfoSection(
