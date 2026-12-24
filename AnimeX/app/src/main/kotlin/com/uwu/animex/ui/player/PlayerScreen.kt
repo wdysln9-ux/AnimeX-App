@@ -527,6 +527,7 @@ fun PlayerScreen(
     var showSpeed by rememberSaveable { mutableStateOf(false) }
     var showSleep by rememberSaveable { mutableStateOf(false) }
     var showComments by rememberSaveable { mutableStateOf(false) }
+    var showPlayerSettings by rememberSaveable { mutableStateOf(false) }
     var showDescription by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var resize by rememberSaveable { mutableStateOf(PlayerResize.Fit) }
@@ -568,6 +569,7 @@ fun PlayerScreen(
         if (!fullscreen) showEpisodes = false
         if (!expanded) {
             showComments = false
+            showPlayerSettings = false
             showDescription = false
             showDialog = false
             showSpeed = false
@@ -732,6 +734,7 @@ fun PlayerScreen(
             showDialog -> showDialog = false
             showEpisodes -> showEpisodes = false
             showComments -> showComments = false
+            showPlayerSettings -> showPlayerSettings = false
             showDescription -> showDescription = false
             fullscreen -> exitFullscreen()
             else -> minimizeOrClose()
@@ -900,6 +903,7 @@ fun PlayerScreen(
                 epId = activeEpId,
                 hideControlsOnStart = autoNextControlsEpisodeId == activeEpId,
                 onComment = openComment,
+                onSettings = if (fullscreen) ({ showPlayerSettings = true }) else null,
                 commentCount = commentCount,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
@@ -1312,6 +1316,7 @@ fun PlayerScreen(
                                                 onLock = { locked = it },
                                                 showLock = fullscreen,
                                                 onComment = if (fullscreen) openComment else null,
+                                                onSettings = if (fullscreen) ({ showPlayerSettings = true }) else null,
                                                 compact = !fullscreen,
                                             )
                                         }
@@ -1678,6 +1683,16 @@ fun PlayerScreen(
                     onDismiss = { showEpisodes = false },
                 )
             }
+        }
+
+        AnimatedVisibility(
+            visible = showPlayerSettings && fullscreen,
+            enter = AppMotion.slideInEnd(),
+            exit = AppMotion.slideOutEnd(),
+        ) {
+            PlayerSettingsPanel(
+                onDismiss = { showPlayerSettings = false },
+            )
         }
 
         AnimatedVisibility(
