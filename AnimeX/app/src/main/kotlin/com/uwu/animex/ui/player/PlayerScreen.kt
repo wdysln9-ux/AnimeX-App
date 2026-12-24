@@ -118,7 +118,6 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.Server
-import com.uwu.animex.cloudstream.CloudStreamEpisodeBridge
 import com.uwu.animex.data.model.toEpisodeIndex
 import com.uwu.animex.service.PlaybackSessions
 import androidx.compose.ui.graphics.lerp as lerpColor
