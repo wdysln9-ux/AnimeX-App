@@ -81,6 +81,7 @@ internal fun Header(
     onOpenMovieContributors: () -> Unit = {},
     scores: AnimeScoreInfo = AnimeScoreInfo(),
     syncSource: SyncSource = SyncSource.LOCAL,
+    onOpenAnimeByTitle: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (m == null) return
@@ -102,6 +103,7 @@ internal fun Header(
             onOpenMovieContributors = onOpenMovieContributors,
             scores = scores,
             syncSource = syncSource,
+            onOpenAnimeByTitle = onOpenAnimeByTitle,
         )
         return
     }
@@ -217,7 +219,7 @@ internal fun Header(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
             )
         }
-        InfoSection(m, scores = scores, syncSource = syncSource)
+        InfoSection(m, scores = scores, syncSource = syncSource, onOpenAnimeByTitle = onOpenAnimeByTitle)
     }
 }
 
@@ -287,6 +289,7 @@ internal fun HeaderLandscape(
     onOpenMovieContributors: () -> Unit = {},
     scores: AnimeScoreInfo = AnimeScoreInfo(),
     syncSource: SyncSource = SyncSource.LOCAL,
+    onOpenAnimeByTitle: (String) -> Unit = {},
 ) {
     val artworkOverrides by ArtworkOverrides.overrides.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -391,7 +394,7 @@ internal fun HeaderLandscape(
                     Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
-            InfoSection(m, scores = scores, syncSource = syncSource, inset = 0.dp)
+            InfoSection(m, scores = scores, syncSource = syncSource, inset = 0.dp, onOpenAnimeByTitle = onOpenAnimeByTitle)
         }
     }
 }
