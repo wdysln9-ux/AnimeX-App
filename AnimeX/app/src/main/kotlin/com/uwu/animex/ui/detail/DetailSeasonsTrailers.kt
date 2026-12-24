@@ -243,10 +243,12 @@ internal fun SeasonCard(
                         modifier = Modifier.padding(top = 6.dp),
                     ) {
                         metaChips.forEach { info ->
-                            EpisodeMetaChip(
-                                label = info,
-                                containerColor = chipContainer,
-                                contentColor = chipContent,
+                            Text(
+                                text = info,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = chipContent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
