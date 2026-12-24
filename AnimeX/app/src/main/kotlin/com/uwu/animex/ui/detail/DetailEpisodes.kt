@@ -657,7 +657,7 @@ internal fun EpisodeListContent(
         state = pagerState,
         userScrollEnabled = true,
         overscrollEffect = null,
-        beyondViewportPageCount = 1,
+        beyondViewportPageCount = 4,
         modifier = modifier.fillMaxSize(),
     ) { currentTab ->
         when (currentTab) {
@@ -753,13 +753,26 @@ internal fun EpisodeListContent(
                     }
                 }
             2 ->
-                SeasonListTab(
-                    seasons = seasons,
-                    currentId = movie?.id ?: id,
-                    listState = seasonState,
-                    modifier = Modifier.fillMaxSize(),
-                    onOpen = onOpen,
-                )
+                if (seasons.isNotEmpty()) {
+                    SeasonListTab(
+                        seasons = seasons,
+                        currentId = movie?.id ?: id,
+                        listState = seasonState,
+                        modifier = Modifier.fillMaxSize(),
+                        onOpen = onOpen,
+                    )
+                } else {
+                    CharacterListTab(
+                        characters = characters,
+                        loading = charactersLoading,
+                        listState = characterState,
+                        modifier = Modifier.fillMaxSize(),
+                        onCharacterClick = { character ->
+                            selectedCharacter = character
+                            viewModel.loadCharacterDetail(character)
+                        },
+                    )
+                }
             else ->
                 CharacterListTab(
                     characters = characters,
