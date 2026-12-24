@@ -112,14 +112,17 @@ internal fun Header(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                .aspectRatio(16f / 9f),
+                .aspectRatio(16f / 9f)
+                .hapticClick { onOpenCovers() },
             28.dp,
             keepPrevious = true,
         )
         Row(Modifier.padding(16.dp)) {
             Poster(
                 m.resolvedPoster(artworkOverrides),
-                Modifier.size(120.dp, 180.dp),
+                Modifier
+                    .size(120.dp, 180.dp)
+                    .hapticClick { onOpenPosters() },
                 18.dp,
                 keepPrevious = true,
             )
@@ -291,7 +294,8 @@ internal fun HeaderLandscape(
             m.resolvedPoster(artworkOverrides),
             Modifier
                 .width(170.dp)
-                .aspectRatio(2f / 3f),
+                .aspectRatio(2f / 3f)
+                .hapticClick { onOpenPosters() },
             18.dp,
             keepPrevious = true,
         )
