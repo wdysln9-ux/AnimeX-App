@@ -182,7 +182,7 @@ internal fun SettingGroup(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
+    var expanded by rememberSaveable(title, initiallyExpanded) { mutableStateOf(initiallyExpanded) }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "group-chevron")
     val toggle = hapticClick { expanded = !expanded }
     val groupColor = cs.surfaceContainer
