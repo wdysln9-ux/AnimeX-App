@@ -121,7 +121,7 @@ fun StudioProfileScreen(
                         year = (item.seasonYear ?: item.startDate?.year)?.toString(),
                         score = item.averageScore?.toString(),
                         favorites = item.popularity?.toString(),
-                        genre = item.genres.joinToString(", "),
+                        genre = item.genres.orEmpty().joinToString(", "),
                         studio = studioName,
                         episode_index = item.episodes?.let { "$it eps" },
                     )
