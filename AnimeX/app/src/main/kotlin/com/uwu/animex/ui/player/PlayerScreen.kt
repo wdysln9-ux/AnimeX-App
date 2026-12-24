@@ -409,6 +409,9 @@ fun PlayerScreen(
     val orientationPref by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val miniFloating by PlayerPrefs.miniPlayerFloating.collectAsStateWithLifecycle()
     var manualLock by remember { mutableStateOf<Int?>(null) }
+    val originalSoftInputMode = remember(activity) {
+        activity?.window?.attributes?.softInputMode
+    }
 
     LaunchedEffect(inPip) {
         if (inPip && !expanded) {
@@ -426,6 +429,14 @@ fun PlayerScreen(
     }
 
     fun enterFullscreen() {
+        // Prevent Android from restoring an old text-input focus when the
+        // Activity is recreated for the landscape configuration.
+        focusManager.clearFocus(force = true)
+        activity?.window?.setSoftInputMode(
+            (originalSoftInputMode ?: WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+                .and(WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                .or(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN),
+        )
         val target =
             if (orientationPref == PlayerOrientation.ReverseLandscape) {
                 ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
@@ -437,6 +448,7 @@ fun PlayerScreen(
     }
 
     fun exitFullscreen() {
+        originalSoftInputMode?.let { activity?.window?.setSoftInputMode(it) }
         manualLock = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
     }
@@ -518,24 +530,12 @@ fun PlayerScreen(
 
     LaunchedEffect(fullscreen) {
         if (fullscreen) {
-            // A configuration/orientation change can restore the IME after the
-            // initial toggle handler has hidden it. Wait for the landscape window
-            // to settle, then clear any restored text focus and explicitly hide IME.
-            delay(300)
+            // Keep the window in "always hidden" IME state during fullscreen;
+            // explicit taps on a text field can still request the keyboard.
             focusManager.clearFocus(force = true)
             keyboardController?.hide()
-            activity?.window?.let { window ->
-                WindowCompat.getInsetsController(window, window.decorView)
-                    .hide(WindowInsetsCompat.Type.ime())
-            }
-            // Some keyboards reopen during the final layout pass on rotation.
-            delay(180)
-            focusManager.clearFocus(force = true)
-            keyboardController?.hide()
-            activity?.window?.let { window ->
-                WindowCompat.getInsetsController(window, window.decorView)
-                    .hide(WindowInsetsCompat.Type.ime())
-            }
+        } else {
+            originalSoftInputMode?.let { activity?.window?.setSoftInputMode(it) }
         }
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
