@@ -56,6 +56,7 @@ import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
@@ -234,6 +235,7 @@ private fun ContinueWatchingCard(
     modifier: Modifier,
     onLongClick: () -> Unit,
     scale: Float = 1f,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
     onClick: () -> Unit,
 ) {
     val watch by remember(m.episode_id) { Progress.watchFlow(m.episode_id) }
@@ -243,12 +245,15 @@ private fun ContinueWatchingCard(
 
     val w = watch
     val hasTime = !done && w != null && w.dur > 0
-    val label =
-        when {
-            hasTime -> "${formatClock(w.pos)} / ${formatClock(w.dur)}"
-            done && epNum != null -> "Ep ${epNum + 1}"
-            else -> "Ep ${m.episode_index ?: "1"}"
-        }
+    val episodeLabel =
+        if (done && epNum != null) "Ep ${epNum + 1}" else "Ep ${m.episode_index ?: "1"}"
+    val timeLabel = if (hasTime) "${formatClock(w.pos)} / ${formatClock(w.dur)}" else null
+    val showPoster = HomeCardElement.ContinuePoster !in hiddenElements
+    val showPlayIcon = HomeCardElement.ContinuePlayIcon !in hiddenElements
+    val showTitle = HomeCardElement.ContinueTitle !in hiddenElements
+    val showEpisode = HomeCardElement.ContinueEpisode !in hiddenElements
+    val showTime = HomeCardElement.ContinueTime !in hiddenElements
+    val showProgress = HomeCardElement.ContinueProgress !in hiddenElements
     val targetIndex = if (done && epNum != null) (epNum + 1).toString() else m.episode_index
     val image = rememberContinueImage(m, targetIndex)
     val click = onClick
@@ -261,54 +266,57 @@ private fun ContinueWatchingCard(
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
-            Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
-                Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
-            }
-            if (hasTime) {
-                Text(
-                    "Ep ${m.episode_index ?: "1"}",
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(4.dp)
+        if (showPoster) {
+            Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
+                Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
+                if (showPlayIcon) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
+                        Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White)
+                    }
+                }
+                if (hasTime && showEpisode) {
+                    Text(
+                        "Ep ${m.episode_index ?: "1"}",
+                        modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(horizontal = 9.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
-                LinearProgressIndicator(
-                    progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = 6.dp, vertical = 4.dp)
-                            .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                    trackColor = Color(0x66FFFFFF),
-                )
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                if (hasTime && showProgress) {
+                    LinearProgressIndicator(
+                        progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 4.dp).fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = Color(0x66FFFFFF),
+                    )
+                }
             }
+            Spacer(Modifier.width(12.dp))
         }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                m.title.orEmpty(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                label,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+        if (showTitle || (showEpisode && !hasTime) || (showTime && timeLabel != null)) {
+            Column(Modifier.weight(1f)) {
+                if (showTitle) {
+                    Text(
+                        m.title.orEmpty(),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (showTime && timeLabel != null) {
+                    Text(timeLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                } else if (showEpisode && !hasTime) {
+                    Text(episodeLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
     }
 }
@@ -361,6 +369,7 @@ fun ContinueWatchingRow(
     onOpen: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onRemove: (Movie) -> Unit,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     var pendingRemove by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
@@ -373,6 +382,7 @@ fun ContinueWatchingRow(
                 Modifier.width(280.dp * scale).then(animateItemExpressive()),
                 onLongClick = { pendingRemove = m },
                 scale = scale,
+                hiddenElements = hiddenElements,
             ) { resume(m) }
         }
     }
