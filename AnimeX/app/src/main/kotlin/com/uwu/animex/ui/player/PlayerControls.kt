@@ -1196,7 +1196,7 @@ fun PlayerChrome(
                                 }
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(Icons.Outlined.HighQuality, "Kualitas") {
+                                PillButton(Icons.Outlined.HighQuality, "Resolusi") {
                                     visible = false
                                     onSources()
                                 }
