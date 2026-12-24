@@ -407,7 +407,9 @@ fun MainScreen(
         }
     }
 
-    val landscape = LocalWindowLayoutInfo.current.useNavigationRail
+    // Keep the main destination menu in the same floating bottom position as anime tabs.
+    // NavigationRail on wide/landscape layouts placed Home, Explore, etc. halfway down the left edge.
+    val landscape = false
     val baseNav = rememberNavItems()
     val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
     val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
