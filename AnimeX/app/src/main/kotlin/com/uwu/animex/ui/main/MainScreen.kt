@@ -456,7 +456,7 @@ fun MainScreen(
     }
     val tab = mainPagerState.selectedPage
     val selectTab: (Int) -> Unit = { i ->
-        if (i in baseNav.indices && i != tab) mainPagerState.animateToPage(i)
+        if (i in 0..baseNav.size && i != tab) mainPagerState.animateToPage(i)
         if (query.isNotBlank()) clearSearch()
     }
     var lastExploreClickAt by remember { mutableStateOf(0L) }
