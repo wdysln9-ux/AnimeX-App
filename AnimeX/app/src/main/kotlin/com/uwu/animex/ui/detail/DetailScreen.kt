@@ -149,7 +149,7 @@ fun DetailScreen(
     onOpenMovieCuplix: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onOpenMovieContributors: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onOpenMovieEditInfo: (movieId: String, title: String?) -> Unit = { _, _ -> },
-    onOpenStudio: (studioId: Int, studioName: String) -> Unit = { _, _ -> },
+    onOpenStudio: (studioName: String) -> Unit = {},
     onNeedLogin: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.factory(id), key = id),
