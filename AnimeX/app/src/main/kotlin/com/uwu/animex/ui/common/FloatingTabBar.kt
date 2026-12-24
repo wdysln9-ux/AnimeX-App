@@ -147,6 +147,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     trailing: (@Composable () -> Unit)? = null,
     atTop: Boolean = false,
     topOffset: Dp = 0.dp,
+    bottomOffset: Dp = 0.dp,
 ) {
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     if (appearance.navigationBarStyle == NavigationBarStyle.MATERIAL) {
@@ -155,7 +156,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
             modifier =
                 Modifier
                     .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
-                    .then(if (atTop) Modifier.padding(top = topOffset) else Modifier)
+                    .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = bottomOffset))
                     .fillMaxWidth()
                     .blurEffect(
                         backdrop = backdrop,
@@ -203,7 +204,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
         modifier =
             Modifier
                 .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
-                .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = FloatingTabBarMargin).navigationBarsPadding()),
+                .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = bottomOffset + FloatingTabBarMargin).navigationBarsPadding()),
         horizontalArrangement = Arrangement.spacedBy(if (items.size > 5) 2.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
