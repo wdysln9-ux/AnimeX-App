@@ -58,6 +58,7 @@ import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.SectionHeader
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private const val PREVIEW_LIMIT = 3
@@ -397,9 +398,8 @@ private fun ResultRowCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 28.dp)
             .clickable(enabled = enabled, onClick = hapticClick(block = onClick), role = Role.Button)
-            .padding(10.dp),
+            .homeCardContainer(padding = 10.dp, radius = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
