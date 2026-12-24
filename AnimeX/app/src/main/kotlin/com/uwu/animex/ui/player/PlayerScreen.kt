@@ -955,7 +955,11 @@ fun PlayerScreen(
                 resize = resize,
                 onResize = { resize = it },
                 speed = speed,
-                onSpeed = updateSpeed,
+                onSpeed = { value ->
+                    updateSpeed(value)
+                    // Apply immediately to the active ExoPlayer as well as Compose state.
+                    player.setPlaybackSpeed(value)
+                },
                 sleepDeadlineMs = sleepDeadlineMs,
                 sleepAfterEpisode = sleepAfterEpisode,
                 onSleepTimer = { deadline, afterEp ->
