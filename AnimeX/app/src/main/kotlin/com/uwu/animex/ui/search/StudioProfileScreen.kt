@@ -5,6 +5,7 @@ package com.uwu.animex.ui.search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -34,7 +35,6 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.PortraitCard
 import com.uwu.animex.ui.common.rememberHomeCardScale
-import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.PagedListViewModel
 
@@ -56,7 +56,6 @@ fun StudioProfileScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val backdrop = rememberBlurBackdrop()
     val scale = rememberHomeCardScale()
-    rememberHideStats()
     Scaffold(
         containerColor = screenContainerColor(),
         topBar = {
@@ -99,7 +98,7 @@ fun StudioProfileScreen(
                             items(state.items, key = { it.id ?: it.title.orEmpty() }) { movie ->
                                 PortraitCard(
                                     m = movie,
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     movie.id?.let(onOpen)
                                 }
