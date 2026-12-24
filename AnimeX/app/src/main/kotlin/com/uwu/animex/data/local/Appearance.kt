@@ -349,6 +349,7 @@ object Appearance {
                     p.getInt(PrefKeys.Appearance.COLOR_ANIM_MS, d.colorAnimationMs).coerceToColorAnimMs(),
                 uiScale = p.getFloat(PrefKeys.Appearance.UI_SCALE, d.uiScale).coerceToUiScale(),
                 fontScale = p.getFloat(PrefKeys.Appearance.FONT_SCALE, d.fontScale).coerceToFontScale(),
+                customFontUri = p.getString("custom_font_uri", null),
                 autoScaleUi = p.getBoolean(PrefKeys.Appearance.AUTO_SCALE_UI, d.autoScaleUi),
                 homeCardScale =
                     p.getFloat(PrefKeys.Appearance.HOME_CARD_SCALE, d.homeCardScale).coerceToHomeCardScale(),
