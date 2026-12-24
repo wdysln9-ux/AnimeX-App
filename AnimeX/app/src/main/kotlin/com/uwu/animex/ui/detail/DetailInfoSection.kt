@@ -291,14 +291,14 @@ internal fun InfoSection(
         }
         AnimatedVisibility(visible = relations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRelations.isNotEmpty()) {
-                TrackerRelationsCard(relations = lastRelations, onOpenTitle = openRelatedRecommendation, modifier = Modifier.fillMaxWidth())
+                TrackerRelationsCard(relations = lastRelations, onOpenTitle = openRelatedAnime, modifier = Modifier.fillMaxWidth())
             }
         }
         AnimatedVisibility(visible = recommendations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRecommendations.isNotEmpty()) {
                 TrackerRecommendationsCard(
                     recommendations = lastRecommendations,
-                    onOpenTitle = openRelatedAnime,
+                    onOpenTitle = openRelatedRecommendation,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
