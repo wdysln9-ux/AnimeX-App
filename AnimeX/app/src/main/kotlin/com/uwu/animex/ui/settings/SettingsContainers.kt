@@ -77,7 +77,7 @@ internal fun ContainerSettingsGroup() {
         initiallyExpanded = false,
     ) {
         Text(
-            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Kartu, baris teks, dan tombol tidak diatur di sini.",
+            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Kartu di rail katalog Cuplix dan Manra juga dapat diatur di bagian Katalog.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
