@@ -73,6 +73,7 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.ContainerSurface
 import com.uwu.animex.ui.common.containerContentPadding
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -479,6 +480,8 @@ internal fun DiscussionRow(
 ) {
     val cs = MaterialTheme.colorScheme
     val commentContainerId = if (isEpisode) "episode_comment_item" else "discussion_comment_item"
+    val commentContainerFlattened = isContainerFlattened(commentContainerId)
+    val commentShape = if (commentContainerFlattened) RectangleShape else RoundedCornerShape(18.dp)
     val isMine = !currentUserId.isNullOrBlank() && discussion.userId == currentUserId
     val hasId = !discussion.id.isNullOrBlank()
     var actionsExpanded by remember(discussion.id) { mutableStateOf(false) }
@@ -551,10 +554,10 @@ internal fun DiscussionRow(
                         ContainerSurface(
                             id = commentContainerId,
                             color = bubbleColor,
-                            shape = RectangleShape,
+                            shape = commentShape,
                             modifier =
                                 Modifier
-                                    .clip(RectangleShape)
+                                    .clip(commentShape)
                                     .hapticClick(
                                         onLongClick = { if (canOpenActions) actionsExpanded = true },
                                         onClick = openAuthorProfile,
