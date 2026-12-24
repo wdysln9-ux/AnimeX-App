@@ -120,6 +120,7 @@ enum class PlayerResize(
 ) {
     Fit("Pas layar", AspectRatioFrameLayout.RESIZE_MODE_FIT),
     Fill("Rentangkan", AspectRatioFrameLayout.RESIZE_MODE_FILL),
+    Zoom("Perbesar", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     ;
 
     fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
@@ -1200,14 +1201,14 @@ fun PlayerChrome(
                                 if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
                                     PillButton(
                                         Icons.Outlined.HighQuality,
-                                        player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto",
+                                        player.videoSize.height.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto",
                                     ) {
                                         visible = false
                                         onSources()
                                     }
                                 }
                             }
-                        }               }
+                        }
                     }
                 }
             }
