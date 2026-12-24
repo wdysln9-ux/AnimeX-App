@@ -41,6 +41,10 @@ private val discussionOptions = listOf(
 private val characterOptions = listOf(
     ContainerOption("character_info", "Wadah informasi karakter"),
 )
+private val galleryOptions = listOf(
+    ContainerOption("gallery_poster_card", "Wadah setiap poster"),
+    ContainerOption("gallery_cover_card", "Wadah setiap cover"),
+)
 
 @Composable
 internal fun ContainerSettingsGroup() {
@@ -59,6 +63,7 @@ internal fun ContainerSettingsGroup() {
         ContainerOptionSection("Detail Anime", detailOptions, settings.flattenedContainers)
         ContainerOptionSection("Diskusi dan Komentar", discussionOptions, settings.flattenedContainers)
         ContainerOptionSection("Karakter", characterOptions, settings.flattenedContainers)
+        ContainerOptionSection("Galeri", galleryOptions, settings.flattenedContainers)
         Spacer(Modifier.height(8.dp))
     }
 }
