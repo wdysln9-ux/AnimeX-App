@@ -265,6 +265,7 @@ data class AppearanceSettings(
     val homeCardScale: Float = HOME_CARD_SCALE_DEFAULT,
     val compactNumbers: Boolean = false,
     val hideStats: Boolean = false,
+    val flattenedContainers: Set<String> = emptySet(),
     val hapticsEnabled: Boolean = true,
     val refreshRateHz: Int = 0,
     val refreshRateType: RefreshRateType = RefreshRateType.ALWAYS,
@@ -341,6 +342,7 @@ object Appearance {
                     p.getFloat(PrefKeys.Appearance.HOME_CARD_SCALE, d.homeCardScale).coerceToHomeCardScale(),
                 compactNumbers = p.getBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, d.compactNumbers),
                 hideStats = p.getBoolean(PrefKeys.Appearance.HIDE_STATS, d.hideStats),
+                flattenedContainers = p.getStringSet("flattened_containers", emptySet())?.toSet() ?: emptySet(),
                 hapticsEnabled = p.getBoolean(PrefKeys.Appearance.HAPTICS, d.hapticsEnabled),
                 refreshRateHz = p.getInt(PrefKeys.Appearance.REFRESH_RATE, d.refreshRateHz).coerceAtLeast(0),
                 refreshRateType =
@@ -426,6 +428,14 @@ object Appearance {
 
     fun setHideStats(enabled: Boolean) = update { it.copy(hideStats = enabled) }
 
+    fun setContainerFlattened(id: String, flattened: Boolean) =
+        update { current ->
+            val next = current.flattenedContainers.toMutableSet().apply {
+                if (flattened) add(id) else remove(id)
+            }
+            current.copy(flattenedContainers = next)
+        }
+
     fun setHapticsEnabled(enabled: Boolean) = update { it.copy(hapticsEnabled = enabled) }
 
     fun setRefreshRateHz(hz: Int) = update { it.copy(refreshRateHz = hz.coerceAtLeast(0)) }
@@ -504,6 +514,7 @@ object Appearance {
             .putFloat(PrefKeys.Appearance.HOME_CARD_SCALE, next.homeCardScale)
             .putBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, next.compactNumbers)
             .putBoolean(PrefKeys.Appearance.HIDE_STATS, next.hideStats)
+            .putStringSet("flattened_containers", next.flattenedContainers)
             .putBoolean(PrefKeys.Appearance.HAPTICS, next.hapticsEnabled)
             .putInt(PrefKeys.Appearance.REFRESH_RATE, next.refreshRateHz)
             .putString(PrefKeys.Appearance.REFRESH_RATE_TYPE, next.refreshRateType.name)
