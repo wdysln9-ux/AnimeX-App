@@ -121,6 +121,7 @@ import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
 import com.uwu.animex.ui.background.rememberActiveBackground
 import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.anilist.AniListProfileScreen
 import com.uwu.animex.ui.bookmark.BookmarkScreen
 import com.uwu.animex.ui.common.AnimatedNavIcon
 import com.uwu.animex.ui.common.AppBadgedBox
@@ -142,6 +143,7 @@ import com.uwu.animex.ui.common.stableStatusBarTopPadding
 import com.uwu.animex.ui.home.HomeScreen
 import com.uwu.animex.ui.navigation.rememberMainPagerState
 import com.uwu.animex.ui.profile.AccountAvatar
+import com.uwu.animex.ui.profile.AnimeinProfileScreen
 import com.uwu.animex.ui.schedule.ScheduleScreen
 import com.uwu.animex.ui.schedule.rememberNewReleaseCount
 import com.uwu.animex.ui.search.ExploreScreen
@@ -257,6 +259,11 @@ fun MainScreen(
     onOpenManra: (String) -> Unit = {},
     onOpenProfile: () -> Unit = {},
     onOpenNavigationProfile: () -> Unit = {},
+    onOpenAnimeinLogin: () -> Unit = {},
+    onOpenAnimeinFavorites: () -> Unit = {},
+    onOpenAnimeinHistory: () -> Unit = {},
+    onOpenAnimeinCuplix: () -> Unit = {},
+    onOpenAnimeinWaifu: () -> Unit = {},
     isNavigationProfileActive: Boolean = false,
     requestedMainTab: Int = -1,
     onMainTabRequestConsumed: () -> Unit = {},
@@ -421,6 +428,7 @@ fun MainScreen(
                     baseNav.firstOrNull { it.entry == entry }
                 NavigationEntry.Profile -> NavItem(
                     entry = entry,
+                    tabIndex = 4,
                     label = if (profileTarget == NavigationProfileTarget.ANILIST) "AniList" else "Animein",
                     icon = Icons.Outlined.AccountCircle,
                     selectedIcon = Icons.Filled.AccountCircle,
@@ -440,7 +448,7 @@ fun MainScreen(
     val baseTopInset = if (landscape) 0.dp else estimatedBarHeight
     // Top-positioned entries are actions in the existing top toolbar, not a second bar.
     val topInset = baseTopInset
-    val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size + 1 })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
     LaunchedEffect(currentPage) {
@@ -467,7 +475,7 @@ fun MainScreen(
                 }
                 NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Bookmark ->
                     selectTab(item.tabIndex)
-                NavigationEntry.Profile -> onOpenNavigationProfile()
+                NavigationEntry.Profile -> selectTab(item.tabIndex)
                 NavigationEntry.GlobalChat -> onOpenGlobalChat()
                 NavigationEntry.Notifications -> onOpenNotifications()
                 NavigationEntry.Settings -> onOpenProfile()
@@ -588,7 +596,26 @@ fun MainScreen(
                                                 onOpenCharTalk = onOpenCharTalk,
                                                 onOpenSearch = { searchExpanded = true },
                                             )
-                                        else -> BookmarkScreen(onOpen)
+                                        3 -> BookmarkScreen(onOpen)
+                                        else -> {
+                                            if (profileTarget == NavigationProfileTarget.ANILIST) {
+                                                AniListProfileScreen(
+                                                    onBack = { selectTab(0) },
+                                                    onOpenDetail = onOpen,
+                                                    embeddedInMain = true,
+                                                )
+                                            } else {
+                                                AnimeinProfileScreen(
+                                                    onBack = { selectTab(0) },
+                                                    onLogin = onOpenAnimeinLogin,
+                                                    onOpenFavorites = onOpenAnimeinFavorites,
+                                                    onOpenHistory = onOpenAnimeinHistory,
+                                                    onOpenCuplix = onOpenAnimeinCuplix,
+                                                    onOpenWaifu = onOpenAnimeinWaifu,
+                                                    embeddedInMain = true,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
