@@ -57,6 +57,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.Poster
@@ -88,6 +89,7 @@ fun HotBlock(
     list: List<Movie>,
     onOpen: (String) -> Unit,
     showRank: Boolean = true,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
@@ -111,7 +113,7 @@ fun HotBlock(
                         Modifier.fillMaxWidth().height(150.dp * scale),
                         radius = 16.dp,
                     )
-                    if (!hideStats) {
+                    if (!hideStats && (HomeCardElement.Views !in hiddenElements || HomeCardElement.Favorites !in hiddenElements)) {
                         Box(
                             Modifier
                                 .align(Alignment.BottomCenter)
@@ -124,7 +126,7 @@ fun HotBlock(
                                 ),
                         )
                     }
-                    if (showRank) {
+                    if (showRank && HomeCardElement.Rank !in hiddenElements) {
                         Row(
                             Modifier
                                 .align(Alignment.TopStart)
@@ -150,7 +152,7 @@ fun HotBlock(
                             )
                         }
                     }
-                    if (!hideStats) {
+                    if (!hideStats && HomeCardElement.Favorites !in hiddenElements) {
                         OverlayChip(
                             Icons.Outlined.FavoriteBorder,
                             fmtNum(m.favorites),
@@ -164,14 +166,14 @@ fun HotBlock(
                     Poster(m.resolvedPoster(), Modifier.size(70.dp * scale, 99.dp * scale), 16.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                        Text(
+                        if (HomeCardElement.Label !in hiddenElements) Text(
                             m.label().orEmpty(),
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
+                        if (HomeCardElement.Title !in hiddenElements) Text(
                             m.title.orEmpty(),
                             modifier = Modifier.padding(top = 2.dp),
                             fontSize = 15.sp,
@@ -180,7 +182,7 @@ fun HotBlock(
                             overflow = TextOverflow.Ellipsis,
                             lineHeight = 18.sp,
                         )
-                        if (!hideStats) {
+                        if (!hideStats && HomeCardElement.Views !in hiddenElements) {
                             Spacer(Modifier.height(4.dp))
                             StatLine(
                                 { ViewsBadge() },
@@ -201,6 +203,7 @@ fun HotBlock(
 fun PopularBlock(
     list: List<Movie>,
     onOpen: (String) -> Unit,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
@@ -242,7 +245,7 @@ fun PopularBlock(
                             ).padding(horizontal = 6.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(
+                        if (HomeCardElement.Rank !in hiddenElements) Column(
                             Modifier.width(34.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
@@ -266,14 +269,14 @@ fun PopularBlock(
                             )
                         }
                         Spacer(Modifier.width(6.dp))
-                        Poster(
+                        if (HomeCardElement.Title !in hiddenElements || HomeCardElement.Genre !in hiddenElements) Poster(
                             m.resolvedPoster() ?: m.coverOrPoster(),
                             Modifier.size(54.dp * scale, 76.dp * scale),
                             radius = 12.dp,
                         )
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                            formatGenres(m.genre, maxCount = 3)?.let { genres ->
+                            if (HomeCardElement.Genre !in hiddenElements) formatGenres(m.genre, maxCount = 3)?.let { genres ->
                                 Text(
                                     genres,
                                     color = MaterialTheme.colorScheme.primary,
@@ -282,7 +285,7 @@ fun PopularBlock(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Text(
+                            if (HomeCardElement.Title !in hiddenElements) Text(
                                 m.title.orEmpty(),
                                 modifier = Modifier.padding(top = 2.dp),
                                 fontSize = 14.sp,
@@ -291,13 +294,13 @@ fun PopularBlock(
                                 overflow = TextOverflow.Ellipsis,
                                 lineHeight = 18.sp,
                             )
-                            if (!hideStats) {
+                            if (!hideStats && (HomeCardElement.Views !in hiddenElements || HomeCardElement.Favorites !in hiddenElements)) {
                                 Spacer(Modifier.height(4.dp))
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    if (!m.views.isNullOrBlank()) {
+                                    if (!m.views.isNullOrBlank() && HomeCardElement.Views !in hiddenElements) {
                                         StatLine(
                                             { ViewsBadge() },
                                             fmtNum(m.views),
@@ -305,7 +308,7 @@ fun PopularBlock(
                                             lineHeight = 14.sp,
                                         )
                                     }
-                                    if (!m.favorites.isNullOrBlank()) {
+                                    if (!m.favorites.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements) {
                                         StatLine(
                                             { StarBadge() },
                                             fmtNum(m.favorites),
