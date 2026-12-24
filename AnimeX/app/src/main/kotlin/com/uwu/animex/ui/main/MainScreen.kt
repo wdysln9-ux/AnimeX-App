@@ -439,7 +439,8 @@ fun MainScreen(
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
             else -> statusBarTop + 8.dp
         }
-    val topInset = baseTopInset + if (!landscape && topNavItems.isNotEmpty()) floatingTopBarSpace() else 0.dp
+    // Top-positioned entries are actions in the existing top toolbar, not a second bar.
+    val topInset = baseTopInset
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
@@ -715,34 +716,37 @@ fun MainScreen(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         val topGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = statusBarTop + 8.dp, end = 16.dp)
-                                .height(56.dp)
-                                .barGlass(
-                                    style = topGlassStyle,
-                                    backdrop = backdrop,
-                                    shape = CircleShape,
-                                    container = MaterialTheme.colorScheme.surfaceContainer,
-                                    drawFlatBackground = true,
-                                )
-                                .clip(CircleShape)
-                                .padding(horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            topNavItems.forEach { item ->
-                                IconButton(
-                                    onClick = hapticClick { selectNavigationItem(navItems.indexOf(item)) },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    val selected = item.tabIndex >= 0 && tab == item.tabIndex
-                                    when (item.entry) {
-                                        NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) {
-                                            NavIcon(item, selected, 0)
+                        // Anchor the actions to the same top-right toolbar lane used by AnimeX.
+                        Box(Modifier.fillMaxSize()) {
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = statusBarTop + 8.dp, end = 16.dp)
+                                    .height(56.dp)
+                                    .barGlass(
+                                        style = topGlassStyle,
+                                        backdrop = backdrop,
+                                        shape = CircleShape,
+                                        container = MaterialTheme.colorScheme.surfaceContainer,
+                                        drawFlatBackground = true,
+                                    )
+                                    .clip(CircleShape)
+                                    .padding(horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                topNavItems.forEach { item ->
+                                    IconButton(
+                                        onClick = hapticClick { selectNavigationItem(navItems.indexOf(item)) },
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        val selected = item.tabIndex >= 0 && tab == item.tabIndex
+                                        when (item.entry) {
+                                            NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) {
+                                                NavIcon(item, selected, 0)
+                                            }
+                                            NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                            else -> NavIcon(item, selected, 0)
                                         }
-                                        NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
-                                        else -> NavIcon(item, selected, 0)
                                     }
                                 }
                             }
