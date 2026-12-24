@@ -35,7 +35,7 @@ enum class PlayerOrientation(
 
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
-        setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0", "4.0")
+        setOf("0.25", "0.5", "0.75", "1.0", "1.5", "2.0", "2.5", "3.0", "4.0")
 
     @Volatile
     private var appContext: Context? = null
@@ -190,7 +190,11 @@ object PlayerPrefs {
         _displayVolPer.value = sp.getBoolean(PrefKeys.Player.DISPLAY_VOL_PER, true)
         _invertDuration.value = sp.getBoolean(PrefKeys.Player.INVERT_DURATION, false)
         _speedPresets.value =
-            (sp.getStringSet(PrefKeys.Player.SPEED_PRESETS, DEFAULT_SPEED_PRESETS) ?: DEFAULT_SPEED_PRESETS) + "4.0"
+            ((sp.getStringSet(PrefKeys.Player.SPEED_PRESETS, DEFAULT_SPEED_PRESETS) ?: DEFAULT_SPEED_PRESETS)
+                .filterNot { it == "1.25" || it == "1.75" }
+                .toSet() + "4.0").also {
+                edit { putStringSet(PrefKeys.Player.SPEED_PRESETS, it) }
+            }
         _playerFullscreen.value = sp.getBoolean(PrefKeys.Player.PLAYER_FULLSCREEN, true)
         _reduceMotion.value = sp.getBoolean(PrefKeys.Player.REDUCE_MOTION, false)
         _alwaysUseExternal.value = sp.getBoolean(PrefKeys.Player.ALWAYS_EXTERNAL, false)
@@ -317,7 +321,11 @@ object PlayerPrefs {
     }
 
     fun setSpeedPresets(value: Set<String>) {
-        val valid = value.filter { (it.toFloatOrNull() ?: 0f) in 0.1f..5f }.toSet().ifEmpty { DEFAULT_SPEED_PRESETS }
+        val valid = value
+            .filterNot { it == "1.25" || it == "1.75" }
+            .filter { (it.toFloatOrNull() ?: 0f) in 0.1f..5f }
+            .toSet()
+            .ifEmpty { DEFAULT_SPEED_PRESETS }
         _speedPresets.value = valid
         edit { putStringSet(PrefKeys.Player.SPEED_PRESETS, valid) }
     }
