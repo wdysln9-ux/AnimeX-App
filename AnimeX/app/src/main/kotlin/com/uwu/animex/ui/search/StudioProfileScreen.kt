@@ -198,7 +198,7 @@ fun StudioProfileScreen(
                             }
                         }
                         items(movies, key = { it.id.orEmpty() }) { movie ->
-                            PortraitCard(movie, Modifier.fillMaxWidth(), showPopularity = true) {
+                            PortraitCard(movie, Modifier.fillMaxWidth(), showPopularity = true, showEpisodeLabel = false, showPosterScore = false) {
                                 val title = movie.title.orEmpty()
                                 scope.launch {
                                     val found = Api.search(title).firstOrNull { candidate ->
