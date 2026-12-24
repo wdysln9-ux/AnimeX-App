@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.character
 
+import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
@@ -165,9 +166,7 @@ private fun CharacterDetailContent(
                 },
                 update = { view ->
                     view.setTextColor(bodyColor)
-                    view.text = renderCharacterSpoilers(markwon, body) { expanded ->
-                        view.text = expanded
-                    }
+                    view.text = renderCharacterSpoilers(markwon, body)
                 },
             )
         }
@@ -188,7 +187,6 @@ private fun translateCharacterGender(value: String): String =
 private fun renderCharacterSpoilers(
     markwon: Markwon,
     markdown: String,
-    onExpanded: (CharSequence) -> Unit,
 ): CharSequence {
     val spoilerPattern = Pattern.compile("~!(.*?)!~", Pattern.DOTALL)
     val matcher = spoilerPattern.matcher(markdown)
@@ -218,7 +216,6 @@ private fun renderCharacterSpoilers(
                     if (spanStart >= 0 && spanEnd > spanStart) {
                         text.replace(spanStart, spanEnd, markwon.toMarkdown(spoiler))
                         textView.text = text
-                        onExpanded(text)
                     }
                 }
 
@@ -227,7 +224,7 @@ private fun renderCharacterSpoilers(
                     ds.isUnderlineText = false
                 }
             }
-            rendered.setSpan(span, start, start + hiddenLabel.length, SpannableStringBuilder.SPAN_EXCLUSIVE_EXCLUSIVE)
+            rendered.setSpan(span, start, start + hiddenLabel.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
     return rendered
