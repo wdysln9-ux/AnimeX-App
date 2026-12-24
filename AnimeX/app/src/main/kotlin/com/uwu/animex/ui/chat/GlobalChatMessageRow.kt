@@ -430,7 +430,7 @@ internal fun GlobalChatRow(
                                         AsyncImage(
                                             model = imgRequest,
                                             contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                            contentScale = ContentScale.Fit,
                                             modifier = Modifier.fillMaxSize(),
                                         )
                                     }
