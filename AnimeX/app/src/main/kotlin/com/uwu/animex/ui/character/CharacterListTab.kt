@@ -42,6 +42,7 @@ import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.rememberHeldPhase
+import com.uwu.animex.ui.common.hapticClick
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 
 private enum class CharacterPhase { Loading, Empty, Content }
@@ -51,6 +52,7 @@ fun CharacterListTab(
     characters: List<AnimeCharacter>,
     loading: Boolean,
     listState: LazyListState,
+    onCharacterClick: (AnimeCharacter) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val targetPhase =
@@ -93,7 +95,7 @@ fun CharacterListTab(
                         key = { idx, item -> item.id ?: "${item.character.name}-$idx" },
                         contentType = { _, _ -> "character" },
                     ) { _, item ->
-                        CharacterListRow(item, Modifier)
+                        CharacterListRow(item, Modifier, onClick = { onCharacterClick(item) })
                     }
                     item(key = "character-spacer") { Spacer(Modifier.height(fabClearance() - 14.dp)) }
                 }
@@ -105,9 +107,11 @@ fun CharacterListTab(
 private fun CharacterListRow(
     item: AnimeCharacter,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
 ) {
     Row(
         modifier
+            .hapticClick(onClick)
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .padding(horizontal = 8.dp, vertical = 10.dp),
