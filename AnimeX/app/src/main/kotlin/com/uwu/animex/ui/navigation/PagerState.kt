@@ -79,7 +79,7 @@ class MainPagerState(
     }
 
     fun syncPage() {
-        if (!isNavigating && selectedPage != pagerState.currentPage) {
+        if (!isNavigating && !pagerState.isScrollInProgress && selectedPage != pagerState.currentPage) {
             selectedPage = pagerState.currentPage
         }
     }
