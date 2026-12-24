@@ -300,6 +300,29 @@ internal fun InfoSection(
                 TrackerBackgroundCard(text = bg, modifier = Modifier.fillMaxWidth())
             }
         }
+        if (studioLinks.isNotEmpty()) {
+            ContainerSurface(
+                id = "detail_studios",
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().containerContentPadding("detail_studios", 14.dp, 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Studio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    studioLinks.forEach { (studioId, studioName) ->
+                        Text(
+                            studioName,
+                            modifier = Modifier.fillMaxWidth().clickable { onOpenStudio(studioId, studioName) }.padding(vertical = 4.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
         period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
         synonyms?.let { SynonymsTile(it, Modifier.fillMaxWidth()) }
         AnimatedVisibility(visible = links.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
