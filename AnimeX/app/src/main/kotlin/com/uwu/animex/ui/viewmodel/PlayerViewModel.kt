@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import com.uwu.animex.data.local.PlayerPrefs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -171,6 +172,7 @@ class PlayerViewModel(
         val sameMovie = listMovieId == movieId
         if (!force && sameMovie && _episodeList.value.error == null) return
         listMovieId = movieId
+        ascending = !PlayerPrefs.getEpisodeNewestFirst(movieId)
         loadAniZip(movieId)
         loadEpisodeFlags(movieId)
         moreJob?.cancel()
@@ -209,6 +211,7 @@ class PlayerViewModel(
     ) {
         if (ascending == !newestFirst) return
         ascending = !newestFirst
+        PlayerPrefs.setEpisodeNewestFirst(movieId, newestFirst)
         listMovieId = null
         openEpisodeList(movieId, null)
     }
