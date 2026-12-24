@@ -416,7 +416,7 @@ fun WaitingRow(
                                     MaterialTheme.colorScheme.secondary,
                                 )
                             }
-                            if (!starText.isNullOrBlank()) {
+                            if (!starText.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements) {
                                 OverlayChip(
                                     if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
                                     fmtNum(starText),
