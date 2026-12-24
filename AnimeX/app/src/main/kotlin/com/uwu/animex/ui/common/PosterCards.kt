@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
@@ -70,6 +71,7 @@ fun PortraitCard(
     onLongClick: (() -> Unit)? = null,
     labelOverride: String? = null,
     genreAsChip: Boolean = false,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
     onClick: () -> Unit,
 ) {
     val click = onClick
@@ -97,7 +99,7 @@ fun PortraitCard(
             Poster(m.resolvedPoster(), Modifier.fillMaxSize(), radius = 12.dp)
             val scoreText = m.score?.takeIf { it.isNotBlank() }
             val starText = scoreText ?: m.favorites.takeUnless { hideStats }
-            if (!starText.isNullOrBlank()) {
+            if (!starText.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements) {
                 Box(
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -110,7 +112,7 @@ fun PortraitCard(
                         ),
                 )
             }
-            val chipText = time ?: chipFromGenre ?: chipLabel.takeIf { !showTime }
+            val chipText = if (HomeCardElement.Label in hiddenElements || (time != null && HomeCardElement.Schedule in hiddenElements) || (chipFromGenre != null && HomeCardElement.Genre in hiddenElements)) null else time ?: chipFromGenre ?: chipLabel.takeIf { !showTime }
             if (chipText != null) {
                 Text(
                     chipText,
@@ -128,7 +130,7 @@ fun PortraitCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (!starText.isNullOrBlank()) {
+            if (!starText.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements) {
                 OverlayChip(
                     if (scoreText != null) Icons.Outlined.Star else Icons.Outlined.FavoriteBorder,
                     fmtNum(starText),
@@ -138,7 +140,7 @@ fun PortraitCard(
                 )
             }
         }
-        if (chipFromGenre == null) {
+        if (chipFromGenre == null && HomeCardElement.Genre !in hiddenElements) {
             Text(
                 formatGenres(genre, maxCount = 2) ?: " ",
                 color = MaterialTheme.colorScheme.primary,
@@ -148,7 +150,7 @@ fun PortraitCard(
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        Text(
+        if (HomeCardElement.Title !in hiddenElements) Text(
             m.title.orEmpty(),
             modifier = Modifier.padding(top = if (chipFromGenre == null) 2.dp else 8.dp),
             fontSize = 13.sp,
@@ -158,11 +160,11 @@ fun PortraitCard(
             overflow = TextOverflow.Ellipsis,
             lineHeight = 16.sp,
         )
-        if (showReleaseDate || !hideStats) Spacer(Modifier.height(4.dp))
-        if (showReleaseDate || !hideStats) {
+        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (!hideStats && HomeCardElement.Views !in hiddenElements)) Spacer(Modifier.height(4.dp))
+        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (!hideStats && HomeCardElement.Views !in hiddenElements)) {
             Box {
                 when {
-                    showReleaseDate -> {
+                    showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements -> {
                         val releaseLabel = formatReadableDate(m)
                         StatLine(
                             { CalendarBadge() },
@@ -171,7 +173,7 @@ fun PortraitCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    !hideStats -> {
+                    !hideStats && HomeCardElement.Views !in hiddenElements -> {
                         StatLine(
                             { ViewsBadge() },
                             AppStrings.get(R.string.fmt_views, fmtNum(m.views)),
@@ -238,12 +240,13 @@ fun PortraitRow(
     onOpen: (String) -> Unit,
     showTime: Boolean = false,
     genreAsChip: Boolean = false,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val unique = remember(list) { list.distinctById() }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(unique, key = { it.listKey() }, contentType = { "portrait" }) { m ->
-            PortraitCard(m, Modifier.width(105.dp * scale), showTime, genreAsChip = genreAsChip) { m.id?.let(onOpen) }
+            PortraitCard(m, Modifier.width(105.dp * scale), showTime, genreAsChip = genreAsChip, hiddenElements = hiddenElements) { m.id?.let(onOpen) }
         }
     }
 }
@@ -253,13 +256,14 @@ fun PortraitRow(
 fun NewTitleRow(
     list: List<Movie>,
     onOpen: (String) -> Unit,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val pairs = remember(list) { list.distinctById().chunked(2) }
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(pairs, key = { it.first().listKey() }, contentType = { "newTitle" }) { pair ->
             Column(Modifier.width(280.dp * scale), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { m -> NewTitleCard(m, onOpen, Modifier.fillMaxWidth()) }
+                pair.forEach { m -> NewTitleCard(m, onOpen, Modifier.fillMaxWidth(), hiddenElements = hiddenElements) }
             }
         }
     }
@@ -275,6 +279,7 @@ fun NewTitleCard(
     timeLabel: String? = null,
     releaseLabel: String? = null,
     showViews: Boolean = true,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
@@ -291,14 +296,14 @@ fun NewTitleCard(
         Poster(m.resolvedPoster(), Modifier.size(70.dp * scale, 99.dp * scale), 14.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(
+            if (HomeCardElement.Label !in hiddenElements) Text(
                 labelOverride?.takeIf { it.isNotBlank() } ?: m.label().orEmpty(),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            if (HomeCardElement.Title !in hiddenElements) Text(
                 m.title.orEmpty(),
                 modifier = Modifier.padding(top = 2.dp),
                 fontSize = 15.sp,
@@ -308,14 +313,14 @@ fun NewTitleCard(
                 lineHeight = 18.sp,
             )
             val hasStats =
-                !hideStats || !releaseLabel.isNullOrBlank() || !timeLabel.isNullOrBlank()
+                (!hideStats && (HomeCardElement.Views !in hiddenElements || HomeCardElement.Favorites !in hiddenElements)) || (!releaseLabel.isNullOrBlank() && HomeCardElement.ReleaseDate !in hiddenElements) || (!timeLabel.isNullOrBlank() && HomeCardElement.Schedule !in hiddenElements)
             if (hasStats) Spacer(Modifier.height(4.dp))
             if (hasStats) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (showViews && !hideStats) {
+                    if (showViews && !hideStats && HomeCardElement.Views !in hiddenElements) {
                         StatLine(
                             { ViewsBadge() },
                             AppStrings.get(R.string.fmt_views, fmtNum(m.views)),
@@ -323,7 +328,7 @@ fun NewTitleCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    if (!hideStats) {
+                    if (!hideStats && HomeCardElement.Favorites !in hiddenElements) {
                         StatLine(
                             { StarBadge() },
                             AppStrings.get(R.string.fmt_favorites, fmtNum(m.favorites)),
@@ -331,7 +336,7 @@ fun NewTitleCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    releaseLabel?.takeIf { it.isNotBlank() }?.let {
+                    releaseLabel?.takeIf { it.isNotBlank() && HomeCardElement.ReleaseDate !in hiddenElements }?.let {
                         StatLine(
                             { CalendarBadge() },
                             it,
@@ -339,7 +344,7 @@ fun NewTitleCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    timeLabel?.takeIf { it.isNotBlank() }?.let {
+                    timeLabel?.takeIf { it.isNotBlank() && HomeCardElement.Schedule !in hiddenElements }?.let {
                         StatLine(
                             { ScheduleBadge() },
                             it,
@@ -358,6 +363,7 @@ fun NewTitleCard(
 fun WaitingRow(
     list: List<Movie>,
     onOpen: (String) -> Unit,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
@@ -383,7 +389,7 @@ fun WaitingRow(
                     val releaseLabel = formatReadableDate(m)
                     val scoreText = m.score?.takeIf { it.isNotBlank() }
                     val starText = scoreText ?: m.favorites.takeUnless { hideStats }
-                    val hasChips = !releaseLabel.isNullOrBlank() || !starText.isNullOrBlank()
+                    val hasChips = (!releaseLabel.isNullOrBlank() && HomeCardElement.ReleaseDate !in hiddenElements) || (!starText.isNullOrBlank() && HomeCardElement.Favorites !in hiddenElements)
                     if (hasChips) {
                         Box(
                             Modifier
@@ -403,7 +409,7 @@ fun WaitingRow(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (!releaseLabel.isNullOrBlank()) {
+                            if (!releaseLabel.isNullOrBlank() && HomeCardElement.ReleaseDate !in hiddenElements) {
                                 OverlayChip(
                                     Icons.Outlined.CalendarMonth,
                                     releaseLabel,
@@ -420,7 +426,7 @@ fun WaitingRow(
                         }
                     }
                 }
-                Text(
+                if (HomeCardElement.Genre !in hiddenElements) Text(
                     formatGenres(m.genre, maxCount = 3) ?: " ",
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelSmall,
@@ -428,7 +434,7 @@ fun WaitingRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
                 )
-                Text(
+                if (HomeCardElement.Title !in hiddenElements) Text(
                     m.title.orEmpty(),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
@@ -437,7 +443,7 @@ fun WaitingRow(
                     lineHeight = 18.sp,
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp),
                 )
-                Text(
+                if (HomeCardElement.Synopsis !in hiddenElements) Text(
                     m.synopsis.orEmpty(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
