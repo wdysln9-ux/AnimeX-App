@@ -583,21 +583,11 @@ fun PlayerScreen(
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
     var preloadedNextFor by remember(activeEpId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(playerRef, activeEpId, nextEp) {
-        val player = playerRef ?: return@LaunchedEffect
-        val upcoming = nextEp ?: return@LaunchedEffect
-        val upcomingId = upcoming.id ?: return@LaunchedEffect
+    LaunchedEffect(activeEpId, nextEp) {
+        val upcomingId = nextEp?.id ?: return@LaunchedEffect
         if (preloadedNextFor == upcomingId) return@LaunchedEffect
-
-        while (true) {
-            val duration = player.duration
-            if (duration > 0L && player.bufferedPosition >= duration) {
-                preloadedNextFor = upcomingId
-                viewModel.preloadServers(upcomingId)
-                break
-            }
-            delay(500)
-        }
+        preloadedNextFor = upcomingId
+        viewModel.preloadServers(upcomingId)
     }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
