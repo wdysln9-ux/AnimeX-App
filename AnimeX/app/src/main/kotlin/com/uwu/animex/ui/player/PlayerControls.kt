@@ -57,6 +57,7 @@ import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.VideoLibrary
@@ -208,6 +209,7 @@ fun PlayerChrome(
     onPullDownDelta: ((Float) -> Unit)? = null,
     onPullDownEnd: ((Boolean) -> Unit)? = null,
     onComment: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
     commentCount: Int? = null,
     streamUrl: String = "",
     onMessage: (String) -> Unit = {},
@@ -934,6 +936,15 @@ fun PlayerChrome(
                             Spacer(Modifier.width(4.dp))
                         } else {
                             Spacer(Modifier.width(12.dp))
+                        }
+                        if (onSettings != null) {
+                            OverlayButton(onSettings) {
+                                Icon(
+                                    Icons.Outlined.Settings,
+                                    contentDescription = "Pengaturan pemutar",
+                                    tint = Color.White,
+                                )
+                            }
                         }
                     }
                 }
