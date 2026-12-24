@@ -23,19 +23,19 @@ enum class NavigationBarPosition { TOP, BOTTOM }
 data class NavigationLayout(
     val order: List<NavigationEntry> = NavigationEntry.entries,
     val hidden: Set<NavigationEntry> = setOf(NavigationEntry.Profile),
-    val position: NavigationBarPosition = NavigationBarPosition.BOTTOM,
+    val top: Set<NavigationEntry> = emptySet(),
 ) {
     val isDefault: Boolean
         get() = order == NavigationEntry.entries &&
             hidden == setOf(NavigationEntry.Profile) &&
-            position == NavigationBarPosition.BOTTOM
+            top.isEmpty()
 }
 
 object NavigationPrefs {
     private const val FILE = "navigation_prefs"
     private const val ORDER = "order"
     private const val HIDDEN = "hidden"
-    private const val POSITION = "position"
+    private const val TOP = "top"
     private lateinit var appContext: Context
     private val _layout = MutableStateFlow(NavigationLayout())
     val layout: StateFlow<NavigationLayout> = _layout.asStateFlow()
@@ -48,8 +48,12 @@ object NavigationPrefs {
         _layout.value = build(
             parse(prefs.getString(ORDER, null)),
             hiddenRaw?.let { parse(it).toSet() } ?: setOf(NavigationEntry.Profile),
-            runCatching { NavigationBarPosition.valueOf(prefs.getString(POSITION, NavigationBarPosition.BOTTOM.name).orEmpty()) }
-                .getOrDefault(NavigationBarPosition.BOTTOM),
+            parse(prefs.getString(TOP, null)).toSet().ifEmpty {
+                if (prefs.getString(TOP, null) == null &&
+                    runCatching { NavigationBarPosition.valueOf(prefs.getString("position", NavigationBarPosition.BOTTOM.name).orEmpty()) }
+                        .getOrDefault(NavigationBarPosition.BOTTOM) == NavigationBarPosition.TOP
+                ) NavigationEntry.entries.toSet() else emptySet()
+            },
         )
     }
 
@@ -73,8 +77,10 @@ object NavigationPrefs {
         persist()
     }
 
-    fun setPosition(position: NavigationBarPosition) {
-        _layout.update { it.copy(position = position) }
+    fun setTop(entry: NavigationEntry, top: Boolean) {
+        _layout.update { current ->
+            current.copy(top = if (top) current.top + entry else current.top - entry)
+        }
         persist()
     }
 
@@ -91,11 +97,11 @@ object NavigationPrefs {
     private fun build(
         order: List<NavigationEntry>,
         hidden: Set<NavigationEntry>,
-        position: NavigationBarPosition,
+        top: Set<NavigationEntry>,
     ) = NavigationLayout(
-        order + NavigationEntry.entries.filterNot { it in order },
-        hidden - NavigationEntry.Settings,
-        position,
+        order = order + NavigationEntry.entries.filterNot { it in order },
+        hidden = hidden - NavigationEntry.Settings,
+        top = top,
     )
 
     private fun persist() {
@@ -104,7 +110,7 @@ object NavigationPrefs {
         appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putString(ORDER, value.order.joinToString(",") { it.key })
             .putString(HIDDEN, value.hidden.joinToString(",") { it.key })
-            .putString(POSITION, value.position.name)
+            .putString(TOP, value.top.joinToString(",") { it.key })
             .apply()
     }
 }
