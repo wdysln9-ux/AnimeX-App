@@ -869,7 +869,7 @@ fun PlayerChrome(
                                         contentDescription = null,
                                         tint = Color.White,
                                     )
-                                    if (commentCount != null) {
+                                    if (compact && commentCount != null) {
                                         Text(
                                             commentCount.coerceAtLeast(0).toString(),
                                             color = Color.White,
