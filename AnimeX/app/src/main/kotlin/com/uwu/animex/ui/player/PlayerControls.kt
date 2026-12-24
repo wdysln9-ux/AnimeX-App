@@ -1385,25 +1385,7 @@ fun PlayerChrome(
                         )
                     }
                 }
-                if (!controllingBrightness) {
-                    Text(
-                        when {
-                            PlayerPrefs.displayVolPer.value || level > 1f ->
-                                "${(level * 100).roundToInt()}%"
-                            else -> "${(
-                                level * (
-                                    runCatching {
-                                        audio.getStreamMaxVolume(
-                                            android.media.AudioManager.STREAM_MUSIC,
-                                        )
-                                    }.getOrDefault(15)
-                                )
-                            ).roundToInt()}"
-                        },
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+
             }
         }
 
