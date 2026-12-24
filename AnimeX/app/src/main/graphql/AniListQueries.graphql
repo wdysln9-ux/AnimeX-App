@@ -772,3 +772,38 @@ query GetCharacterDetail($id: Int) {
     siteUrl
   }
 }
+
+
+query GetStudioProfile($search: String, $page: Int, $perPage: Int) {
+  Studio(search: $search) {
+    id
+    name
+    siteUrl
+    isAnimationStudio
+    favourites
+    media(page: $page, perPage: $perPage, sort: [POPULARITY_DESC], isMain: false) {
+      pageInfo {
+        hasNextPage
+      }
+      nodes {
+        id
+        title {
+          ...MediaTitleFields
+        }
+        coverImage {
+          large
+          extraLarge
+        }
+        format
+        seasonYear
+        startDate {
+          year
+        }
+        episodes
+        averageScore
+        popularity
+        genres
+      }
+    }
+  }
+}
