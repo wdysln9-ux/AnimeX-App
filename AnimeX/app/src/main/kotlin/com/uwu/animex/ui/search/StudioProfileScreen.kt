@@ -44,7 +44,9 @@ import com.uwu.animex.ui.common.PortraitCard
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext\nimport kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 
 @Composable
 fun StudioProfileScreen(
@@ -63,7 +65,8 @@ fun StudioProfileScreen(
     var refreshing by remember(studio) { mutableStateOf(false) }
     var error by remember(studio) { mutableStateOf<String?>(null) }
     val gridState = rememberLazyGridState()
-    val scope = rememberCoroutineScope()\n    val backdrop = rememberBlurBackdrop()
+    val scope = rememberCoroutineScope()
+    val backdrop = rememberBlurBackdrop()
     val scale = rememberHomeCardScale()
 
     suspend fun load(reset: Boolean) {
