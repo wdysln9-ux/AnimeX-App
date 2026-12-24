@@ -292,7 +292,7 @@ internal fun TrackerDistributionCard(
                                 color = if (flattenedStatus) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(if (flattenedStatus) 0.dp else 10.dp).then(if (flattenedStatus) Modifier else Modifier.padding(vertical = 0.dp)),
+                                    modifier = Modifier.padding(horizontal = if (flattenedStatus) 0.dp else 10.dp, vertical = if (flattenedStatus) 0.dp else 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
