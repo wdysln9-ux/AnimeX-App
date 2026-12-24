@@ -1,5 +1,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
+internal const val SynopsisCollapsedLines = 6
+
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.AnimatedVisibility
@@ -460,68 +462,6 @@ internal fun ExpandableSynopsis(
                 lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
                 modifier = Modifier.padding(top = 8.dp),
             )
-        }
-    }
-}
-
-@Composable
-internal fun ExpandableSynopsis(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by rememberSaveable(text) { mutableStateOf(false) }
-    var overflowing by remember(text) { mutableStateOf(false) }
-    Surface(
-        shape = InfoCardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            CardLabel(AppStrings.get(R.string.str_synopsis), Icons.Outlined.Description)
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
-                maxLines = if (expanded) Int.MAX_VALUE else SynopsisCollapsedLines,
-                overflow = TextOverflow.Ellipsis,
-                onTextLayout = { if (!expanded && it.hasVisualOverflow) overflowing = true },
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            if (overflowing || expanded) {
-                val rotation by animateFloatAsState(
-                    targetValue = if (expanded) 180f else 0f,
-                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                    label = "synopsis-chevron",
-                )
-                Surface(
-                    onClick = hapticClick { expanded = !expanded },
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.align(Alignment.End).padding(top = 12.dp),
-                ) {
-                    Row(
-                        Modifier.padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            if (expanded) AppStrings.get(R.string.str_close) else AppStrings.get(R.string.str_more),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Icon(
-                            Icons.Outlined.ExpandMore,
-                            contentDescription = if (expanded) {
-                                AppStrings.get(
-                                    R.string.str_close_synopsis,
-                                )
-                            } else {
-                                AppStrings.get(R.string.str_read_more)
-                            },
-                            modifier = Modifier.padding(start = 2.dp).size(18.dp).rotate(rotation),
-                        )
-                    }
-                }
-            }
         }
     }
 }
