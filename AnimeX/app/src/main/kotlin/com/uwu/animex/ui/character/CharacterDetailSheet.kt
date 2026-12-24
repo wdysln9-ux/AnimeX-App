@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -118,7 +119,7 @@ private fun CharacterDetailContent(
             AsyncImage(
                 model = ImageRequest.Builder(context).data(detail.image ?: character.character.image).build(),
                 contentDescription = detail.romajiName,
-                modifier = Modifier.size(width = 112.dp, height = 152.dp),
+                modifier = Modifier.size(width = 112.dp, height = 152.dp).clip(RoundedCornerShape(8.dp)),
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -138,7 +139,7 @@ private fun CharacterDetailContent(
         }
         character.voiceActor?.let { va ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AsyncImage(model = va.image, contentDescription = va.name, modifier = Modifier.size(42.dp))
+                AsyncImage(model = va.image, contentDescription = va.name, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)))
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text("Pengisi suara", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
