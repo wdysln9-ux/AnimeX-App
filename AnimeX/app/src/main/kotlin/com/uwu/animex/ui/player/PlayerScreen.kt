@@ -1191,9 +1191,7 @@ fun PlayerScreen(
                         },
                 ) {
                     if (exoTarget != null) {
-                        key(activeEpId, exoTarget.url, currentServer?.headers, currentServer?.referer) {
-                            renderExo(exoTarget.url, exoTarget.subtitle, exoTarget.idx, collapseDistPx)
-                        }
+                        renderExo(exoTarget.url, exoTarget.subtitle, exoTarget.idx, collapseDistPx)
                     } else {
                         when (val s = state) {
                             UiState.Loading ->
