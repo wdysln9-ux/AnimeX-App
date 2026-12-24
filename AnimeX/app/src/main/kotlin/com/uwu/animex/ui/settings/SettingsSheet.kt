@@ -108,8 +108,6 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.ApiDomainChannel
 import com.uwu.animex.data.local.AnimeinAccountPrefs
-import com.uwu.animex.data.local.NavigationProfilePrefs
-import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.DataBackup
@@ -194,7 +192,6 @@ fun SettingsSheet(
                             onOpenAniList = onOpenAniList,
                             onOpenAnimein = onOpenAnimein,
                         )
-                        NavigationProfileGroup()
                         SyncSourceGroup()
                         DiscordRpcGroup()
                         NightModeGroup()
@@ -771,30 +768,6 @@ private fun AccountsGroup(
     }
 }
 
-
-@Composable
-private fun NavigationProfileGroup() {
-    val selected by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
-    SettingGroup(
-        icon = Icons.Outlined.AccountCircle,
-        title = "Profil di Navigasi",
-        initiallyExpanded = false,
-    ) {
-        val options = listOf(
-            Triple("AnimeIn", Icons.Outlined.AccountCircle, NavigationProfileTarget.ANIMEIN),
-            Triple("AniList", Icons.Outlined.Public, NavigationProfileTarget.ANILIST),
-        )
-        options.forEachIndexed { index, (label, icon, target) ->
-            NightModeItem(
-                title = label,
-                icon = icon,
-                selected = selected == target,
-                shape = itemShape(index, options.size),
-                onClick = { NavigationProfilePrefs.setTarget(target) },
-            )
-        }
-    }
-}
 
 @Composable
 private fun SyncSourceGroup() {
