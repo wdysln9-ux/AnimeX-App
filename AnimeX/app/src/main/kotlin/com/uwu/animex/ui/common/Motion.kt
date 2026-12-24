@@ -12,6 +12,7 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
+import com.uwu.animex.data.local.Appearance
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -63,24 +64,19 @@ object AppMotion {
     private val fadeThroughExit: ExitTransition =
         fadeOut(tween(FADE_OUT_MS, easing = FastOutLinearInEasing))
 
-    fun fadeThrough(): ContentTransform =
-        ContentTransform(fadeThroughEnter, fadeThroughExit, sizeTransform = SizeTransform(clip = false))
+    fun fadeThrough(): ContentTransform = if (Appearance.settings.value.disableNavigationAnimations) ContentTransform(EnterTransition.None, ExitTransition.None) else ContentTransform(fadeThroughEnter, fadeThroughExit, sizeTransform = SizeTransform(clip = false))
 
-    fun crossfade(m: MotionScheme): ContentTransform =
-        ContentTransform(
-            fadeIn(m.fastEffectsSpec<Float>()),
-            fadeOut(m.fastEffectsSpec<Float>()),
-            sizeTransform = SizeTransform(clip = false),
-        )
+    fun crossfade(m: MotionScheme): ContentTransform = if (Appearance.settings.value.disableNavigationAnimations) ContentTransform(EnterTransition.None, ExitTransition.None) else ContentTransform(fadeIn(m.fastEffectsSpec<Float>()), fadeOut(m.fastEffectsSpec<Float>()), sizeTransform = SizeTransform(clip = false))
 
     @Composable
-    fun fadeEnter(): EnterTransition = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())
+    fun fadeEnter(): EnterTransition = if (Appearance.settings.value.disableNavigationAnimations) EnterTransition.None else fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec<Float>())
 
     @Composable
-    fun fadeExit(): ExitTransition = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec<Float>())
+    fun fadeExit(): ExitTransition = if (Appearance.settings.value.disableNavigationAnimations) ExitTransition.None else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec<Float>())
 
     @Composable
     fun popEnter(): EnterTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return EnterTransition.None
         val m = MaterialTheme.motionScheme
         return fadeIn(m.defaultEffectsSpec<Float>()) +
             scaleIn(m.defaultSpatialSpec<Float>(), initialScale = FADE_THROUGH_START_SCALE)
@@ -88,6 +84,7 @@ object AppMotion {
 
     @Composable
     fun popExit(): ExitTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return ExitTransition.None
         val m = MaterialTheme.motionScheme
         return fadeOut(m.fastEffectsSpec<Float>()) +
             scaleOut(m.fastSpatialSpec<Float>(), targetScale = FADE_THROUGH_START_SCALE)
@@ -95,33 +92,37 @@ object AppMotion {
 
     @Composable
     fun expandEnter(): EnterTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return EnterTransition.None
         val m = MaterialTheme.motionScheme
         return fadeIn(m.defaultEffectsSpec<Float>()) + expandVertically(m.defaultSpatialSpec<IntSize>())
     }
 
     @Composable
     fun expandExit(): ExitTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return ExitTransition.None
         val m = MaterialTheme.motionScheme
         return fadeOut(m.fastEffectsSpec<Float>()) + shrinkVertically(m.fastSpatialSpec<IntSize>())
     }
 
     @Composable
     fun expandHorizontalEnter(): EnterTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return EnterTransition.None
         val m = MaterialTheme.motionScheme
         return fadeIn(m.defaultEffectsSpec<Float>()) + expandHorizontally(m.defaultSpatialSpec<IntSize>())
     }
 
     @Composable
     fun expandHorizontalExit(): ExitTransition {
+        if (Appearance.settings.value.disableNavigationAnimations) return ExitTransition.None
         val m = MaterialTheme.motionScheme
         return fadeOut(m.fastEffectsSpec<Float>()) + shrinkHorizontally(m.fastSpatialSpec<IntSize>())
     }
 
     @Composable
-    fun slideInEnd(): EnterTransition = slideInHorizontally(tween(SHARED_AXIS_MS, easing = EmphasizedDecelerate)) { it }
+    fun slideInEnd(): EnterTransition = if (Appearance.settings.value.disableNavigationAnimations) EnterTransition.None else slideInHorizontally(tween(SHARED_AXIS_MS, easing = EmphasizedDecelerate)) { it }
 
     @Composable
-    fun slideOutEnd(): ExitTransition = slideOutHorizontally(tween(FADE_IN_MS, easing = EmphasizedAccelerate)) { it }
+    fun slideOutEnd(): ExitTransition = if (Appearance.settings.value.disableNavigationAnimations) ExitTransition.None else slideOutHorizontally(tween(FADE_IN_MS, easing = EmphasizedAccelerate)) { it }
 }
 
 @Composable
