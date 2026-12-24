@@ -57,6 +57,7 @@ import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeCardElement
+import com.uwu.animex.data.local.HomeCardStyle
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
@@ -236,6 +237,7 @@ private fun ContinueWatchingCard(
     onLongClick: () -> Unit,
     scale: Float = 1f,
     hiddenElements: Set<HomeCardElement> = emptySet(),
+    style: HomeCardStyle = HomeCardStyle.Portrait,
     onClick: () -> Unit,
 ) {
     val watch by remember(m.episode_id) { Progress.watchFlow(m.episode_id) }
@@ -258,16 +260,23 @@ private fun ContinueWatchingCard(
     val image = rememberContinueImage(m, targetIndex)
     val click = onClick
 
-    Row(
-        modifier
-            .hapticClick(onLongClick = onLongClick, onClick = click)
-            .squircleClip(20.dp)
-            .cardBackground()
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val vertical = style == HomeCardStyle.Popular || style == HomeCardStyle.Waiting
+    val posterWidth = when (style) {
+        HomeCardStyle.NewTitle -> 70.dp
+        HomeCardStyle.Trending -> 144.dp
+        else -> 126.dp
+    } * scale
+    val posterHeight = when (style) {
+        HomeCardStyle.NewTitle -> 99.dp
+        HomeCardStyle.Trending -> 84.dp
+        else -> 72.dp
+    } * scale
+    val cardModifier = modifier.hapticClick(onLongClick = onLongClick, onClick = click)
+        .squircleClip(20.dp).cardBackground().padding(8.dp)
+    @Composable
+    fun PosterContent() {
         if (showPoster) {
-            Box(Modifier.size(126.dp * scale, 72.dp * scale), Alignment.Center) {
+            Box(Modifier.size(if (vertical) 136.dp * scale else posterWidth, if (vertical) 160.dp * scale else posterHeight), Alignment.Center) {
                 Poster(image, Modifier.matchParentSize(), 10.dp, keepPrevious = true)
                 if (showPlayIcon) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x99000000)), Alignment.Center) {
@@ -296,27 +305,43 @@ private fun ContinueWatchingCard(
                     )
                 }
             }
-            Spacer(Modifier.width(12.dp))
         }
+    }
+    @Composable
+    fun CardInfo(modifier: Modifier) {
         if (showTitle || (showEpisode && !hasTime) || (showTime && timeLabel != null)) {
-            Column(Modifier.weight(1f)) {
+            Column(modifier) {
                 if (showTitle) {
-                    Text(
-                        m.title.orEmpty(),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(m.title.orEmpty(), style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (showTime && timeLabel != null) {
-                    Text(timeLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    Text(timeLabel, color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                        modifier = Modifier.padding(top = 4.dp))
                 } else if (showEpisode && !hasTime) {
-                    Text(episodeLabel, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    Text(episodeLabel, color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                        modifier = Modifier.padding(top = 4.dp))
                 }
             }
+        }
+    }
+    if (vertical) {
+        Column(cardModifier.width(152.dp * scale)) {
+            PosterContent()
+            if (showPoster) Spacer(Modifier.size(8.dp))
+            CardInfo(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(cardModifier.width(when (style) {
+            HomeCardStyle.Trending -> 320.dp * scale
+            HomeCardStyle.NewTitle -> 280.dp * scale
+            else -> 280.dp * scale
+        }), verticalAlignment = Alignment.CenterVertically) {
+            PosterContent()
+            if (showPoster) Spacer(Modifier.width(12.dp))
+            CardInfo(Modifier.weight(1f))
         }
     }
 }
@@ -370,6 +395,7 @@ fun ContinueWatchingRow(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     onRemove: (Movie) -> Unit,
     hiddenElements: Set<HomeCardElement> = emptySet(),
+    style: HomeCardStyle = HomeCardStyle.Portrait,
 ) {
     var pendingRemove by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
@@ -383,6 +409,7 @@ fun ContinueWatchingRow(
                 onLongClick = { pendingRemove = m },
                 scale = scale,
                 hiddenElements = hiddenElements,
+                style = style,
             ) { resume(m) }
         }
     }
