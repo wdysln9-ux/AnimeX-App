@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -318,12 +320,19 @@ private fun HomeCardStyleSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
+    val availableElements = when (selected) {
+        HomeCardStyle.Portrait -> listOf(HomeCardElement.Title, HomeCardElement.Genre, HomeCardElement.Label, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.ReleaseDate, HomeCardElement.Schedule)
+        HomeCardStyle.Trending -> listOf(HomeCardElement.Title, HomeCardElement.Label, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.Rank)
+        HomeCardStyle.Popular -> listOf(HomeCardElement.Title, HomeCardElement.Genre, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.Rank)
+        HomeCardStyle.NewTitle -> listOf(HomeCardElement.Title, HomeCardElement.Label, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.ReleaseDate, HomeCardElement.Schedule)
+        HomeCardStyle.Waiting -> listOf(HomeCardElement.Title, HomeCardElement.Genre, HomeCardElement.Favorites, HomeCardElement.ReleaseDate, HomeCardElement.Synopsis)
+    }
     AppModalBottomSheet(
         modifier = Modifier.statusBarsPadding(),
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Text(
                 "Jenis tampilan ${section.title}",
                 style = MaterialTheme.typography.titleLarge,
@@ -346,7 +355,7 @@ private fun HomeCardStyleSheet(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
             )
-            HomeCardElement.entries.forEach { element ->
+            availableElements.forEach { element ->
                 Row(
                     Modifier.fillMaxWidth().hapticClick {
                         onElementToggle(element, element !in hiddenElements)
