@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.Visibility
@@ -48,6 +49,8 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
+import com.uwu.animex.data.local.HomeCardStyle
+import com.uwu.animex.data.local.defaultHomeCardStyle
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ShapedIconBadge
@@ -180,6 +183,7 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                     (it != HomeSection.Manra || animeinAccountEnabled)
             }
         }
+    var styleSection by rememberSaveable { mutableStateOf<HomeSection?>(null) }
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -203,6 +207,8 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
                     index = index,
                     sections = sections,
                     hidden = layout.hidden,
+                    cardStyle = layout.cardStyle(section),
+                    onStyleClick = { styleSection = section },
                     modifier = animateItemExpressive(),
                 )
             }
@@ -223,6 +229,14 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
             item(key = "bottom") { Spacer(Modifier.height(24.dp)) }
         }
     }
+    styleSection?.let { section ->
+        HomeCardStyleSheet(
+            section = section,
+            selected = layout.cardStyle(section),
+            onSelect = { HomeSectionPrefs.setCardStyle(section, it) },
+            onDismiss = { styleSection = null },
+        )
+    }
 }
 
 @Composable
@@ -231,6 +245,8 @@ private fun HomeSectionRow(
     index: Int,
     sections: List<HomeSection>,
     hidden: Set<HomeSection>,
+    cardStyle: HomeCardStyle,
+    onStyleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val count = sections.size
@@ -260,6 +276,15 @@ private fun HomeSectionRow(
                     tint = if (section in hidden) cs.onSurfaceVariant else cs.primary,
                 )
             }
+            if (section !in setOf(HomeSection.Cuplix, HomeSection.Manra, HomeSection.ContinueWatching)) {
+                IconButton(onClick = onStyleClick) {
+                    Icon(
+                        Icons.Outlined.Tune,
+                        contentDescription = "Atur jenis tampilan ${section.title}",
+                        tint = if (cardStyle != defaultHomeCardStyle(section)) cs.primary else cs.onSurfaceVariant,
+                    )
+                }
+            }
             IconButton(onClick = moveUp, enabled = index > 0) {
                 Icon(
                     Icons.Outlined.KeyboardArrowUp,
@@ -272,6 +297,44 @@ private fun HomeSectionRow(
                     contentDescription = stringResource(R.string.str_move_down),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeCardStyleSheet(
+    section: HomeSection,
+    selected: HomeCardStyle,
+    onSelect: (HomeCardStyle) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Text(
+                "Jenis tampilan ${section.title}",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+            HomeCardStyle.entries.forEachIndexed { index, style ->
+                SheetOptionItem(
+                    index = index,
+                    count = HomeCardStyle.entries.size,
+                    icon = Icons.Outlined.ViewCarousel,
+                    label = style.label,
+                    selected = selected == style,
+                    onClick = { onSelect(style) },
+                )
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
