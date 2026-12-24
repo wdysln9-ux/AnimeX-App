@@ -43,6 +43,7 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
+import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.PortraitCard
 import com.uwu.animex.ui.common.rememberHomeCardScale
@@ -170,7 +171,7 @@ fun StudioProfileScreen(
                         state = gridState,
                         columns = GridCells.Adaptive(100.dp * scale),
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 16.dp + LocalBottomInset.current),
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = floatingTopBarSpace() + 12.dp, bottom = 16.dp + LocalBottomInset.current),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
