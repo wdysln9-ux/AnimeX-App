@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -206,8 +205,7 @@ internal fun ProfileScaffold(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
             if (showBar) {
-                Box(Modifier.fillMaxSize().offset(y = -floatingTabBarSpace())) {
-                    FloatingTabBarOverlay(
+                FloatingTabBarOverlay(
                     items = tabItems,
                     selectedIndex = { tabs.selected },
                     onSelected = tabs.onSelect,
@@ -216,8 +214,7 @@ internal fun ProfileScaffold(
                     icon = { item, i ->
                         AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
                     },
-                    )
-                }
+                )
             }
             FloatingBulletinHost(
                 snackbar,
