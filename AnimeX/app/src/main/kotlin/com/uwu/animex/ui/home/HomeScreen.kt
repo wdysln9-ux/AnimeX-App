@@ -226,7 +226,7 @@ private fun HomeContent(
                         keepSlot = true,
                     ) {
                         if (historyIsLocal) {
-                            ContinueWatchingRow(history, onOpen, onPlay, onRemove = { movie -> movie.id?.let(History::remove) }, hiddenElements = layout.hiddenElements(entry), style = layout.cardStyle(entry))
+                            ContinueWatchingRow(history, onOpen, onPlay, onRemove = { movie -> movie.id?.let(History::remove) }, hiddenElements = layout.hiddenElements(entry))
                         } else {
                             PortraitRow(history, onOpen)
                         }
@@ -309,5 +309,6 @@ private fun HomeMovieCatalog(
         HomeCardStyle.Popular -> PopularBlock(list, onOpen, hiddenElements)
         HomeCardStyle.NewTitle -> NewTitleRow(list, onOpen, hiddenElements)
         HomeCardStyle.Waiting -> WaitingRow(list, onOpen, hiddenElements)
+        HomeCardStyle.ContinueWatching -> ContinueWatchingStyleRow(list, onOpen, hiddenElements)
     }
 }
