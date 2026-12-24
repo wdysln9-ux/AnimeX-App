@@ -167,9 +167,9 @@ private data class NavItem(
     val useAccountAvatar: Boolean = false,
 )
 
-private const val SCHEDULE_TAB = 1
+private const val BOOKMARK_TAB = 1
 
-private const val BOOKMARK_TAB = 3
+private const val SCHEDULE_TAB = 3
 
 private val MAIN_FADE_EXTRA = 16.dp
 
@@ -177,9 +177,9 @@ private val MAIN_FADE_EXTRA = 16.dp
 private fun rememberNavItems(): List<NavItem> =
     listOf(
         NavItem(stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
-        NavItem(stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
-        NavItem(stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
         NavItem(stringResource(R.string.nav_bookmark), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+        NavItem(stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
+        NavItem(stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
     )
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L
@@ -550,7 +550,7 @@ fun MainScreen(
                                 tabStateHolder.SaveableStateProvider(key = currentTab) {
                                     when (currentTab) {
                                         0 -> HomeScreen(onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
-                                        1 -> ScheduleScreen(onOpen)
+                                        1 -> BookmarkScreen(onOpen)
                                         2 ->
                                             ExploreScreen(
                                                 onFilter = onFilter,
@@ -563,7 +563,7 @@ fun MainScreen(
                                                 onOpenCharTalk = onOpenCharTalk,
                                                 onOpenSearch = { searchExpanded = true },
                                             )
-                                        else -> BookmarkScreen(onOpen)
+                                        else -> ScheduleScreen(onOpen)
                                     }
                                 }
                             }
