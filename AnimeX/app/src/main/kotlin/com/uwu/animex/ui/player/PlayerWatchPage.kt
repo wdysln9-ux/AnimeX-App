@@ -347,7 +347,8 @@ internal fun PlayerWatchPage(
         } else {
             curEpisodeObj.views?.takeIf { it.isNotBlank() } ?: movie?.views?.takeIf { it.isNotBlank() }
         }
-    val viewsDisplay = rawViews?.let { "${fmtNum(it)} ditonton" }
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val viewsDisplay = rawViews?.let { "${fmtNum(it)}${if (appearance.compactNumbers) "" else "x"} ditonton" }
     val dateDisplay = AniZip.formatDate(epMeta?.airDate) ?: uploadDate?.takeIf { it.isNotBlank() }
     val genreTags =
         remember(movie?.genre) {
@@ -362,8 +363,6 @@ internal fun PlayerWatchPage(
     val alertActive = movieId != null && alerts.containsKey(movieId)
 
     val animatedBgActive = LocalAnimatedBackgroundActive.current
-    val appearance by Appearance.settings.collectAsStateWithLifecycle()
-
     Box(modifier.background(cs.background)) {
         if (animatedBgActive) {
             AnimatedBackground(
