@@ -173,10 +173,10 @@ fun PortraitCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    showPopularity && !hideStats && HomeCardElement.Favorites !in hiddenElements -> {
+                    showPopularity && !hideStats && HomeCardElement.Views !in hiddenElements -> {
                         StatLine(
-                            { StarBadge() },
-                            "Popularitas AniList ${fmtNum(m.favorites)}",
+                            { ViewsBadge() },
+                            AppStrings.get(R.string.fmt_views, fmtNum(m.favorites)),
                             MaterialTheme.colorScheme.onSurfaceVariant,
                             lineHeight = 14.sp,
                         )
