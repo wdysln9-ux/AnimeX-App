@@ -84,6 +84,7 @@ fun CuplixRow(
                 clip = clip,
                 onPlay = onPlay,
                 modifier = Modifier.width(154.dp * scale),
+                flattenRailContainer = true,
             )
         }
         if (loadingMore && !loadMoreFailed) {
@@ -118,14 +119,16 @@ fun CuplixCard(
     showUploader: Boolean = false,
     onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
     badge: CuplixCardBadge = CuplixCardBadge.Views,
+    flattenRailContainer: Boolean = false,
 ) {
+    val flatten = flattenRailContainer && isContainerFlattened("cuplix_rail_card")
     Column(
         modifier
             .hapticClick {
                 if (!clip.id_episode.isNullOrBlank()) onPlay(clip)
-            }.squircleClip(22.dp)
-            .cardBackground()
-            .padding(8.dp),
+            }.then(
+                if (flatten) Modifier else Modifier.squircleClip(22.dp).cardBackground().padding(8.dp),
+            ),
     ) {
         Box(
             Modifier
