@@ -46,6 +46,7 @@ enum class HomeCardElement(val label: String) {
 }
 
 fun defaultHomeCardStyle(section: HomeSection): HomeCardStyle = when (section) {
+    HomeSection.ContinueWatching -> HomeCardStyle.ContinueWatching
     HomeSection.Hot, HomeSection.Random -> HomeCardStyle.Trending
     HomeSection.Popular -> HomeCardStyle.Popular
     HomeSection.NewTitles -> HomeCardStyle.NewTitle
