@@ -762,10 +762,7 @@ fun MainScreen(
                             slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        // Give the floating bar its own full-screen BoxScope so BottomCenter
-                        // is measured against the actual content viewport, not an outer scope.
-                        Box(Modifier.fillMaxSize()) {
-                            FloatingTabBarOverlay(
+                        FloatingTabBarOverlay(
                             items = bottomNavItems,
                             selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
                             onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
@@ -782,8 +779,7 @@ fun MainScreen(
                                     else -> NavIcon(item, selected, 0)
                                 }
                             },
-                            )
-                        }
+                        )
                     }
                 }
             }
