@@ -774,8 +774,8 @@ query GetCharacterDetail($id: Int) {
 }
 
 
-query GetStudioProfile($search: String, $page: Int, $perPage: Int) {
-  Studio(search: $search) {
+query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int) {
+  Studio(id: $id, search: $search) {
     id
     name
     siteUrl
