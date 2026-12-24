@@ -64,6 +64,7 @@ import coil3.request.crossfade
 import com.uwu.animex.core.network.ConnectivityMonitor
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
@@ -217,6 +218,18 @@ private fun RetryOnReconnect(onRetry: () -> Unit) {
 
 @Composable
 fun Modifier.cardBackground(): Modifier = background(MaterialTheme.colorScheme.surfaceContainer)
+
+@Composable
+fun rememberHomeCardsFlat(): Boolean {
+    val layout by HomeSectionPrefs.layout.collectAsStateWithLifecycle()
+    return layout.flatCards
+}
+
+@Composable
+fun Modifier.homeCardContainer(padding: Dp = 8.dp, radius: Dp = 20.dp): Modifier {
+    val flatCards = rememberHomeCardsFlat()
+    return if (flatCards) this else this.squircleClip(radius).cardBackground().padding(padding)
+}
 
 @Composable
 internal fun OverlayChip(
