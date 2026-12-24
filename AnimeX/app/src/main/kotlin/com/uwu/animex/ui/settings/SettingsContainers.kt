@@ -52,7 +52,8 @@ private val detailOptions = listOf(
     ContainerOption("detail_tracker_info", "Wadah informasi latar belakang AniList/MAL"),
 )
 private val discussionOptions = listOf(
-    ContainerOption("discussion_comment_item", "Wadah setiap komentar"),
+    ContainerOption("episode_comment_item", "Wadah setiap komentar"),
+    ContainerOption("discussion_comment_item", "Wadah setiap komentar di diskusi"),
     ContainerOption("discussion_reply", "Wadah balasan komentar"),
 )
 private val characterOptions = listOf(
