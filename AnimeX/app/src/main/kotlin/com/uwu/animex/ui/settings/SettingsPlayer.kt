@@ -35,6 +35,12 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +79,12 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val aniSkipEnabled by PlayerPrefs.aniSkipEnabled.collectAsStateWithLifecycle()
     val autoSkipOp by PlayerPrefs.autoSkipOp.collectAsStateWithLifecycle()
     val autoSkipEd by PlayerPrefs.autoSkipEd.collectAsStateWithLifecycle()
+    val cinematicEnabled by PlayerPrefs.cinematicLightingEnabled.collectAsStateWithLifecycle()
+    val cinematicResolution by PlayerPrefs.cinematicResolution.collectAsStateWithLifecycle()
+    val cinematicBlur by PlayerPrefs.cinematicBlur.collectAsStateWithLifecycle()
+    val cinematicBrightness by PlayerPrefs.cinematicBrightness.collectAsStateWithLifecycle()
+    val cinematicVignette by PlayerPrefs.cinematicVignette.collectAsStateWithLifecycle()
+    val cinematicZoom by PlayerPrefs.cinematicZoom.collectAsStateWithLifecycle()
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
     val displayVolPer by PlayerPrefs.displayVolPer.collectAsStateWithLifecycle()
     val invertDuration by PlayerPrefs.invertDuration.collectAsStateWithLifecycle()
@@ -94,6 +106,7 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
+    var showCinematicDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(icon = Icons.Outlined.PlayCircle, title = "Pemutar", initiallyExpanded = initiallyExpanded) {
         SwitchItem(
@@ -113,6 +126,17 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
+        )
+        PrefItem(
+            icon = Icons.Outlined.BrightnessMedium,
+            title = "Pencahayaan sinematik",
+            subtitle = if (cinematicEnabled) "Aktif" else "Nonaktif",
+            shape = itemShape(2, 28),
+            container = cs.surfaceContainerHighest,
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showCinematicDialog = true },
         )
         if (aniListLoggedIn) {
             SwitchItem(
@@ -358,6 +382,74 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
+        )
+    }
+
+    if (showCinematicDialog) {
+        AppDialog(
+            icon = Icons.Outlined.BrightnessMedium,
+            title = "Pencahayaan sinematik",
+            onDismiss = { showCinematicDialog = false },
+            confirmButton = {
+                DialogConfirmButton("Selesai") { showCinematicDialog = false }
+            },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        androidx.compose.material3.Text("Aktifkan pencahayaan")
+                        Switch(
+                            checked = cinematicEnabled,
+                            onCheckedChange = PlayerPrefs::setCinematicLightingEnabled,
+                        )
+                    }
+                    Text("Resolusi background")
+                    Slider(
+                        value = cinematicResolution,
+                        onValueChange = PlayerPrefs::setCinematicResolution,
+                        valueRange = 0f..100f,
+                        enabled = cinematicEnabled,
+                    )
+                    Text("Blur")
+                    Slider(
+                        value = cinematicBlur,
+                        onValueChange = PlayerPrefs::setCinematicBlur,
+                        valueRange = 0f..100f,
+                        enabled = cinematicEnabled,
+                    )
+                    Text("Kecerahan")
+                    Slider(
+                        value = cinematicBrightness,
+                        onValueChange = PlayerPrefs::setCinematicBrightness,
+                        valueRange = -1f..1f,
+                        enabled = cinematicEnabled,
+                    )
+                    Text("Vignette")
+                    Slider(
+                        value = cinematicVignette,
+                        onValueChange = PlayerPrefs::setCinematicVignette,
+                        valueRange = 0f..1f,
+                        enabled = cinematicEnabled,
+                    )
+                    Text("Zoom")
+                    Slider(
+                        value = cinematicZoom,
+                        onValueChange = PlayerPrefs::setCinematicZoom,
+                        valueRange = 1f..1.8f,
+                        enabled = cinematicEnabled,
+                    )
+                    Text(
+                        "Video utama tetap tajam; efek hanya diterapkan ke background.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
         )
     }
 
