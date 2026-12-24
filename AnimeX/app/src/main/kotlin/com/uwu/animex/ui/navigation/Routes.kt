@@ -147,6 +147,7 @@ sealed interface Route : NavKey {
 
     @Serializable data class StudioProfile(
         val name: String,
+        val id: Int? = null,
         override val uid: String = newUid(),
     ) : Route
 
