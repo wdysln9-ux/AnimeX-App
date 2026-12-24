@@ -111,7 +111,7 @@ internal fun InfoSection(
                 val data = AniListApolloClient.query(
                     GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
                 )
-                data.media?.studios?.edges.orEmpty().mapNotNull { edge ->
+                data.Media?.studios?.edges.orEmpty().mapNotNull { edge ->
                     edge?.node?.let { it.id to it.name }
                 }
             }.onSuccess { studioLinks = it }
@@ -290,6 +290,7 @@ internal fun InfoSection(
             ContainerSurface(
                 id = "detail_studios",
                 shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
