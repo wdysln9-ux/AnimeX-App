@@ -187,7 +187,7 @@ fun StudioProfileScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 favourites?.let {
-                                    Text("$it favorit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("favorit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 siteUrl?.let { url ->
                                     Text(
