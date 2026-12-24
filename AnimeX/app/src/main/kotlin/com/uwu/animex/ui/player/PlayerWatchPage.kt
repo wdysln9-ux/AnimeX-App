@@ -2046,6 +2046,7 @@ private fun EpisodeCommentsPanel(
     val snackScope = rememberCoroutineScope()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
+    val commentTotal = totalCount
     val sending by viewModel.sending.collectAsStateWithLifecycle()
     val actionBusy by viewModel.actionBusy.collectAsStateWithLifecycle()
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
@@ -2131,9 +2132,9 @@ private fun EpisodeCommentsPanel(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            if (totalCount != null) {
+            if (commentTotal != null) {
                 Text(
-                    totalCount.coerceAtLeast(0).toString(),
+                    commentTotal.coerceAtLeast(0).toString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
