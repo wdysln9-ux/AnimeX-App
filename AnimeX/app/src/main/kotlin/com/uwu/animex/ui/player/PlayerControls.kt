@@ -58,8 +58,6 @@ import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -287,7 +285,6 @@ fun PlayerChrome(
     var stampsLoaded by remember(epId) { mutableStateOf(false) }
     var dismissedStamp by remember(epId) { mutableStateOf<SkipStamp?>(null) }
     var autoSkippedStamps by remember(epId) { mutableStateOf<Set<SkipStamp>>(emptySet()) }
-    var votedStamps by remember(epId) { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
 
     fun showHint(text: String) {
         hint = text
@@ -1199,7 +1196,6 @@ fun PlayerChrome(
         val showSkipPill = activeStamp != null && !locked && !shouldAutoSkipActive
         if (showSkipPill) {
             val stamp = activeStamp!!
-            val stampVote = stamp.skipId?.let { votedStamps[it] }
             Row(
                 Modifier
                     .align(Alignment.BottomEnd)
@@ -1208,53 +1204,6 @@ fun PlayerChrome(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (stamp.skipId != null && onVoteStamp != null) {
-                    Row(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Color(0xCC000000))
-                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            Icons.Outlined.ThumbUp,
-                            contentDescription = "Upvote skip",
-                            tint = if (stampVote == true) MaterialTheme.colorScheme.primary else Color.White,
-                            modifier =
-                                Modifier
-                                    .clip(CircleShape)
-                                    .clickable(
-                                        onClick = hapticClick {
-                                            val id = stamp.skipId
-                                            if (id != null && stampVote != true) {
-                                                votedStamps = votedStamps + (id to true)
-                                                onVoteStamp(stamp, true)
-                                            }
-                                        },
-                                    ).padding(6.dp)
-                                    .size(16.dp),
-                        )
-                        Icon(
-                            Icons.Outlined.ThumbDown,
-                            contentDescription = "Downvote skip",
-                            tint = if (stampVote == false) MaterialTheme.colorScheme.error else Color.White,
-                            modifier =
-                                Modifier
-                                    .clip(CircleShape)
-                                    .clickable(
-                                        onClick = hapticClick {
-                                            val id = stamp.skipId
-                                            if (id != null && stampVote != false) {
-                                                votedStamps = votedStamps + (id to false)
-                                                onVoteStamp(stamp, false)
-                                                dismissedStamp = stamp
-                                            }
-                                        },
-                                    ).padding(6.dp)
-                                    .size(16.dp),
-                        )
-                    }
-                }
                 Row(
                     Modifier
                         .clip(RoundedCornerShape(50))
