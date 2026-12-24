@@ -40,6 +40,9 @@ enum class HomeCardElement(val label: String) {
     Views("Jumlah penonton"), Favorites("Favorit / skor"),
     ReleaseDate("Tanggal rilis"), Schedule("Jadwal tayang"),
     Synopsis("Sinopsis"), Rank("Peringkat"),
+    ContinuePoster("Poster episode"), ContinuePlayIcon("Ikon putar"),
+    ContinueTitle("Judul anime"), ContinueEpisode("Nomor episode"),
+    ContinueTime("Waktu menonton"), ContinueProgress("Progress menonton"),
 }
 
 fun defaultHomeCardStyle(section: HomeSection): HomeCardStyle = when (section) {
