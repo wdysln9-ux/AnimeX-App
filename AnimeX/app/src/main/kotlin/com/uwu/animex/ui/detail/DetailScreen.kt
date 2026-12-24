@@ -149,7 +149,6 @@ fun DetailScreen(
     onOpenMovieCuplix: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onOpenMovieContributors: (movieId: String, title: String?) -> Unit = { _, _ -> },
     onOpenMovieEditInfo: (movieId: String, title: String?) -> Unit = { _, _ -> },
-    onOpenStudio: (studioId: Int, studioName: String) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.factory(id), key = id),
@@ -455,7 +454,6 @@ fun DetailScreen(
                                 val m = payload.movie
                                 onOpenMovieContributors(m?.id ?: id, m?.title)
                             },
-                            onOpenStudio = onOpenStudio,
                             onPlay = onPlay,
                         )
                     }
