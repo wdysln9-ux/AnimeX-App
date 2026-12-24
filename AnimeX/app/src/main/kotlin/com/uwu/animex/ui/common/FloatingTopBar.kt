@@ -120,6 +120,7 @@ fun floatingTopBarSpace(): Dp = stableStatusBarTopPadding() + BarTopPadding + Ba
 fun FloatingTopBar(
     backdrop: LayerBackdrop?,
     onBack: () -> Unit,
+    showBack: Boolean = true,
     modifier: Modifier = Modifier,
     title: (@Composable () -> Unit)? = null,
     leadingActions: (@Composable RowScope.() -> Unit)? = null,
@@ -146,13 +147,15 @@ fun FloatingTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FloatingGlassButton(
-                contentDescription = AppStrings.get(R.string.str_back),
-                onClick = hapticClick(block = onBack),
-                backdrop = backdrop,
-                size = BarHeight,
-            ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+            if (showBack) {
+                FloatingGlassButton(
+                    contentDescription = AppStrings.get(R.string.str_back),
+                    onClick = hapticClick(block = onBack),
+                    backdrop = backdrop,
+                    size = BarHeight,
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null, tint = cs.onSurface)
+                }
             }
             if (leadingActions != null) {
                 Row(
