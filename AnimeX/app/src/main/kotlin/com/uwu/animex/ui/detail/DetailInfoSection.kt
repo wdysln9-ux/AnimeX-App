@@ -65,7 +65,6 @@ import com.uwu.animex.ui.viewmodel.TrackerRelation
 import com.uwu.animex.ui.viewmodel.TrackerScoreBucket
 import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
-import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
 import com.uwu.animex.ui.viewmodel.TrackerTag
 
 @Composable
@@ -140,7 +139,6 @@ internal fun InfoSection(
             showMal -> scores.malRecommendations
             else -> emptyList()
         }
-    val streamingEpisodes = if (showAni) scores.streamingEpisodes else emptyList()
     val background = if (showMal) scores.malBackground?.takeIf { it.isNotBlank() } else null
     val links = buildTrackerLinks(scores, showMal = showMal, showAni = showAni)
     val aired = airedDates(m)
@@ -173,7 +171,6 @@ internal fun InfoSection(
             staff.isNotEmpty() ||
             relations.isNotEmpty() ||
             recommendations.isNotEmpty() ||
-            streamingEpisodes.isNotEmpty() ||
             background != null ||
             links.isNotEmpty()
     if (!hasAnyTracker && period == null && synonyms == null) return
@@ -196,8 +193,6 @@ internal fun InfoSection(
     if (relations.isNotEmpty()) lastRelations = relations
     var lastRecommendations by remember { mutableStateOf<List<TrackerRecommendation>>(emptyList()) }
     if (recommendations.isNotEmpty()) lastRecommendations = recommendations
-    var lastStreamingEpisodes by remember { mutableStateOf<List<TrackerStreamingEpisode>>(emptyList()) }
-    if (streamingEpisodes.isNotEmpty()) lastStreamingEpisodes = streamingEpisodes
     var lastBackground by remember { mutableStateOf<String?>(null) }
     if (background != null) lastBackground = background
     var lastLinks by remember { mutableStateOf<List<TrackerLink>>(emptyList()) }
@@ -261,14 +256,6 @@ internal fun InfoSection(
                 TrackerRecommendationsCard(
                     recommendations = lastRecommendations,
                     onOpenTitle = openRelatedRecommendation,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        AnimatedVisibility(visible = streamingEpisodes.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
-            if (lastStreamingEpisodes.isNotEmpty()) {
-                TrackerStreamingEpisodesCard(
-                    episodes = lastStreamingEpisodes,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
