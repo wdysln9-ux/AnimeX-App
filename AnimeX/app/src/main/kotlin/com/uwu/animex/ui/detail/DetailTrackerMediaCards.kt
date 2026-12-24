@@ -66,6 +66,7 @@ import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.ContainerSurface
 import com.uwu.animex.ui.common.containerContentPadding
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.TrackerLink
@@ -152,13 +153,13 @@ internal fun TrackerRelationsCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Box(Modifier.padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_related", 0.dp, 14.dp)) {
+            Box(Modifier.padding(horizontal = if (isContainerFlattened("detail_related")) 0.dp else 16.dp)) {
                 CardLabel(AppStrings.get(R.string.str_relations), Icons.Outlined.AccountTree)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = if (isContainerFlattened("detail_related")) 0.dp else 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(relations, key = { "${it.id}_${it.relationType}" }) { item ->
@@ -251,13 +252,13 @@ internal fun TrackerRecommendationsCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Box(Modifier.padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_recommendations", 0.dp, 14.dp)) {
+            Box(Modifier.padding(horizontal = if (isContainerFlattened("detail_recommendations")) 0.dp else 16.dp)) {
                 CardLabel(AppStrings.get(R.string.str_recommendations), Icons.Outlined.Recommend)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = if (isContainerFlattened("detail_recommendations")) 0.dp else 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(recommendations, key = { it.id }) { item ->
@@ -350,13 +351,13 @@ internal fun TrackerStreamingEpisodesCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Box(Modifier.padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_episode_list", 0.dp, 14.dp)) {
+            Box(Modifier.padding(horizontal = if (isContainerFlattened("detail_episode_list")) 0.dp else 16.dp)) {
                 CardLabel(AppStrings.get(R.string.str_official_streaming), Icons.Outlined.LiveTv)
             }
             LazyRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = if (isContainerFlattened("detail_episode_list")) 0.dp else 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(episodes, key = { it.url }) { ep ->
