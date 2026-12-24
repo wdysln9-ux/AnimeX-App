@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -41,6 +42,8 @@ import coil3.request.ImageRequest
 import com.uwu.animex.data.api.AnimeCharacter
 import com.uwu.animex.data.api.CharacterDetail
 import com.uwu.animex.data.api.Translator
+import com.uwu.animex.ui.common.containerContentPadding
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.viewmodel.CharacterDetailUi
 import io.noties.markwon.Markwon
 import io.noties.markwon.ext.strikethrough.StrikethroughPlugin
@@ -54,10 +57,12 @@ fun CharacterDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val flattenedInfo = isContainerFlattened("character_info")
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = if (flattenedInfo) RectangleShape else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        containerColor = if (flattenedInfo) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         when {
             ui.loading && ui.detail == null -> {
@@ -103,7 +108,7 @@ private fun CharacterDetailContent(
     val body = if (showOriginal) detail.description else translated ?: detail.description
     val bodyColor = MaterialTheme.colorScheme.onSurface.toArgb()
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).containerContentPadding("character_info", 20.dp, 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
