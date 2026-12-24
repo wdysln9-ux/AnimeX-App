@@ -46,7 +46,7 @@ import com.uwu.animex.ui.common.PortraitCard
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withContext\nimport kotlinx.coroutines.launch
 
 @Composable
 fun StudioProfileScreen(
@@ -64,7 +64,7 @@ fun StudioProfileScreen(
     var refreshing by remember(studio) { mutableStateOf(false) }
     var error by remember(studio) { mutableStateOf<String?>(null) }
     val gridState = rememberLazyGridState()
-    val backdrop = rememberBlurBackdrop()
+    val scope = rememberCoroutineScope()\n    val backdrop = rememberBlurBackdrop()
     val scale = rememberHomeCardScale()
 
     suspend fun load(reset: Boolean) {
@@ -148,7 +148,7 @@ fun StudioProfileScreen(
         BlurContentBox(padding, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).let { scope -> scope.launch { load(true) } } },
+                onRefresh = { scope.launch { load(true) } },
                 modifier = Modifier.fillMaxSize(),
                 errors = null,
             ) {
@@ -178,7 +178,7 @@ fun StudioProfileScreen(
                         items(movies, key = { it.id.orEmpty() }) { movie ->
                             PortraitCard(movie, Modifier.fillMaxWidth()) {
                                 val title = movie.title.orEmpty()
-                                kotlinx.coroutines.MainScope().launch {
+                                scope.launch {
                                     val found = Api.search(title).firstOrNull { candidate ->
                                         candidate.title.equals(title, ignoreCase = true) ||
                                             candidate.synonyms.orEmpty().split(Regex("[,;|/\\n]")).any { it.equals(title, true) }
