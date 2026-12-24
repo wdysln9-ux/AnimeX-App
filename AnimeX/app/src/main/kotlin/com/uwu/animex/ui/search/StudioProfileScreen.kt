@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext\nimport kotlinx.coroutines.launch
 @Composable
 fun StudioProfileScreen(
     studio: String,
+    studioId: Int? = null,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
@@ -79,7 +80,8 @@ fun StudioProfileScreen(
             val response = withContext(Dispatchers.IO) {
                 AniListApolloClient.query(
                     GetStudioProfileQuery(
-                        search = Optional.Present(studio),
+                        id = Optional.Present(studioId),
+                        search = Optional.Present(if (studioId == null) studio else null),
                         page = Optional.Present(if (reset) 1 else page),
                         perPage = Optional.Present(24),
                     ),
