@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.detail
 
-internal const val SynopsisCollapsedLines = 6
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -82,6 +80,8 @@ import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import java.util.Locale
+
+internal const val SynopsisCollapsedLines = 6
 
 internal val InfoCardShape = RoundedCornerShape(24.dp)
 
