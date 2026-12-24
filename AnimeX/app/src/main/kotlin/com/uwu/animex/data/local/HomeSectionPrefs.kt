@@ -35,6 +35,13 @@ enum class HomeCardStyle(val label: String) {
     Portrait("Portrait"), Trending("Trending"), Popular("Popular"), NewTitle("Judul Baru"), Waiting("Paling Ditunggu"),
 }
 
+enum class HomeCardElement(val label: String) {
+    Title("Judul"), Genre("Genre"), Label("Label episode / jenis"),
+    Views("Jumlah penonton"), Favorites("Favorit / skor"),
+    ReleaseDate("Tanggal rilis"), Schedule("Jadwal tayang"),
+    Synopsis("Sinopsis"), Rank("Peringkat"),
+}
+
 fun defaultHomeCardStyle(section: HomeSection): HomeCardStyle = when (section) {
     HomeSection.Hot, HomeSection.Random -> HomeCardStyle.Trending
     HomeSection.Popular -> HomeCardStyle.Popular
@@ -47,14 +54,17 @@ data class HomeSectionLayout(
     val order: List<HomeSection> = HomeSection.entries,
     val hidden: Set<HomeSection> = emptySet(),
     val cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(),
+    val hiddenCardElements: Map<HomeSection, Set<HomeCardElement>> = emptyMap(),
 ) {
-    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty() && cardStyles.isEmpty()
+    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty() && cardStyles.isEmpty() && hiddenCardElements.isEmpty()
     fun cardStyle(section: HomeSection): HomeCardStyle = cardStyles[section] ?: defaultHomeCardStyle(section)
+    fun hiddenElements(section: HomeSection): Set<HomeCardElement> = hiddenCardElements[section].orEmpty()
 }
 
 object HomeSectionPrefs {
     private const val HIDDEN_KEY = "hidden_sections"
     private const val CARD_STYLES_KEY = "card_styles"
+    private const val HIDDEN_CARD_ELEMENTS_KEY = "hidden_card_elements"
     private lateinit var appContext: Context
 
     private val _layout = MutableStateFlow(HomeSectionLayout())
@@ -68,6 +78,7 @@ object HomeSectionPrefs {
             parse(prefs.getString(PrefKeys.HomeSection.ORDER, null)),
             parse(prefs.getString(HIDDEN_KEY, null)).toSet(),
             parseCardStyles(prefs.getString(CARD_STYLES_KEY, null)),
+            parseHiddenCardElements(prefs.getString(HIDDEN_CARD_ELEMENTS_KEY, null)),
         )
     }
 
@@ -108,6 +119,17 @@ object HomeSectionPrefs {
         persist()
     }
 
+    fun setCardElementHidden(section: HomeSection, element: HomeCardElement, hidden: Boolean) {
+        _layout.update { current ->
+            val elements = current.hiddenCardElements.toMutableMap()
+            val sectionElements = elements[section].orEmpty().toMutableSet()
+            if (hidden) sectionElements.add(element) else sectionElements.remove(element)
+            if (sectionElements.isEmpty()) elements.remove(section) else elements[section] = sectionElements
+            current.copy(hiddenCardElements = elements)
+        }
+        persist()
+    }
+
     fun reset() {
         _layout.value = HomeSectionLayout()
         persist()
@@ -118,6 +140,7 @@ object HomeSectionPrefs {
             .put("order", JSONArray(_layout.value.order.map { it.key }))
             .put("hidden", JSONArray(_layout.value.hidden.map { it.key }))
             .put("cardStyles", JSONObject(_layout.value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }))
+            .put("hiddenCardElements", JSONObject(_layout.value.hiddenCardElements.mapKeys { it.key.key }.mapValues { it.value.map { element -> element.name } }))
 
     fun restoreJson(o: JSONObject) {
         val order = o.optJSONArray("order")?.let { arr ->
@@ -130,7 +153,14 @@ object HomeSectionPrefs {
         val styles = styleJson?.let { json -> HomeSection.entries.mapNotNull { section ->
             HomeCardStyle.entries.firstOrNull { it.name == json.optString(section.key) }?.let { section to it }
         }.toMap() }.orEmpty()
-        _layout.value = build(order.orEmpty(), hidden, styles)
+        val hiddenElements = o.optJSONObject("hiddenCardElements")?.let { json ->
+            HomeSection.entries.mapNotNull { section ->
+                val arr = json.optJSONArray(section.key) ?: return@mapNotNull null
+                val values = (0 until arr.length()).mapNotNull { i -> HomeCardElement.entries.firstOrNull { it.name == arr.optString(i) } }.toSet()
+                if (values.isEmpty()) null else section to values
+            }.toMap()
+        }.orEmpty()
+        _layout.value = build(order.orEmpty(), hidden, styles, hiddenElements)
         persist()
     }
 
@@ -146,8 +176,17 @@ object HomeSectionPrefs {
         HomeSection.entries.mapNotNull { section -> HomeCardStyle.entries.firstOrNull { it.name == json.optString(section.key) }?.let { section to it } }.toMap()
     }.getOrDefault(emptyMap())
 
-    private fun build(order: List<HomeSection>, hidden: Set<HomeSection> = emptySet(), cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap()): HomeSectionLayout =
-        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden, cardStyles)
+    private fun parseHiddenCardElements(raw: String?): Map<HomeSection, Set<HomeCardElement>> = runCatching {
+        val json = JSONObject(raw.orEmpty())
+        HomeSection.entries.mapNotNull { section ->
+            val arr = json.optJSONArray(section.key) ?: return@mapNotNull null
+            val values = (0 until arr.length()).mapNotNull { i -> HomeCardElement.entries.firstOrNull { it.name == arr.optString(i) } }.toSet()
+            if (values.isEmpty()) null else section to values
+        }.toMap()
+    }.getOrDefault(emptyMap())
+
+    private fun build(order: List<HomeSection>, hidden: Set<HomeSection> = emptySet(), cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(), hiddenCardElements: Map<HomeSection, Set<HomeCardElement>> = emptyMap()): HomeSectionLayout =
+        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden, cardStyles, hiddenCardElements)
 
     private fun persist() {
         if (!::appContext.isInitialized) return
@@ -158,6 +197,7 @@ object HomeSectionPrefs {
             .putString(PrefKeys.HomeSection.ORDER, value.order.joinToString(",") { it.key })
             .putString(HIDDEN_KEY, value.hidden.joinToString(",") { it.key })
             .putString(CARD_STYLES_KEY, JSONObject(value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }).toString())
+            .putString(HIDDEN_CARD_ELEMENTS_KEY, JSONObject(value.hiddenCardElements.mapKeys { it.key.key }.mapValues { it.value.map { element -> element.name } }).toString())
             .apply()
     }
 }
