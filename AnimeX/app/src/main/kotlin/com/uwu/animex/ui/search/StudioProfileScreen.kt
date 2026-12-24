@@ -68,6 +68,7 @@ fun StudioProfileScreen(
 ) {
     val movies = remember(studio) { mutableStateListOf<Movie>() }
     var studioName by remember(studio) { mutableStateOf(studio) }
+    var resolvedStudioId by remember(studio, studioId) { mutableStateOf(studioId) }
     var favourites by remember(studio) { mutableStateOf<Int?>(null) }
     var siteUrl by remember(studio) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -109,6 +110,7 @@ fun StudioProfileScreen(
                 hasNext = false
             } else {
                 studioName = profile.name
+                resolvedStudioId = profile.id
                 favourites = profile.favourites
                 siteUrl = profile.siteUrl
                 isAnimationStudio = profile.isAnimationStudio
@@ -193,9 +195,9 @@ fun StudioProfileScreen(
                                 }
                                 siteUrl?.let { url ->
                                     Text(
-                                        "Lihat profil di AniList",
+                                        "anilist.co/studio/$resolvedStudioId",
                                         modifier = Modifier.clickable {
-                                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://anilist.co/studio/$resolvedStudioId"))) }
                                         }.padding(top = 6.dp),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary,
