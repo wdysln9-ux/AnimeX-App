@@ -1134,12 +1134,10 @@ fun PlayerChrome(
                                         onToggleFullscreen()
                                     }
                                 }
-                                if (PlayerButton.RESIZE !in hiddenButtons) {
-                                    PillButton(Icons.Outlined.AspectRatio, resize.label) {
-                                        val n = resize.next()
-                                        onResize(n)
-                                        showHint(n.label)
-                                        poke++
+                                if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.VideoLibrary, "Episode") {
+                                        visible = false
+                                        onEpisodes()
                                     }
                                 }
                                 if (PlayerButton.SLEEP !in hiddenButtons) {
@@ -1151,10 +1149,12 @@ fun PlayerChrome(
                                         onOpenSleep()
                                     }
                                 }
-                                if (hasEpisodes && PlayerButton.EPISODES !in hiddenButtons) {
-                                    PillButton(Icons.Outlined.VideoLibrary, "Episode") {
-                                        visible = false
-                                        onEpisodes()
+                                if (PlayerButton.RESIZE !in hiddenButtons) {
+                                    PillButton(Icons.Outlined.AspectRatio, resize.label) {
+                                        val n = resize.next()
+                                        onResize(n)
+                                        showHint(n.label)
+                                        poke++
                                     }
                                 }
                                 if (opVisible) {
