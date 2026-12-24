@@ -22,12 +22,12 @@ enum class NavigationBarPosition { TOP, BOTTOM }
 
 data class NavigationLayout(
     val order: List<NavigationEntry> = NavigationEntry.entries,
-    val hidden: Set<NavigationEntry> = setOf(NavigationEntry.Profile),
+    val hidden: Set<NavigationEntry> = emptySet(),
     val top: Set<NavigationEntry> = emptySet(),
 ) {
     val isDefault: Boolean
         get() = order == NavigationEntry.entries &&
-            hidden == setOf(NavigationEntry.Profile) &&
+            hidden.isEmpty() &&
             top.isEmpty()
 }
 
@@ -47,7 +47,7 @@ object NavigationPrefs {
         val hiddenRaw = prefs.getString(HIDDEN, null)
         _layout.value = build(
             parse(prefs.getString(ORDER, null)),
-            hiddenRaw?.let { parse(it).toSet() } ?: setOf(NavigationEntry.Profile),
+            hiddenRaw?.let { parse(it).toSet() - NavigationEntry.Profile } ?: emptySet(),
             parse(prefs.getString(TOP, null)).toSet().ifEmpty {
                 if (prefs.getString(TOP, null) == null &&
                     runCatching { NavigationBarPosition.valueOf(prefs.getString("position", NavigationBarPosition.BOTTOM.name).orEmpty()) }
