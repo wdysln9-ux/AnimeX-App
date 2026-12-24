@@ -43,6 +43,7 @@ import com.uwu.animex.ui.viewmodel.CharactersViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.GenresViewModel
 import com.uwu.animex.ui.viewmodel.LoadViewModel
+import com.uwu.animex.ui.viewmodel.StudiosViewModel
 import com.uwu.animex.ui.viewmodel.TypesViewModel
 import com.uwu.animex.ui.viewmodel.YearsViewModel
 
@@ -65,6 +66,29 @@ fun CategoryScreen(
     }
 }
 
+@Composable
+fun StudioScreen(
+    onBack: () -> Unit,
+    onOpenStudio: (String) -> Unit,
+) {
+    val vm: StudiosViewModel = viewModel(factory = ExploreViewModels.studiosFactory())
+    ExploreListScaffold(
+        title = AppStrings.get(R.string.str_studios),
+        onBack = onBack,
+        emptyMessage = AppStrings.get(R.string.str_no_studios_found),
+        viewModel = vm,
+        cardHeight = 80.dp,
+    ) { item ->
+        TypeCard(
+            item.displayName,
+            modifier = Modifier.fillMaxWidth(),
+            supporting = AppStrings.get(R.string.str_anime_studios),
+            showTrailing = true,
+        ) {
+            onOpenStudio(item.displayName)
+        }
+    }
+}
 
 @Composable
 fun TypeScreen(
