@@ -83,7 +83,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -813,23 +812,7 @@ fun PlayerChrome(
                 AppMotion.fadeExit()
             },
         ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        if (compact) {
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color(0x88000000),
-                                    Color(0x4D000000),
-                                    Color(0x88000000),
-                                ),
-                            )
-                        } else {
-                            Brush.verticalGradient(listOf(Color(0x66000000), Color(0x66000000)))
-                        },
-                    ),
-            ) {
+            Box(Modifier.fillMaxSize()) {
                 Row(
                     Modifier
                         .align(Alignment.TopStart)
