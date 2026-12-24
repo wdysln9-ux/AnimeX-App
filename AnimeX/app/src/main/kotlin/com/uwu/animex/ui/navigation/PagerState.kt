@@ -66,10 +66,13 @@ class MainPagerState(
                     }
                 } finally {
                     if (navJob == myJob) {
+                        selectedPage =
+                            if (pagerState.currentPage == targetIndex) {
+                                targetIndex
+                            } else {
+                                pagerState.currentPage
+                            }
                         isNavigating = false
-                        if (pagerState.currentPage != targetIndex) {
-                            selectedPage = pagerState.currentPage
-                        }
                     }
                 }
             }
