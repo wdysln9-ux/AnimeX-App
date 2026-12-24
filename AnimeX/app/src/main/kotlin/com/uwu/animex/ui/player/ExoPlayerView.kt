@@ -8,8 +8,13 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
+import android.view.TextureView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
@@ -21,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -317,6 +323,12 @@ internal fun ExoView(
         }
     }
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
+    val cinematicEnabled by PlayerPrefs.cinematicLightingEnabled.collectAsStateWithLifecycle()
+    val cinematicResolution by PlayerPrefs.cinematicResolution.collectAsStateWithLifecycle()
+    val cinematicBlur by PlayerPrefs.cinematicBlur.collectAsStateWithLifecycle()
+    val cinematicBrightness by PlayerPrefs.cinematicBrightness.collectAsStateWithLifecycle()
+    val cinematicVignette by PlayerPrefs.cinematicVignette.collectAsStateWithLifecycle()
+    val cinematicZoom by PlayerPrefs.cinematicZoom.collectAsStateWithLifecycle()
 
     val lifecycleOwner: LifecycleOwner = (ctx.findActivity() as? LifecycleOwner) ?: LocalLifecycleOwner.current
     DisposableEffect(player, lifecycleOwner, backgroundPlay) {
@@ -369,7 +381,47 @@ internal fun ExoView(
         PlaybackSessions.attachController(session, controller)
         onDispose { }
     }
+    var sourceTexture by remember(player) { mutableStateOf<TextureView?>(null) }
+    var cinematicBackdrop by remember(player) { mutableStateOf<CinematicBackdropView?>(null) }
+    LaunchedEffect(player, sourceTexture, cinematicBackdrop, cinematicEnabled, cinematicBlur, cinematicZoom, cinematicResolution) {
+        val source = sourceTexture
+        val backdrop = cinematicBackdrop
+        if (!cinematicEnabled || source == null || backdrop == null) return@LaunchedEffect
+        while (true) {
+            withFrameNanos { }
+            if (player.isPlaying && source.isAttachedToWindow && source.isAvailable) {
+                backdrop.capture(source, cinematicBlur, cinematicZoom, cinematicResolution)
+            }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
+        if (cinematicEnabled) {
+            Box(Modifier.fillMaxSize()) {
+                AndroidView(
+                    factory = { viewCtx -> CinematicBackdropView(viewCtx).also { cinematicBackdrop = it } },
+                    update = { view -> if (cinematicBackdrop !== view) cinematicBackdrop = view },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (cinematicBrightness < 0f) {
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = -cinematicBrightness * 0.75f)))
+                }
+                if (cinematicBrightness > 0f) {
+                    Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = cinematicBrightness * 0.45f)))
+                }
+                if (cinematicVignette > 0f) {
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.radialGradient(
+                                0.0f to Color.Transparent,
+                                0.45f to Color.Black.copy(alpha = cinematicVignette * 0.45f),
+                                1.0f to Color.Black.copy(alpha = cinematicVignette),
+                                radius = 900f,
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
         AndroidView(
             factory = { viewCtx ->
                 (LayoutInflater.from(viewCtx).inflate(R.layout.player_texture_view, null, false) as PlayerView).apply {
@@ -377,12 +429,14 @@ internal fun ExoView(
                     useController = false
                     setKeepContentOnPlayerReset(true)
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    sourceTexture = videoSurfaceView as? TextureView
                 }
             },
             update = {
                 it.player = player
                 it.resizeMode = resize.exoMode
                 it.keepScreenOn = keepOn
+                sourceTexture = it.videoSurfaceView as? TextureView
             },
             modifier = Modifier.fillMaxSize(),
         )
