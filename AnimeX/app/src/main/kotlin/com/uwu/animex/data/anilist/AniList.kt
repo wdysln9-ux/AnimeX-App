@@ -12,6 +12,7 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.MalIdLookup
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.history.ProfileHistoryState
@@ -448,6 +449,20 @@ object AniList {
     }
 
     fun aniListIdFor(movieId: String?): Int? = movieId?.let { _links.value[it] }
+
+    suspend fun resolveId(movieId: String?): Int? {
+        if (movieId.isNullOrBlank()) return null
+        aniListIdFor(movieId)?.let { return it }
+        MalIdLookup.cachedIds(movieId)?.aniId?.let { id ->
+            cacheId(movieId, id)
+            return id
+        }
+        val movie =
+            Api.peekDetail(movieId)?.movie
+                ?: runSuspendCatching { Api.detail(movieId) }.getOrNull()
+                ?: return null
+        return findId(movie)
+    }
 
     fun link(
         movieId: String,
