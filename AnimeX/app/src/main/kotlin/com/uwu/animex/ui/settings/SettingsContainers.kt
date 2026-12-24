@@ -44,6 +44,8 @@ private val detailOptions = listOf(
     ContainerOption("detail_staff", "Wadah staf produksi"),
     ContainerOption("detail_recommendations", "Wadah bagian rekomendasi anime AniList"),
     ContainerOption("detail_related", "Wadah bagian anime terkait AniList"),
+    ContainerOption("detail_recommendations_card_bg", "Background kartu rekomendasi anime AniList"),
+    ContainerOption("detail_related_card_bg", "Background kartu anime terkait AniList"),
     ContainerOption("detail_tags_genres", "Wadah tag dan genre"),
     ContainerOption("detail_score_distribution", "Wadah distribusi skor"),
     ContainerOption("detail_status_distribution", "Wadah distribusi status penonton AniList (Watching, Completed, dan lainnya)"),
@@ -77,7 +79,7 @@ internal fun ContainerSettingsGroup() {
         initiallyExpanded = false,
     ) {
         Text(
-            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Kartu di rail katalog Cuplix dan Manra juga dapat diatur di bagian Katalog.",
+            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Background setiap kartu anime terkait dan rekomendasi AniList juga bisa diatur secara terpisah.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
