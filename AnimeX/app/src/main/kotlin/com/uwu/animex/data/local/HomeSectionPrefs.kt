@@ -102,7 +102,7 @@ object HomeSectionPrefs {
     fun setCardStyle(section: HomeSection, style: HomeCardStyle) {
         _layout.update { current ->
             val styles = current.cardStyles.toMutableMap()
-            if (style == defaultHomeCardStyle(section)) styles.remove(section) else styles[section] = style
+            styles[section] = style
             current.copy(cardStyles = styles)
         }
         persist()
