@@ -518,10 +518,24 @@ fun PlayerScreen(
 
     LaunchedEffect(fullscreen) {
         if (fullscreen) {
-            // Orientation changes can restore the IME even after the toggle handler
-            // dismissed it. Clear focus and hide it again once fullscreen is active.
+            // A configuration/orientation change can restore the IME after the
+            // initial toggle handler has hidden it. Wait for the landscape window
+            // to settle, then clear any restored text focus and explicitly hide IME.
+            delay(300)
             focusManager.clearFocus(force = true)
             keyboardController?.hide()
+            activity?.window?.let { window ->
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .hide(WindowInsetsCompat.Type.ime())
+            }
+            // Some keyboards reopen during the final layout pass on rotation.
+            delay(180)
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+            activity?.window?.let { window ->
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .hide(WindowInsetsCompat.Type.ime())
+            }
         }
         setFullscreen(activity, fullscreen && PlayerPrefs.playerFullscreen.value)
     }
