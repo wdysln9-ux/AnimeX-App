@@ -41,6 +41,7 @@ import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.ContinueWatchingRow
+import com.uwu.animex.ui.common.ContinueWatchingStyleRow
 import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.HomePlaceholder
