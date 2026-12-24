@@ -188,7 +188,6 @@ internal fun HomeGroup() {
         )
     }
 
-    ContainerSettingsGroup()
 
     if (showSheet) {
         HomeSectionSheet(onDismiss = { showSheet = false })
