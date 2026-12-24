@@ -165,7 +165,7 @@ internal fun ExoView(
                         .setUserAgent(browserUa)
                         .setDefaultRequestProperties(requestHeaders)
                 val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
-                val renderers = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
+                val renderers = PlayerRenderersFactory(ctx).setEnableDecoderFallback(true)
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
