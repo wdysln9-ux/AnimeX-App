@@ -193,6 +193,7 @@ private class ExoTarget(
     val url: String,
     val subtitle: String,
     val idx: Int,
+    val headers: Map<String, String> = emptyMap(),
 )
 
 internal fun Server.label(): String {
@@ -317,9 +318,12 @@ fun PlayerScreen(
         )
     }
     var autoNextControlsEpisodeId by remember { mutableStateOf<String?>(null) }
+    var preloadedSwitchTarget by remember { mutableStateOf<com.uwu.animex.service.PreloadedPlaybackTarget?>(null) }
     val switchTo: (Episode, Boolean, Boolean) -> Unit = sw@{ ep, markDone, automatic ->
         val id = ep.id ?: return@sw
         if (id == curEpId) return@sw
+        // Keep the prepared URL and headers available while the next episode's server list loads.
+        preloadedSwitchTarget = PlaybackSessions.preloadedTarget(id)
         if (markDone) {
             finishedEps.value = finishedEps.value + curEpId
             Progress.markDone(curEpId)
@@ -762,6 +766,7 @@ fun PlayerScreen(
                                 url = streamUrl,
                                 headers = headers,
                                 player = preloadPlayer,
+                                subtitle = server.label(),
                             )
                         }
                     }
@@ -893,6 +898,7 @@ fun PlayerScreen(
         subtitle: String,
         fromIdx: Int,
         collapseDistPx: Float,
+        requestHeaders: Map<String, String>,
     ) {
         ExoView(
             url = url,
@@ -903,7 +909,7 @@ fun PlayerScreen(
             epIndex = curIndex,
             initialPositionMs = initialPositionMs,
             resize = if (isMinimizedVisual) PlayerResize.Zoom else resize,
-            requestHeaders = currentServer?.let { server -> server.headers + (server.referer?.let { mapOf("Referer" to it) } ?: emptyMap()) }.orEmpty(),
+            requestHeaders = requestHeaders,
             isFinished = { activeEpId in finishedEps.value },
             onEnded = {
                 Progress.markDone(activeEpId)
@@ -1037,14 +1043,34 @@ fun PlayerScreen(
     val exoTarget: ExoTarget? =
         when {
             liveUrl != null ->
-                ExoTarget(liveUrl, PlaybackSessions.subtitle, allServers.indexOfFirst { it.link == liveUrl })
+                ExoTarget(
+                    liveUrl,
+                    PlaybackSessions.subtitle,
+                    allServers.indexOfFirst { it.link == liveUrl },
+                    currentServer?.takeIf { it.link == liveUrl }?.let { it.headers + (it.referer?.let { ref -> mapOf("Referer" to ref) } ?: emptyMap()) }.orEmpty(),
+                )
+            preloadedSwitchTarget?.takeIf { it.episodeId == activeEpId } != null &&
+                streamError == null &&
+                !PlayerPrefs.alwaysUseExternal.value -> {
+                val prepared = preloadedSwitchTarget!!
+                ExoTarget(prepared.url, prepared.subtitle, -1, prepared.headers)
+            }
             state is UiState.Ready &&
                 allServers.isNotEmpty() &&
                 streamError == null &&
                 !PlayerPrefs.alwaysUseExternal.value -> {
                 val i = resolveSel(allServers)
                 val sv = allServers[i]
-                if (sv.isDirect) ExoTarget(sv.link.orEmpty(), sv.label(), i) else null
+                if (sv.isDirect) {
+                    ExoTarget(
+                        sv.link.orEmpty(),
+                        sv.label(),
+                        i,
+                        sv.headers + (sv.referer?.let { mapOf("Referer" to it) } ?: emptyMap()),
+                    )
+                } else {
+                    null
+                }
             }
             else -> null
         }
@@ -1239,7 +1265,7 @@ fun PlayerScreen(
                         },
                 ) {
                     if (exoTarget != null) {
-                        renderExo(exoTarget.url, exoTarget.subtitle, exoTarget.idx, collapseDistPx)
+                        renderExo(exoTarget.url, exoTarget.subtitle, exoTarget.idx, collapseDistPx, exoTarget.headers)
                     } else {
                         when (val s = state) {
                             UiState.Loading ->
