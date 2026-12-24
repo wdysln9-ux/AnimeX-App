@@ -433,6 +433,8 @@ object Appearance {
 
     fun setFontScale(scale: Float) = update { it.copy(fontScale = scale.coerceToFontScale()) }
 
+    fun setCustomFontUri(uri: String?) = update { it.copy(customFontUri = uri) }
+
     fun setAutoScaleUi(enabled: Boolean) = update { it.copy(autoScaleUi = enabled) }
 
     fun setHomeCardScale(scale: Float) = update { it.copy(homeCardScale = scale.coerceToHomeCardScale()) }
