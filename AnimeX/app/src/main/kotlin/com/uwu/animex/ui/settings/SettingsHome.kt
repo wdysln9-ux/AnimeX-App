@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +51,7 @@ import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeCardStyle
+import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.defaultHomeCardStyle
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -233,7 +235,9 @@ private fun HomeSectionSheet(onDismiss: () -> Unit) {
         HomeCardStyleSheet(
             section = section,
             selected = layout.cardStyle(section),
+            hiddenElements = layout.hiddenElements(section),
             onSelect = { HomeSectionPrefs.setCardStyle(section, it) },
+            onElementToggle = { element, hidden -> HomeSectionPrefs.setCardElementHidden(section, element, hidden) },
             onDismiss = { styleSection = null },
         )
     }
@@ -305,7 +309,9 @@ private fun HomeSectionRow(
 private fun HomeCardStyleSheet(
     section: HomeSection,
     selected: HomeCardStyle,
+    hiddenElements: Set<HomeCardElement>,
     onSelect: (HomeCardStyle) -> Unit,
+    onElementToggle: (HomeCardElement, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -333,6 +339,26 @@ private fun HomeCardStyleSheet(
                     selected = selected == style,
                     onClick = { onSelect(style) },
                 )
+            }
+            Text(
+                "Sembunyikan elemen",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
+            )
+            HomeCardElement.entries.forEach { element ->
+                Row(
+                    Modifier.fillMaxWidth().hapticClick {
+                        onElementToggle(element, element !in hiddenElements)
+                    }.padding(vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(element.label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+                    Checkbox(
+                        checked = element in hiddenElements,
+                        onCheckedChange = { onElementToggle(element, it) },
+                    )
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
