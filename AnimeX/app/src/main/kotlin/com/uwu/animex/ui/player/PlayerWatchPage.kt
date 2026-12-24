@@ -356,7 +356,6 @@ internal fun PlayerWatchPage(
                 ?.split(',', '/', '•')
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() }
-                ?.take(3)
                 .orEmpty()
         }
 
@@ -620,8 +619,8 @@ private fun YouTubeWatchHeader(
         Text(
             metaLine,
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = Int.MAX_VALUE,
+            overflow = TextOverflow.Clip,
         )
     }
 }
