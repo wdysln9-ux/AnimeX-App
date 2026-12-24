@@ -81,7 +81,6 @@ internal fun InfoSection(
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
     onOpenAnimeByTitle: (String) -> Unit = {},
-    onOpenStudio: (Int, String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -131,24 +130,6 @@ internal fun InfoSection(
                 if (movieId != null) onOpenAnimeByTitle(movieId)
                 else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
             }
-        }
-    }
-    var studioLinks by remember(scores.aniListId) { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
-    LaunchedEffect(scores.aniListId, scores.malId) {
-        val aniId = scores.aniListId ?: scores.malId?.let { malId ->
-            runCatching { AniListApi.fetchPublicInfo(aniId = null, malId = malId)?.aniId }.getOrNull()
-        }
-        if (aniId != null) {
-            runCatching {
-                val data = AniListApolloClient.query(
-                    GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
-                )
-                data.Media?.studioCredits?.edges.orEmpty().mapNotNull { edge ->
-                    edge?.node?.let { it.id to it.name }
-                }
-            }.onSuccess { studioLinks = it }
-        } else {
-            studioLinks = emptyList()
         }
     }
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
@@ -212,9 +193,8 @@ internal fun InfoSection(
             recommendations.isNotEmpty() ||
             streamingEpisodes.isNotEmpty() ||
             background != null ||
-            links.isNotEmpty() ||
-            studioLinks.isNotEmpty()
-    if (!hasAnyTracker && period == null && synonyms == null && studioLinks.isEmpty()) return
+            links.isNotEmpty()
+    if (!hasAnyTracker && period == null && synonyms == null) return
 
     var lastNextAiring by remember { mutableStateOf<TrackerAiring?>(null) }
     if (nextAiring != null) lastNextAiring = nextAiring
@@ -314,29 +294,6 @@ internal fun InfoSection(
         AnimatedVisibility(visible = background != null, enter = sectionEnter, exit = sectionExit) {
             lastBackground?.let { bg ->
                 TrackerBackgroundCard(text = bg, modifier = Modifier.fillMaxWidth())
-            }
-        }
-        if (studioLinks.isNotEmpty()) {
-            ContainerSurface(
-                id = "detail_studios",
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().containerContentPadding("detail_studios", 14.dp, 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("Studio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    studioLinks.forEach { (studioId, studioName) ->
-                        Text(
-                            studioName,
-                            modifier = Modifier.fillMaxWidth().clickable { onOpenStudio(studioId, studioName) }.padding(vertical = 4.dp),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
             }
         }
         period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
