@@ -460,7 +460,7 @@ fun DetailScreen(
                                 val m = payload.movie
                                 onOpenMovieContributors(m?.id ?: id, m?.title)
                             },
-                            onOpenStudio = onOpenStudio,
+                            onOpenStudio = { _, studioName -> onOpenStudio(studioName) },
                             onPlay = onPlay,
                         )
                     }
