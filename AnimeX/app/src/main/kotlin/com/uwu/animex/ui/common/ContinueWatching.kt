@@ -61,6 +61,7 @@ import com.uwu.animex.data.local.HomeCardStyle
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -273,7 +274,7 @@ private fun ContinueWatchingCard(
         else -> 72.dp
     } * scale
     val cardModifier = modifier.hapticClick(onLongClick = onLongClick, onClick = click)
-        .squircleClip(20.dp).cardBackground().padding(8.dp)
+        .homeCardContainer(padding = 8.dp, radius = 20.dp)
     @Composable
     fun PosterContent() {
         if (showPoster) {
