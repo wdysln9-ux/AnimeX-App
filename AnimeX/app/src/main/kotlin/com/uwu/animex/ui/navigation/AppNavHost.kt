@@ -521,7 +521,7 @@ internal fun AppNavHost(
                         onOpenMovieEditInfo = { movieId, title ->
                             nav.push(Route.MovieEditInfo(movieId, title.orEmpty()))
                         },
-                        onOpenStudio = { studioId, studioName -> nav.push(Route.StudioProfile(studioName, studioId)) },
+                        onOpenStudio = { studioName -> nav.push(Route.StudioProfile(studioName, null)) },
                         onNeedLogin = state.openAnimeinLogin,
                         onPlay = { epId, title, movieId, epIndex ->
                             state.openPlayer(epId, title, movieId, epIndex)
