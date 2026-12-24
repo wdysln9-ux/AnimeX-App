@@ -7,6 +7,9 @@
 package com.uwu.animex.ui.settings
 
 import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -103,6 +106,65 @@ import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.util.RefreshRateType
 
 @Composable
+
+@Composable
+internal fun FontGroup() {
+    val cs = MaterialTheme.colorScheme
+    val settings by Appearance.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                    Appearance.setCustomFontUri(uri.toString())
+                }.onFailure {
+                    Toast.makeText(context, "Font tidak dapat digunakan", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    val hasCustomFont = !settings.customFontUri.isNullOrBlank()
+    val count = if (hasCustomFont) 2 else 1
+
+    SettingGroup(
+        icon = Icons.Outlined.FormatSize,
+        title = "Font aplikasi",
+        initiallyExpanded = false,
+    ) {
+        PrefItem(
+            icon = Icons.Outlined.FormatSize,
+            title = if (hasCustomFont) "Ganti font" else "Impor font",
+            subtitle = if (hasCustomFont) "Font khusus sedang digunakan · TTF / OTF" else "Pilih berkas TTF atau OTF dari perangkat",
+            shape = itemShape(0, count),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = {
+                launcher.launch(
+                    arrayOf("font/*", "application/x-font-ttf", "application/x-font-opentype", "application/octet-stream"),
+                )
+            },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
+        if (hasCustomFont) {
+            PrefItem(
+                icon = Icons.Outlined.FormatSize,
+                title = "Gunakan font bawaan",
+                subtitle = "Kembalikan tampilan teks ke font default AnimeX",
+                shape = itemShape(1, count),
+                container = itemContainer(),
+                content = cs.onSurface,
+                onClick = { Appearance.setCustomFontUri(null) },
+                badge = cs.primary,
+                badgeTint = cs.onPrimary,
+            )
+        }
+    }
+}
+
 internal fun ThemeColorGroup() {
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
