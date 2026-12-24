@@ -96,7 +96,7 @@ fun StudioProfileScreen(
                     ),
                 )
             }
-            val profile = response.studio
+            val profile = response.Studio
             if (profile == null) {
                 error = "Studio tidak ditemukan di AniList"
                 hasNext = false
