@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.TrackerRanking
@@ -57,12 +59,13 @@ internal fun TrackerStatsCard(
     entries: List<Pair<String, String>>,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_stats",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_stats", 16.dp, 14.dp)) {
             CardLabel(title, Icons.Outlined.Leaderboard)
             StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -101,12 +104,13 @@ internal fun TrackerRankingsCard(
     rankings: List<TrackerRanking>,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_stats",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_stats", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_rankings), Icons.Outlined.EmojiEvents)
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -174,7 +178,8 @@ internal fun TrackerDistributionCard(
     statusDistribution: List<TrackerStatusBucket>,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_score_distribution",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
@@ -308,12 +313,13 @@ internal fun TrackerTagsCard(
     val visibleTags = remember(tags, showSpoilers) { if (showSpoilers) tags else tags.filter { !it.isSpoiler } }
     val selectedTag = remember(visibleTags, selectedTagName) { visibleTags.firstOrNull { it.name == selectedTagName } }
 
-    Surface(
+    ContainerSurface(
+        id = "detail_tags_genres",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_tags_genres", 16.dp, 14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
