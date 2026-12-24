@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +58,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class StudioAnime(
+    val anilistId: Int,
+    val movie: Movie,
+    val searchTitles: List<String>,
+)
+
+private fun normalizeStudioTitle(value: String): String =
+    value.lowercase().replace(Regex("[\\p{Punct}\\s]+"), "").trim()
+
+private fun Movie.matchesStudioTitles(titles: List<String>): Boolean {
+    val aliases = buildList {
+        title?.takeIf { it.isNotBlank() }?.let(::add)
+        synonyms.orEmpty().split(Regex("[,;|/\\n]")).map(String::trim)
+            .filter(String::isNotBlank).forEach(::add)
+    }.map(::normalizeStudioTitle).toSet()
+    return titles.any { normalizeStudioTitle(it) in aliases }
+}
+
 @Composable
 fun StudioProfileScreen(
     studio: String,
@@ -64,7 +83,8 @@ fun StudioProfileScreen(
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
-    val movies = remember(studio, studioId) { mutableStateListOf<Movie>() }
+    val movies = remember(studio, studioId) { mutableStateListOf<StudioAnime>() }
+    val resolving = remember(studio, studioId) { mutableStateSetOf<Int>() }
     var studioName by remember(studio, studioId) { mutableStateOf(studio) }
     var favourites by remember(studio, studioId) { mutableStateOf<Int?>(null) }
     var siteUrl by remember(studio, studioId) { mutableStateOf<String?>(null) }
@@ -94,8 +114,8 @@ fun StudioProfileScreen(
             val response = withContext(Dispatchers.IO) {
                 AniListApolloClient.query(
                     GetStudioProfileQuery(
-                        id = Optional.Present(studioId),
-                        search = Optional.Present(if (studioId == null) studio else null),
+                        id = studioId?.let { Optional.Present(it) } ?: Optional.Absent,
+                        search = if (studioId == null) Optional.Present(studio.trim()) else Optional.Absent,
                         page = Optional.Present(if (reset) 1 else page),
                         perPage = Optional.Present(24),
                     ),
@@ -114,24 +134,31 @@ fun StudioProfileScreen(
                 val mapped = connection?.nodes.orEmpty().mapNotNull { item ->
                     val id = item?.id ?: return@mapNotNull null
                     if (item.type?.name != "ANIME") return@mapNotNull null
-                    val title = item.title?.english?.takeIf { it.isNotBlank() }
-                        ?: item.title?.romaji?.takeIf { it.isNotBlank() }
-                        ?: item.title?.native?.takeIf { it.isNotBlank() }
-                        ?: return@mapNotNull null
-                    Movie(
-                        id = "anilist:$id",
-                        title = title,
-                        image_poster = item.coverImage?.extraLarge ?: item.coverImage?.large,
-                        type = item.format?.name,
-                        year = (item.seasonYear ?: item.startDate?.year)?.toString(),
-                        score = item.averageScore?.toString(),
-                        favorites = item.popularity?.toString(),
-                        genre = item.genres.orEmpty().joinToString(", "),
-                        studio = studioName,
-                        episode_index = item.episodes?.let { "$it eps" },
+                    val titles = listOfNotNull(
+                        item.title?.english,
+                        item.title?.romaji,
+                        item.title?.native,
+                    ).map(String::trim).filter(String::isNotBlank).distinct()
+                    val title = titles.firstOrNull() ?: return@mapNotNull null
+                    StudioAnime(
+                        anilistId = id,
+                        movie = Movie(
+                            id = null,
+                            title = title,
+                            synonyms = titles.drop(1).joinToString(", "),
+                            image_poster = item.coverImage?.extraLarge ?: item.coverImage?.large,
+                            type = item.format?.name,
+                            year = (item.seasonYear ?: item.startDate?.year)?.toString(),
+                            score = item.averageScore?.toString(),
+                            favorites = item.popularity?.toString(),
+                            genre = item.genres.orEmpty().joinToString(", "),
+                            studio = studioName,
+                            episode_index = item.episodes?.let { "$it eps" },
+                        ),
+                        searchTitles = titles,
                     )
                 }
-                movies.addAll(mapped.filterNot { movie -> movies.any { it.id == movie.id } })
+                movies.addAll(mapped.filterNot { anime -> movies.any { it.anilistId == anime.anilistId } })
                 hasNext = connection?.pageInfo?.hasNextPage == true
                 page = (if (reset) 1 else page) + 1
             }
@@ -214,25 +241,29 @@ fun StudioProfileScreen(
                                 }
                             }
                         }
-                        items(movies, key = { it.id.orEmpty() }) { movie ->
+                        items(movies, key = { it.anilistId }) { anime ->
                             PortraitCard(
-                                movie,
+                                anime.movie,
                                 Modifier.fillMaxWidth(),
                                 showPopularity = true,
                                 showEpisodeLabel = false,
                                 showPosterScore = false,
                             ) {
-                                val title = movie.title.orEmpty()
-                                scope.launch {
-                                    val found = withContext(Dispatchers.IO) {
-                                        Api.search(title).firstOrNull { candidate ->
-                                            candidate.title.equals(title, ignoreCase = true) ||
-                                                candidate.synonyms.orEmpty()
-                                                    .split(Regex("[,;|/\\n]"))
-                                                    .any { it.equals(title, true) }
+                                if (anime.anilistId !in resolving) {
+                                    resolving.add(anime.anilistId)
+                                    scope.launch {
+                                        try {
+                                            val found = withContext(Dispatchers.IO) {
+                                                val results = anime.searchTitles.flatMap { title ->
+                                                    runCatching { Api.search(title) }.getOrDefault(emptyList())
+                                                }.distinctBy { it.id }
+                                                results.firstOrNull { it.matchesStudioTitles(anime.searchTitles) }
+                                            }
+                                            found?.id?.takeIf { it.isNotBlank() }?.let(onOpen)
+                                        } finally {
+                                            resolving.remove(anime.anilistId)
                                         }
                                     }
-                                    found?.id?.let(onOpen)
                                 }
                             }
                         }
