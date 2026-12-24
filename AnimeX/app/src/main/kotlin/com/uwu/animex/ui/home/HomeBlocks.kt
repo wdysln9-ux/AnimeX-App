@@ -36,7 +36,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,7 +77,6 @@ import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.resolvedPoster
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 import kotlin.math.absoluteValue
@@ -334,15 +332,6 @@ fun RandomPreviewPager(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit = { _, _, _, _ -> },
 ) {
     val pager = rememberPagerState(pageCount = { list.size })
-    LaunchedEffect(list) {
-        if (list.size <= 1) return@LaunchedEffect
-        while (true) {
-            delay(5000)
-            if (pager.isScrollInProgress) continue
-            val next = (pager.currentPage + 1) % list.size
-            pager.animateScrollToPage(next)
-        }
-    }
     Column {
         val landscape = isLandscape()
         HorizontalPager(
