@@ -239,6 +239,7 @@ internal fun PlayerWatchPage(
     val episodeList by playerViewModel.episodeList.collectAsStateWithLifecycle()
     val aniZip by playerViewModel.aniZip.collectAsStateWithLifecycle()
     val commentsState by commentsViewModel.state.collectAsStateWithLifecycle()
+    val commentCount by commentsViewModel.totalCount.collectAsStateWithLifecycle()
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
     val synced = rememberSyncedWatched(movieId)
     val hideStats = rememberHideStats()
@@ -452,6 +453,7 @@ internal fun PlayerWatchPage(
             item(key = "yt-comments-teaser") {
                 CommentsPreviewCard(
                     state = commentsState,
+                    totalCount = commentCount,
                     onClick = onOpenComments,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
@@ -1905,6 +1907,7 @@ private fun rememberEpisodeDownload(
 @Composable
 private fun CommentsPreviewCard(
     state: UiState<List<UserApi.Discussion>>,
+    totalCount: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1929,6 +1932,13 @@ private fun CommentsPreviewCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Komentar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            if (totalCount != null) {
+                Text(
+                    totalCount.coerceAtLeast(0).toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cs.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.weight(1f))
             Icon(
                 Icons.Outlined.UnfoldMore,
