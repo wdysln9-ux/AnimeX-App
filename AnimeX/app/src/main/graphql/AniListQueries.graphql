@@ -705,6 +705,14 @@ query GetLibraryChunk($userId: Int, $chunk: Int, $perChunk: Int) {
 query GetPublicAnimeById($id: Int) {
   Media(id: $id, type: ANIME) {
     ...PublicMediaFields
+    studios(sort: [FAVOURITES_DESC]) {
+      edges {
+        node {
+          id
+          name
+        }
+      }
+    }
   }
 }
 
@@ -789,7 +797,9 @@ query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int) {
         id
         type
         title {
-          ...MediaTitleFields
+          romaji
+          english
+          native
         }
         coverImage {
           large
