@@ -436,12 +436,12 @@ internal fun TrackerBackgroundCard(
     val shownText = translated ?: text
     var overflowing by remember(shownText) { mutableStateOf(false) }
     ContainerSurface(
-        id = "detail_main_info",
+        id = "detail_tracker_info",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
-        Column(Modifier.fillMaxWidth().containerContentPadding("detail_main_info", 16.dp, 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_tracker_info", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_background), Icons.Outlined.Info)
             Text(
                 shownText,
