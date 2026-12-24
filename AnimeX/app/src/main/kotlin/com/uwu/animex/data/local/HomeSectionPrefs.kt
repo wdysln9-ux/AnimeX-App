@@ -58,8 +58,9 @@ data class HomeSectionLayout(
     val hidden: Set<HomeSection> = emptySet(),
     val cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(),
     val hiddenCardElements: Map<HomeSection, Set<HomeCardElement>> = emptyMap(),
+    val flatCards: Boolean = false,
 ) {
-    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty() && cardStyles.isEmpty() && hiddenCardElements.isEmpty()
+    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty() && cardStyles.isEmpty() && hiddenCardElements.isEmpty() && !flatCards
     fun cardStyle(section: HomeSection): HomeCardStyle = cardStyles[section] ?: defaultHomeCardStyle(section)
     fun hiddenElements(section: HomeSection): Set<HomeCardElement> = hiddenCardElements[section].orEmpty()
 }
@@ -68,6 +69,7 @@ object HomeSectionPrefs {
     private const val HIDDEN_KEY = "hidden_sections"
     private const val CARD_STYLES_KEY = "card_styles"
     private const val HIDDEN_CARD_ELEMENTS_KEY = "hidden_card_elements"
+    private const val FLAT_CARDS_KEY = "flat_home_cards"
     private lateinit var appContext: Context
 
     private val _layout = MutableStateFlow(HomeSectionLayout())
@@ -82,6 +84,7 @@ object HomeSectionPrefs {
             parse(prefs.getString(HIDDEN_KEY, null)).toSet(),
             parseCardStyles(prefs.getString(CARD_STYLES_KEY, null)),
             parseHiddenCardElements(prefs.getString(HIDDEN_CARD_ELEMENTS_KEY, null)),
+            prefs.getBoolean(FLAT_CARDS_KEY, false),
         )
     }
 
@@ -110,6 +113,11 @@ object HomeSectionPrefs {
         _layout.update { current ->
             current.copy(hidden = if (hidden) current.hidden + section else current.hidden - section)
         }
+        persist()
+    }
+
+    fun setFlatCards(enabled: Boolean) {
+        _layout.update { it.copy(flatCards = enabled) }
         persist()
     }
 
@@ -144,6 +152,7 @@ object HomeSectionPrefs {
             .put("hidden", JSONArray(_layout.value.hidden.map { it.key }))
             .put("cardStyles", JSONObject(_layout.value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }))
             .put("hiddenCardElements", JSONObject(_layout.value.hiddenCardElements.mapKeys { it.key.key }.mapValues { it.value.map { element -> element.name } }))
+            .put("flatCards", _layout.value.flatCards)
 
     fun restoreJson(o: JSONObject) {
         val order = o.optJSONArray("order")?.let { arr ->
@@ -163,7 +172,7 @@ object HomeSectionPrefs {
                 if (values.isEmpty()) null else section to values
             }.toMap()
         }.orEmpty()
-        _layout.value = build(order.orEmpty(), hidden, styles, hiddenElements)
+        _layout.value = build(order.orEmpty(), hidden, styles, hiddenElements, o.optBoolean("flatCards", false))
         persist()
     }
 
@@ -188,8 +197,8 @@ object HomeSectionPrefs {
         }.toMap()
     }.getOrDefault(emptyMap())
 
-    private fun build(order: List<HomeSection>, hidden: Set<HomeSection> = emptySet(), cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(), hiddenCardElements: Map<HomeSection, Set<HomeCardElement>> = emptyMap()): HomeSectionLayout =
-        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden, cardStyles, hiddenCardElements)
+    private fun build(order: List<HomeSection>, hidden: Set<HomeSection> = emptySet(), cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(), hiddenCardElements: Map<HomeSection, Set<HomeCardElement>> = emptyMap(), flatCards: Boolean = false): HomeSectionLayout =
+        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden, cardStyles, hiddenCardElements, flatCards)
 
     private fun persist() {
         if (!::appContext.isInitialized) return
@@ -201,6 +210,7 @@ object HomeSectionPrefs {
             .putString(HIDDEN_KEY, value.hidden.joinToString(",") { it.key })
             .putString(CARD_STYLES_KEY, JSONObject(value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }).toString())
             .putString(HIDDEN_CARD_ELEMENTS_KEY, JSONObject(value.hiddenCardElements.mapKeys { it.key.key }.mapValues { it.value.map { element -> element.name } }).toString())
+            .putBoolean(FLAT_CARDS_KEY, value.flatCards)
             .apply()
     }
 }
