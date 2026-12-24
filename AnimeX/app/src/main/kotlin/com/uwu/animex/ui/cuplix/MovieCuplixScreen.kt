@@ -170,6 +170,7 @@ fun MovieCuplixScreen(
                                 showUploader = true,
                                 onOpenProfile = onOpenProfile,
                                 badge = ui.sort.cardBadge,
+                            flattenContainer = true,
                             )
                         }
                         if (ui.loadingMore && !ui.loadFailed) {
