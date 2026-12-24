@@ -148,6 +148,19 @@ object PlayerPrefs {
     private val _videoEffect = MutableStateFlow("")
     val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
 
+    private val _cinematicLightingEnabled = MutableStateFlow(false)
+    val cinematicLightingEnabled: StateFlow<Boolean> = _cinematicLightingEnabled.asStateFlow()
+    private val _cinematicResolution = MutableStateFlow(50f)
+    val cinematicResolution: StateFlow<Float> = _cinematicResolution.asStateFlow()
+    private val _cinematicBlur = MutableStateFlow(18f)
+    val cinematicBlur: StateFlow<Float> = _cinematicBlur.asStateFlow()
+    private val _cinematicBrightness = MutableStateFlow(0f)
+    val cinematicBrightness: StateFlow<Float> = _cinematicBrightness.asStateFlow()
+    private val _cinematicVignette = MutableStateFlow(0f)
+    val cinematicVignette: StateFlow<Float> = _cinematicVignette.asStateFlow()
+    private val _cinematicZoom = MutableStateFlow(1.22f)
+    val cinematicZoom: StateFlow<Float> = _cinematicZoom.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -212,6 +225,12 @@ object PlayerPrefs {
         _autoSkipEd.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_ED, false)
         _autoSkipRecap.value = sp.getBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, false)
         _videoEffect.value = sp.getString(PrefKeys.Player.VIDEO_EFFECT, "") ?: ""
+        _cinematicLightingEnabled.value = sp.getBoolean(PrefKeys.Player.CINEMATIC_ENABLED, false)
+        _cinematicResolution.value = sp.getFloat(PrefKeys.Player.CINEMATIC_RESOLUTION, 50f).coerceIn(0f, 100f)
+        _cinematicBlur.value = sp.getFloat(PrefKeys.Player.CINEMATIC_BLUR, 18f).coerceIn(0f, 100f)
+        _cinematicBrightness.value = sp.getFloat(PrefKeys.Player.CINEMATIC_BRIGHTNESS, 0f).coerceIn(-1f, 1f)
+        _cinematicVignette.value = sp.getFloat(PrefKeys.Player.CINEMATIC_VIGNETTE, 0f).coerceIn(0f, 1f)
+        _cinematicZoom.value = sp.getFloat(PrefKeys.Player.CINEMATIC_ZOOM, 1.22f).coerceIn(1f, 1.8f)
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -416,6 +435,41 @@ object PlayerPrefs {
         edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
     }
 
+    fun setCinematicLightingEnabled(value: Boolean) {
+        _cinematicLightingEnabled.value = value
+        edit { putBoolean(PrefKeys.Player.CINEMATIC_ENABLED, value) }
+    }
+
+    fun setCinematicResolution(value: Float) {
+        val v = value.coerceIn(0f, 100f)
+        _cinematicResolution.value = v
+        edit { putFloat(PrefKeys.Player.CINEMATIC_RESOLUTION, v) }
+    }
+
+    fun setCinematicBlur(value: Float) {
+        val v = value.coerceIn(0f, 100f)
+        _cinematicBlur.value = v
+        edit { putFloat(PrefKeys.Player.CINEMATIC_BLUR, v) }
+    }
+
+    fun setCinematicBrightness(value: Float) {
+        val v = value.coerceIn(-1f, 1f)
+        _cinematicBrightness.value = v
+        edit { putFloat(PrefKeys.Player.CINEMATIC_BRIGHTNESS, v) }
+    }
+
+    fun setCinematicVignette(value: Float) {
+        val v = value.coerceIn(0f, 1f)
+        _cinematicVignette.value = v
+        edit { putFloat(PrefKeys.Player.CINEMATIC_VIGNETTE, v) }
+    }
+
+    fun setCinematicZoom(value: Float) {
+        val v = value.coerceIn(1f, 1.8f)
+        _cinematicZoom.value = v
+        edit { putFloat(PrefKeys.Player.CINEMATIC_ZOOM, v) }
+    }
+
     fun aniSkipSubmitterId(): String {
         val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
         val existing = sp?.getString(PrefKeys.Player.ANISKIP_SUBMITTER_ID, null)?.takeIf { it.isNotBlank() }
@@ -457,6 +511,12 @@ object PlayerPrefs {
             .put("autoSkipOp", _autoSkipOp.value)
             .put("autoSkipEd", _autoSkipEd.value)
             .put("autoSkipRecap", _autoSkipRecap.value)
+            .put("cinematicLightingEnabled", _cinematicLightingEnabled.value)
+            .put("cinematicResolution", _cinematicResolution.value.toDouble())
+            .put("cinematicBlur", _cinematicBlur.value.toDouble())
+            .put("cinematicBrightness", _cinematicBrightness.value.toDouble())
+            .put("cinematicVignette", _cinematicVignette.value.toDouble())
+            .put("cinematicZoom", _cinematicZoom.value.toDouble())
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -500,5 +560,11 @@ object PlayerPrefs {
         if (o.has("autoSkipOp")) setAutoSkipOp(o.optBoolean("autoSkipOp"))
         if (o.has("autoSkipEd")) setAutoSkipEd(o.optBoolean("autoSkipEd"))
         if (o.has("autoSkipRecap")) setAutoSkipRecap(o.optBoolean("autoSkipRecap"))
+        if (o.has("cinematicLightingEnabled")) setCinematicLightingEnabled(o.optBoolean("cinematicLightingEnabled"))
+        if (o.has("cinematicResolution")) setCinematicResolution(o.optDouble("cinematicResolution", 50.0).toFloat())
+        if (o.has("cinematicBlur")) setCinematicBlur(o.optDouble("cinematicBlur", 18.0).toFloat())
+        if (o.has("cinematicBrightness")) setCinematicBrightness(o.optDouble("cinematicBrightness", 0.0).toFloat())
+        if (o.has("cinematicVignette")) setCinematicVignette(o.optDouble("cinematicVignette", 0.0).toFloat())
+        if (o.has("cinematicZoom")) setCinematicZoom(o.optDouble("cinematicZoom", 1.22).toFloat())
     }
 }
