@@ -226,14 +226,23 @@ private fun HomeContent(
                         },
                         keepSlot = true,
                     ) {
-                        ContinueWatchingRow(
-                            history,
-                            onOpen,
-                            onPlay,
-                            onRemove = { movie -> movie.id?.let(History::remove) },
-                            hiddenElements = layout.hiddenElements(entry),
-                            style = layout.cardStyle(entry),
-                        )
+                        if (layout.cardStyle(entry) == HomeCardStyle.ContinueWatching) {
+                            ContinueWatchingRow(
+                                history,
+                                onOpen,
+                                onPlay,
+                                onRemove = { movie -> movie.id?.let(History::remove) },
+                                hiddenElements = layout.hiddenElements(entry),
+                                style = HomeCardStyle.ContinueWatching,
+                            )
+                        } else {
+                            HomeMovieCatalog(
+                                history,
+                                layout.cardStyle(entry),
+                                onOpen,
+                                layout.hiddenElements(entry),
+                            )
+                        }
                     }
                 }
 
