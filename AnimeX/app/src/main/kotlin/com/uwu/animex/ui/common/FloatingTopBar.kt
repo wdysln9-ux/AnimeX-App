@@ -34,8 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,12 +49,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.ui.theme.barGlass
-import com.uwu.animex.ui.theme.isProgressiveBlurActive
-import com.uwu.animex.ui.theme.progressiveBlurEffect
 import com.uwu.animex.ui.theme.resolveGlassStyle
-import com.uwu.animex.ui.theme.topScrim
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.glass.glassPress
 
 private val BarHeight = 56.dp
@@ -65,7 +59,6 @@ private val BarHorizontalPadding = 16.dp
 
 private val BarTopPadding = 8.dp
 
-private val FadeExtra = 16.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -137,29 +130,14 @@ fun FloatingTopBar(
     onTrailingClick: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
-    val brush = remember(cs.background) { topScrim(cs.background) }
     val container = cs.surfaceContainer
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
 
     val statusBarTop = stableStatusBarTopPadding()
-    val useProgressiveBlur = isProgressiveBlurActive(backdrop)
     Box(
         modifier.fillMaxWidth(),
     ) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .then(
-                    if (useProgressiveBlur) {
-                        Modifier.progressiveBlurEffect(backdrop, ProgressiveBlur.Top)
-                    } else {
-                        Modifier.drawBehind {
-                            drawRect(brush, size = Size(size.width, size.height + FadeExtra.toPx()))
-                        }
-                    },
-                ),
-        )
         Row(
             Modifier
                 .fillMaxWidth()
