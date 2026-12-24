@@ -525,6 +525,7 @@ object Appearance {
             .putInt(PrefKeys.Appearance.COLOR_ANIM_MS, next.colorAnimationMs)
             .putFloat(PrefKeys.Appearance.UI_SCALE, next.uiScale)
             .putFloat(PrefKeys.Appearance.FONT_SCALE, next.fontScale)
+            .putString("custom_font_uri", next.customFontUri)
             .putBoolean(PrefKeys.Appearance.AUTO_SCALE_UI, next.autoScaleUi)
             .putFloat(PrefKeys.Appearance.HOME_CARD_SCALE, next.homeCardScale)
             .putBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, next.compactNumbers)
