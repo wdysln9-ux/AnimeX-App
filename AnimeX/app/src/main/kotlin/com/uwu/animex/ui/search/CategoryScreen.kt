@@ -69,7 +69,7 @@ fun CategoryScreen(
 @Composable
 fun StudioScreen(
     onBack: () -> Unit,
-    onFilter: (kind: String, id: String, title: String) -> Unit,
+    onOpenStudio: (String) -> Unit,
 ) {
     val vm: StudiosViewModel = viewModel(factory = ExploreViewModels.studiosFactory())
     ExploreListScaffold(
@@ -85,7 +85,7 @@ fun StudioScreen(
             supporting = AppStrings.get(R.string.str_anime_studios),
             showTrailing = true,
         ) {
-            onFilter("studio", item.displayName, item.displayName)
+            onOpenStudio(item.displayName)
         }
     }
 }
