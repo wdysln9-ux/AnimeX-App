@@ -37,6 +37,7 @@ import java.util.Locale
 fun AniListProfileScreen(
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
+    embeddedInMain: Boolean = false,
     viewModel: AniListProfileViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -103,6 +104,7 @@ fun AniListProfileScreen(
         tabs = if (loggedIn) ProfileTabState(tab) { mainPagerState.animateToPage(it) } else null,
         refreshing = pullRefreshing,
         onRefresh = if (loggedIn) ({ viewModel.refreshAll() }) else null,
+        embeddedInMain = embeddedInMain,
     ) {
         if (!loggedIn) {
             LoginPrompt(
