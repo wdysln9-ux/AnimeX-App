@@ -92,6 +92,7 @@ import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.navigation.LocalIsTopNavEntry
@@ -232,8 +233,7 @@ fun SearchHistoryList(
                         Modifier
                             .fillMaxWidth()
                             .hapticClick { onOpenSuggestion(movie) }
-                            .clip(shape)
-                            .background(cardColor)
+                            .homeCardContainer(padding = 0.dp, radius = 16.dp)
                             .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
