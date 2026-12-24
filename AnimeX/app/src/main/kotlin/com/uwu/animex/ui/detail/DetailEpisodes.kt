@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -719,18 +720,21 @@ internal fun EpisodeListContent(
                             val epNum = ep.index?.trim()?.toIntOrNull()
                             val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                                 .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
-                            EpisodeRow(
-                                ep,
-                                fallbackImage = episodeFallbackImage,
-                                download = epDownload,
-                                malWatched = malWatched,
-                                onDownload = { download(ep) },
-                                onLongClick = { actionEp = ep },
-                                meta = epNum?.let { aniZip?.episodes?.get(it) },
-                                isFiller = episodeFlags.isFiller(epNum),
-                                isRecap = episodeFlags.isRecap(epNum),
-                                modifier = Modifier,
-                            ) { play(ep) }
+                            val episodeMeta = epNum?.let { aniZip?.episodes?.get(it) }
+                            key(ep.title, episodeMeta?.title) {
+                                EpisodeRow(
+                                    ep,
+                                    fallbackImage = episodeFallbackImage,
+                                    download = epDownload,
+                                    malWatched = malWatched,
+                                    onDownload = { download(ep) },
+                                    onLongClick = { actionEp = ep },
+                                    meta = episodeMeta,
+                                    isFiller = episodeFlags.isFiller(epNum),
+                                    isRecap = episodeFlags.isRecap(epNum),
+                                    modifier = Modifier,
+                                ) { play(ep) }
+                            }
                         }
                         if (if (oldest) oldestLoading else loadingMore) {
                             items(
