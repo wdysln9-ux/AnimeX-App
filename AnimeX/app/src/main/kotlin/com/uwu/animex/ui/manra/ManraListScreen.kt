@@ -139,6 +139,7 @@ fun ManraListScreen(
                                         item = item,
                                         onClick = { onOpenDetail(item.id) },
                                         modifier = Modifier.fillMaxWidth(),
+                                        flattenContainer = true,
                                     )
                                 }
                             }
