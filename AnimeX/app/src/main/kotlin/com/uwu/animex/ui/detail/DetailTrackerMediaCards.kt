@@ -64,6 +64,8 @@ import coil3.request.ImageRequest
 import com.uwu.animex.R
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.TrackerLink
@@ -78,12 +80,13 @@ internal fun TrackerStaffCard(
     modifier: Modifier = Modifier,
 ) {
     val ctx = LocalPlatformContext.current
-    Surface(
+    ContainerSurface(
+        id = "detail_staff",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_staff", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_main_staff), Icons.Outlined.Person)
             StaggeredTwoColumnGrid(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -143,7 +146,8 @@ internal fun TrackerRelationsCard(
 ) {
     val uriHandler = LocalUriHandler.current
     val ctx = LocalPlatformContext.current
-    Surface(
+    ContainerSurface(
+        id = "detail_related",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
@@ -241,7 +245,8 @@ internal fun TrackerRecommendationsCard(
 ) {
     val uriHandler = LocalUriHandler.current
     val ctx = LocalPlatformContext.current
-    Surface(
+    ContainerSurface(
+        id = "detail_recommendations",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
@@ -339,7 +344,8 @@ internal fun TrackerStreamingEpisodesCard(
 ) {
     val uriHandler = LocalUriHandler.current
     val ctx = LocalPlatformContext.current
-    Surface(
+    ContainerSurface(
+        id = "detail_episode_list",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
@@ -428,12 +434,13 @@ internal fun TrackerBackgroundCard(
 
     val shownText = translated ?: text
     var overflowing by remember(shownText) { mutableStateOf(false) }
-    Surface(
+    ContainerSurface(
+        id = "detail_main_info",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_main_info", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_background), Icons.Outlined.Info)
             Text(
                 shownText,
@@ -502,12 +509,13 @@ internal fun TrackerLinksCard(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
-    Surface(
+    ContainerSurface(
+        id = "detail_external_links",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_external_links", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_external_links), Icons.Outlined.Link)
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
