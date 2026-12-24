@@ -34,6 +34,52 @@ object PlaybackSessions {
 
     private var controller: ListenableFuture<MediaController>? = null
 
+    private data class PreloadedPlayback(
+        val episodeId: String,
+        val url: String,
+        val headers: Map<String, String>,
+        val player: ExoPlayer,
+    )
+
+    private var preloadedPlayback: PreloadedPlayback? = null
+
+    val preloadedEpisodeId: String?
+        get() = preloadedPlayback?.episodeId
+
+    fun storePreloadedPlayer(
+        episodeId: String,
+        url: String,
+        headers: Map<String, String>,
+        player: ExoPlayer,
+    ) {
+        val previous = preloadedPlayback
+        if (previous?.player !== player) {
+            runCatching { previous?.player?.release() }
+        }
+        preloadedPlayback = PreloadedPlayback(episodeId, url, headers.toMap(), player)
+    }
+
+    fun takePreloadedPlayer(
+        episodeId: String,
+        url: String,
+        headers: Map<String, String>,
+    ): ExoPlayer? {
+        val cached = preloadedPlayback ?: return null
+        if (cached.episodeId != episodeId || cached.url != url || cached.headers != headers) return null
+        preloadedPlayback = null
+        return cached.player
+    }
+
+    fun clearPreloadedPlayer() {
+        val cached = preloadedPlayback ?: return
+        preloadedPlayback = null
+        runCatching { cached.player.release() }
+    }
+
+    fun clearPreloadedUnless(episodeId: String) {
+        if (preloadedPlayback?.episodeId != episodeId) clearPreloadedPlayer()
+    }
+
     fun attachSession(
         session: MediaSession,
         episodeId: String,
@@ -81,6 +127,7 @@ object PlaybackSessions {
     }
 
     fun stop() {
+        clearPreloadedPlayer()
         val session = current
         val activeController = controller
         val activeEpisodeId = episodeId
