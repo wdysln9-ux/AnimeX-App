@@ -238,6 +238,7 @@ private fun ContinueWatchingCard(
     scale: Float = 1f,
     hiddenElements: Set<HomeCardElement> = emptySet(),
     style: HomeCardStyle = HomeCardStyle.Portrait,
+    useEpisodeThumbnail: Boolean = false,
     onClick: () -> Unit,
 ) {
     val watch by remember(m.episode_id) { Progress.watchFlow(m.episode_id) }
@@ -257,7 +258,7 @@ private fun ContinueWatchingCard(
     val showTime = HomeCardElement.ContinueTime !in hiddenElements
     val showProgress = HomeCardElement.ContinueProgress !in hiddenElements
     val targetIndex = if (done && epNum != null) (epNum + 1).toString() else m.episode_index
-    val image = rememberContinueImage(m, targetIndex)
+    val image = if (useEpisodeThumbnail) rememberContinueImage(m, targetIndex) else m.coverOrPoster()
     val click = onClick
 
     val vertical = style == HomeCardStyle.Popular || style == HomeCardStyle.Waiting
@@ -414,6 +415,7 @@ fun ContinueWatchingRow(
                 scale = scale,
                 hiddenElements = hiddenElements,
                 style = style,
+                useEpisodeThumbnail = true,
             ) { resume(m) }
         }
     }
@@ -487,6 +489,7 @@ fun ContinueWatchingGrid(
                 m,
                 Modifier.fillMaxWidth(),
                 onLongClick = { pendingRemove = m },
+                useEpisodeThumbnail = true,
             ) { resume(m) }
         }
     }
