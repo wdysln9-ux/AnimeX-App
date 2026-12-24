@@ -58,6 +58,8 @@ import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.CharacterScreen
+import com.uwu.animex.ui.search.StudioScreen
+import com.uwu.animex.ui.search.StudioProfileScreen
 import com.uwu.animex.ui.search.ExploreCharTalkScreen
 import com.uwu.animex.ui.search.TypeScreen
 import com.uwu.animex.ui.search.YearScreen
@@ -154,6 +156,7 @@ internal fun AppNavHost(
                         },
                         onFilter = state::openFilter,
                         onOpenCategory = { nav.push(Route.Category()) },
+                        onOpenStudio = { nav.push(Route.Studio()) },
                         onOpenYear = { nav.push(Route.Year()) },
                         onOpenType = { nav.push(Route.Type()) },
                         onOpenExploreChar = { nav.push(Route.ExploreChar()) },
@@ -448,6 +451,16 @@ internal fun AppNavHost(
                     CategoryScreen(onBack = state::pop, onFilter = state::openFilter)
                 }
             }
+            entry<Route.Studio>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    StudioScreen(onBack = state::pop, onOpenStudio = { nav.push(Route.StudioProfile(it)) })
+                }
+            }
+            entry<Route.StudioProfile>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    StudioProfileScreen(studio = key.name, studioId = key.id, onBack = state::pop, onOpen = state::openDetail)
+                }
+            }
             entry<Route.Year>(swipeDismiss = swipeBackDirection) { key ->
                 pages.Page(key) {
                     YearScreen(onBack = state::pop, onFilter = state::openFilter)
@@ -508,6 +521,7 @@ internal fun AppNavHost(
                         onOpenMovieEditInfo = { movieId, title ->
                             nav.push(Route.MovieEditInfo(movieId, title.orEmpty()))
                         },
+                        onOpenStudio = { studioId, studioName -> nav.push(Route.StudioProfile(studioName, studioId)) },
                         onNeedLogin = state.openAnimeinLogin,
                         onPlay = { epId, title, movieId, epIndex ->
                             state.openPlayer(epId, title, movieId, epIndex)
