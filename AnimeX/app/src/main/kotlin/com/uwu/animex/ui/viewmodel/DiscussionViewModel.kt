@@ -52,11 +52,32 @@ private class DiscussionPager(
         }
     }
 
+    private suspend fun loadEpisodeFirstPage(force: Boolean): UserApi.EpisodeCommentPage {
+        val result = UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = force)
+        if (commentSort != "top") return result
+
+        // Keep the newest comment visible above the popularity-ranked comments.
+        val newest = UserApi.episodeCommentPage(targetId, page = 0, sort = "new", force = force)
+            .comments.firstOrNull()
+        val newestId = newest?.id?.takeIf(String::isNotBlank)
+        val comments =
+            if (newest != null && newestId != null && result.comments.none { it.id == newestId }) {
+                listOf(newest) + result.comments
+            } else {
+                result.comments
+            }
+        return result.copy(comments = comments)
+    }
+
     suspend fun loadFirst(force: Boolean): List<UserApi.Discussion> {
         if (force) reset()
         if (scope == DiscussionScope.Episode && AnimeinAccountPrefs.enabled.value) {
-            val result = UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = force)
-            onFirstPage?.invoke(result.comments.size)
+            val result = loadEpisodeFirstPage(force)
+            // Pagination is based on the actual "top" page, not the extra pinned item.
+            val topPageSize = if (commentSort == "top") {
+                UserApi.episodeCommentPage(targetId, initialPage, sort = "top", force = false).comments.size
+            } else result.comments.size
+            onFirstPage?.invoke(topPageSize)
             onTotalCount?.invoke(result.totalCount)
             return result.comments
         }
@@ -73,7 +94,13 @@ private class DiscussionPager(
         val seen = HashSet<String>()
         val merged = ArrayList<UserApi.Discussion>()
         for (i in 0 until pageCount) {
-            for (item in loadPage(initialPage + i, force = true)) {
+            val pageItems =
+                if (i == 0 && scope == DiscussionScope.Episode && commentSort == "top" && AnimeinAccountPrefs.enabled.value) {
+                    loadEpisodeFirstPage(force = true).comments
+                } else {
+                    loadPage(initialPage + i, force = true)
+                }
+            for (item in pageItems) {
                 if (item.id == null || seen.add(item.id)) merged += item
             }
         }
