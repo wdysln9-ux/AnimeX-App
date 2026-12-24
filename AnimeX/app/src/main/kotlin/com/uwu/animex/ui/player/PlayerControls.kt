@@ -208,6 +208,7 @@ fun PlayerChrome(
     onPullDownDelta: ((Float) -> Unit)? = null,
     onPullDownEnd: ((Boolean) -> Unit)? = null,
     onComment: (() -> Unit)? = null,
+    commentCount: Int? = null,
     streamUrl: String = "",
     onMessage: (String) -> Unit = {},
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
@@ -886,7 +887,19 @@ fun PlayerChrome(
                         if (onComment != null) {
                             Spacer(Modifier.width(8.dp))
                             OverlayButton(onComment) {
-                                Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                                    if (commentCount != null) {
+                                        Text(
+                                            commentCount.coerceAtLeast(0).toString(),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelMedium,
+                                        )
+                                    }
+                                }
                             }
                             Spacer(Modifier.width(4.dp))
                         } else {
