@@ -380,7 +380,7 @@ fun DetailScreen(
                     detailTabs.forEach { (label, icon, selectedIcon, index) ->
                         NavigationRailItem(
                             selected = tab == index,
-                            onClick = hapticClick { if (state is UiState.Ready) mainPagerState.animateToPage(index) },
+                            onClick = hapticClick { mainPagerState.animateToPage(index) },
                             icon = {
                                 TabBadge(if (index == 1) episodeBadge else 0) {
                                     AnimatedNavIcon(tab == index, icon, label, selectedIcon = selectedIcon)
@@ -470,7 +470,7 @@ fun DetailScreen(
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { tab },
-                    onSelected = { if (state is UiState.Ready) mainPagerState.animateToPage(it) },
+                    onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
                     label = { it.label },
                     icon = { item, i ->
