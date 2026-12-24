@@ -106,6 +106,11 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Appearance
+import com.uwu.animex.data.local.NavigationPrefs
+import com.uwu.animex.data.local.NavigationEntry
+import com.uwu.animex.data.local.NavigationBarPosition
+import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.SearchHistory
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.mal.MalLibrary
@@ -161,6 +166,8 @@ import top.yukonga.miuix.kmp.blur.ProgressiveBlur
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 
 private data class NavItem(
+    val entry: NavigationEntry,
+    val tabIndex: Int = -1,
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
@@ -174,12 +181,18 @@ private const val BOOKMARK_TAB = 3
 private val MAIN_FADE_EXTRA = 16.dp
 
 @Composable
-private fun rememberNavItems(): List<NavItem> =
+private fun rememberNavItems(syncSource: SyncSource): List<NavItem> =
     listOf(
-        NavItem(stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
-        NavItem(stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
-        NavItem(stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
-        NavItem(stringResource(R.string.nav_bookmark), Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+        NavItem(NavigationEntry.Home, 0, stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
+        NavItem(NavigationEntry.Schedule, 1, stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
+        NavItem(NavigationEntry.Explore, 2, stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
+        NavItem(
+            NavigationEntry.Bookmark, 3,
+            if (syncSource != SyncSource.LOCAL) syncSource.label else stringResource(R.string.nav_bookmark),
+            if (syncSource != SyncSource.LOCAL) Icons.Outlined.AccountCircle else Icons.Outlined.BookmarkBorder,
+            if (syncSource != SyncSource.LOCAL) Icons.Filled.AccountCircle else Icons.Filled.Bookmark,
+            useAccountAvatar = syncSource != SyncSource.LOCAL,
+        ),
     )
 
 private const val PRELOAD_HOME_TIMEOUT_MS = 3_000L
@@ -398,18 +411,25 @@ fun MainScreen(
     }
 
     val landscape = LocalWindowLayoutInfo.current.useNavigationRail
-    val baseNav = rememberNavItems()
-    val navItems =
-        baseNav.mapIndexed { i, item ->
-            if (i == BOOKMARK_TAB && syncSource != SyncSource.LOCAL) {
-                NavItem(
-                    label = syncSource.label,
+    val baseNav = rememberNavItems(syncSource)
+    val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
+    val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
+    val navItems = navigationLayout.order
+        .filter { it !in navigationLayout.hidden }
+        .filter { it != NavigationEntry.GlobalChat || animeinAccountEnabled }
+        .mapNotNull { entry ->
+            when (entry) {
+                NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Explore, NavigationEntry.Bookmark ->
+                    baseNav.firstOrNull { it.entry == entry }
+                NavigationEntry.Profile -> NavItem(
+                    entry = entry,
+                    label = if (profileTarget == NavigationProfileTarget.ANILIST) "AniList" else "Animein",
                     icon = Icons.Outlined.AccountCircle,
                     selectedIcon = Icons.Filled.AccountCircle,
-                    useAccountAvatar = true,
                 )
-            } else {
-                item
+                NavigationEntry.GlobalChat -> NavItem(entry, label = stringResource(R.string.nav_global_chat), icon = Icons.Outlined.Forum, selectedIcon = Icons.Outlined.Forum)
+                NavigationEntry.Notifications -> NavItem(entry, label = stringResource(R.string.nav_notifications), icon = Icons.Outlined.Notifications, selectedIcon = Icons.Outlined.Notifications)
+                NavigationEntry.Settings -> NavItem(entry, label = stringResource(R.string.nav_settings), icon = Icons.Outlined.Settings, selectedIcon = Icons.Outlined.Settings)
             }
         }
     val topInset =
@@ -429,6 +449,18 @@ fun MainScreen(
         if (i in baseNav.indices && i != tab) mainPagerState.animateToPage(i)
         if (query.isNotBlank()) clearSearch()
     }
+    val selectNavigationItem: (Int) -> Unit = { index ->
+        navItems.getOrNull(index)?.let { item ->
+            when (item.entry) {
+                NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Explore, NavigationEntry.Bookmark ->
+                    selectTab(item.tabIndex)
+                NavigationEntry.Profile -> onOpenNavigationProfile()
+                NavigationEntry.GlobalChat -> onOpenGlobalChat()
+                NavigationEntry.Notifications -> onOpenNotifications()
+                NavigationEntry.Settings -> onOpenProfile()
+            }
+        }
+    }
     LaunchedEffect(requestedMainTab) {
         if (requestedMainTab in 0 until baseNav.size) {
             mainPagerState.animateToPage(requestedMainTab)
@@ -447,7 +479,8 @@ fun MainScreen(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
         val navBottomInset = if (landscape) 0.dp else stableNavBarBottomPadding() + 8.dp
-        val bottomInset = (if (landscape) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
+        val navigationAtTop = navigationLayout.position == NavigationBarPosition.TOP
+        val bottomInset = (if (landscape || navigationAtTop) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
         Row(Modifier.fillMaxSize()) {
             if (landscape) {
                 NavigationRail(
@@ -458,41 +491,22 @@ fun MainScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         navItems.forEachIndexed { i, item ->
+                            val selected = item.tabIndex >= 0 && tab == item.tabIndex
                             NavigationRailItem(
-                                selected = tab == i,
-                                onClick = hapticClick { selectTab(i) },
-                                icon = { NavIcon(item, tab == i, if (i == SCHEDULE_TAB) newReleases else 0) },
+                                selected = selected,
+                                onClick = hapticClick { selectNavigationItem(i) },
+                                icon = {
+                                    when (item.entry) {
+                                        NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) {
+                                            NavIcon(item, selected, 0)
+                                        }
+                                        NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                        else -> NavIcon(item, selected, 0)
+                                    }
+                                },
                                 label = { Text(item.label) },
                             )
                         }
-                        if (animeinAccountEnabled) {
-                            NavigationRailItem(
-                                selected = false,
-                                onClick = hapticClick(block = onOpenGlobalChat),
-                                icon = {
-                                    Icon(Icons.Outlined.Forum, contentDescription = null)
-                                },
-                                label = { Text(stringResource(R.string.nav_global_chat)) },
-                            )
-                        }
-                        NavigationRailItem(
-                            selected = false,
-                            onClick = hapticClick(block = onOpenNotifications),
-                            icon = {
-                                AppBadgedBox(count = historyCount) {
-                                    Icon(Icons.Outlined.Notifications, contentDescription = null)
-                                }
-                            },
-                            label = { Text(stringResource(R.string.nav_notifications)) },
-                        )
-                        NavigationRailItem(
-                            selected = false,
-                            onClick = hapticClick(block = onOpenProfile),
-                            icon = {
-                                Icon(Icons.Outlined.Settings, contentDescription = null)
-                            },
-                            label = { Text(stringResource(R.string.nav_settings)) },
-                        )
                     }
                 }
             }
@@ -514,7 +528,7 @@ fun MainScreen(
                     ),
             ) {
                 CompositionLocalProvider(
-                    LocalTopInset provides topInset,
+                    LocalTopInset provides (topInset + if (!landscape && navigationAtTop) floatingTabBarSpace() else 0.dp),
                     LocalBottomInset provides bottomInset,
                     LocalBlurBackdrop provides (if (!landscape) backdrop else null),
                 ) {
@@ -684,40 +698,7 @@ fun MainScreen(
                             if (searchExpanded) {
                                 renderExpandedSearchContent(portraitFocusRequester)
                             } else {
-                                if (animeinAccountEnabled) {
-                                    IconButton(
-                                        onClick = hapticClick(block = onOpenGlobalChat),
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            Icons.Outlined.Forum,
-                                            contentDescription = stringResource(R.string.global_chat_title),
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                    }
-                                }
-                                IconButton(
-                                    onClick = hapticClick(block = onOpenNotifications),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    AppBadgedBox(count = historyCount) {
-                                        Icon(
-                                            Icons.Outlined.Notifications,
-                                            contentDescription = stringResource(R.string.notifications_center_cd),
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                    }
-                                }
-                                IconButton(
-                                    onClick = hapticClick(block = onOpenProfile),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Settings,
-                                        contentDescription = stringResource(R.string.nav_settings),
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
+
                             }
                         }
                     }
@@ -760,23 +741,22 @@ fun MainScreen(
                         Box(Modifier.fillMaxSize()) {
                             FloatingTabBarOverlay(
                                 items = navItems,
-                                selectedIndex = { tab.coerceIn(0, baseNav.lastIndex) },
-                                onSelected = selectTab,
+                                selectedIndex = {
+                                    navItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0)
+                                },
+                                onSelected = selectNavigationItem,
                                 backdrop = backdrop,
                                 fadeExtra = MAIN_FADE_EXTRA,
+                                atTop = navigationAtTop,
+                                topOffset = topInset + 8.dp,
                                 label = { it.label },
                                 icon = { item, i ->
-                                    NavIcon(
-                                        item,
-                                        tab == i,
-                                        if (i ==
-                                            SCHEDULE_TAB
-                                        ) {
-                                            newReleases
-                                        } else {
-                                            0
-                                        },
-                                    )
+                                    val selected = item.tabIndex >= 0 && tab == item.tabIndex
+                                    when (item.entry) {
+                                        NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
+                                        NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                        else -> NavIcon(item, selected, 0)
+                                    }
                                 },
                             )
                         }
