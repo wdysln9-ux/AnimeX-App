@@ -111,7 +111,7 @@ internal fun InfoSection(
                 val data = AniListApolloClient.query(
                     GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
                 )
-                data.Media?.studios?.edges.orEmpty().mapNotNull { edge ->
+                data.Media?.studioCredits?.edges.orEmpty().mapNotNull { edge ->
                     edge?.node?.let { it.id to it.name }
                 }
             }.onSuccess { studioLinks = it }
