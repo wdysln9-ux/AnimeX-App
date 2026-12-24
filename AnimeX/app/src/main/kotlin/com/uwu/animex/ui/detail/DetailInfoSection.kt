@@ -69,6 +69,7 @@ import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
 import com.uwu.animex.ui.viewmodel.TrackerTag
 import com.uwu.animex.graphql.GetPublicAnimeByIdQuery
 import com.uwu.animex.sync.anilist.AniListApolloClient
+import com.uwu.animex.sync.anilist.AniListApi
 import com.apollographql.apollo.api.Optional
 
 @Composable
@@ -101,8 +102,10 @@ internal fun InfoSection(
         }
     }
     var studioLinks by remember(scores.aniListId) { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
-    LaunchedEffect(scores.aniListId) {
-        val aniId = scores.aniListId
+    LaunchedEffect(scores.aniListId, scores.malId) {
+        val aniId = scores.aniListId ?: scores.malId?.let { malId ->
+            runCatching { AniListApi.fetchPublicInfo(aniId = null, malId = malId)?.aniId }.getOrNull()
+        }
         if (aniId != null) {
             runCatching {
                 val data = AniListApolloClient.query(
