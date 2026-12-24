@@ -5,6 +5,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -336,24 +337,40 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
     }
 }
 
-/** WSOLA processes every playback speed; no Sonic fallback is used. */
+/**
+ * Uses Media3 Sonic at exactly 2x (the WSOLA path has a playback issue at this rate),
+ * while retaining WSOLA for every other supported speed.
+ */
 @UnstableApi
 internal class WsolaAudioProcessorChain : AudioProcessorChain {
     private val processor = WsolaAudioProcessor()
+    private val sonic = SonicAudioProcessor()
+
+    @Volatile private var useSonic = false
 
     override fun getAudioProcessors(): Array<AudioProcessor> =
-        arrayOf(processor)
+        arrayOf(processor, sonic)
 
     override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
         val speed = playbackParameters.speed.coerceIn(0.5f, 4f)
-        processor.setPlaybackSpeed(speed)
+        useSonic = abs(speed - 2f) < 0.01f
+        if (useSonic) {
+            processor.setPlaybackSpeed(1f)
+            sonic.setSpeed(speed)
+            sonic.setPitch(1f)
+        } else {
+            sonic.setSpeed(1f)
+            sonic.setPitch(1f)
+            processor.setPlaybackSpeed(speed)
+        }
         return PlaybackParameters(speed, 1f)
     }
 
     override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean = false
 
     override fun getMediaDuration(playoutDuration: Long): Long =
-        processor.getMediaDuration(playoutDuration)
+        if (useSonic) sonic.getMediaDuration(playoutDuration)
+        else processor.getMediaDuration(playoutDuration)
 
     override fun getSkippedOutputFrameCount(): Long = 0L
 }
