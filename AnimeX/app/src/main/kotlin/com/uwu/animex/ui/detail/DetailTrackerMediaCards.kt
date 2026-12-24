@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -143,9 +142,9 @@ internal fun TrackerStaffCard(
 @Composable
 internal fun TrackerRelationsCard(
     relations: List<TrackerRelation>,
+    onOpenTitle: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
     val ctx = LocalPlatformContext.current
     ContainerSurface(
         id = "detail_related",
@@ -163,16 +162,13 @@ internal fun TrackerRelationsCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(relations, key = { "${it.id}_${it.relationType}" }) { item ->
-                    val targetUrl = item.siteUrl ?: "https://anilist.co/anime/${item.id}"
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier =
                             Modifier
                                 .width(118.dp)
-                                .hapticClick(role = Role.Button) {
-                                    val _ = runCatching { uriHandler.openUri(targetUrl) }
-                                },
+                                .hapticClick(role = Role.Button) { onOpenTitle(item.title) },
                     ) {
                         Column {
                             Box(
@@ -242,9 +238,9 @@ internal fun TrackerRelationsCard(
 @Composable
 internal fun TrackerRecommendationsCard(
     recommendations: List<TrackerRecommendation>,
+    onOpenTitle: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
     val ctx = LocalPlatformContext.current
     ContainerSurface(
         id = "detail_recommendations",
@@ -262,16 +258,13 @@ internal fun TrackerRecommendationsCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(recommendations, key = { it.id }) { item ->
-                    val targetUrl = item.siteUrl ?: "https://anilist.co/anime/${item.id}"
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier =
                             Modifier
                                 .width(118.dp)
-                                .hapticClick(role = Role.Button) {
-                                    val _ = runCatching { uriHandler.openUri(targetUrl) }
-                                },
+                                .hapticClick(role = Role.Button) { onOpenTitle(item.title) },
                     ) {
                         Column {
                             Box(
