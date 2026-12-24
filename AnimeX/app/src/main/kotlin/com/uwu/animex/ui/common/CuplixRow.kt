@@ -118,16 +118,14 @@ fun CuplixCard(
     showUploader: Boolean = false,
     onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
     badge: CuplixCardBadge = CuplixCardBadge.Views,
-    flattenContainer: Boolean = false,
 ) {
-    val flattened = flattenContainer && isContainerFlattened("catalog_cuplix_card")
     Column(
         modifier
             .hapticClick {
                 if (!clip.id_episode.isNullOrBlank()) onPlay(clip)
-            }.then(
-                if (flattened) Modifier else Modifier.squircleClip(22.dp).cardBackground().padding(8.dp),
-            ),
+            }.squircleClip(22.dp)
+            .cardBackground()
+            .padding(8.dp),
     ) {
         Box(
             Modifier
