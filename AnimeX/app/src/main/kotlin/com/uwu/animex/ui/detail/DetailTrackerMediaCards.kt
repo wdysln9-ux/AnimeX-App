@@ -152,6 +152,7 @@ internal fun TrackerRelationsCard(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
+        removeWhenFlattened = true,
     ) {
         Column(Modifier.fillMaxWidth().containerContentPadding("detail_related", 0.dp, 14.dp)) {
             Box(Modifier.padding(horizontal = if (isContainerFlattened("detail_related")) 0.dp else 16.dp)) {
@@ -248,6 +249,7 @@ internal fun TrackerRecommendationsCard(
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
+        removeWhenFlattened = true,
     ) {
         Column(Modifier.fillMaxWidth().containerContentPadding("detail_recommendations", 0.dp, 14.dp)) {
             Box(Modifier.padding(horizontal = if (isContainerFlattened("detail_recommendations")) 0.dp else 16.dp)) {
