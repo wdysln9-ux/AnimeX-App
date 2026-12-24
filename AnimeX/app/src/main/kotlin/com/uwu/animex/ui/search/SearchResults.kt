@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +72,7 @@ internal fun CategoryContent(
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit = {},
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
+    onOpenSearch: () -> Unit = {},
 ) {
     val types = data.typeOrDefault
     val genres = data.genre.take(PREVIEW_LIMIT)
@@ -88,6 +90,25 @@ internal fun CategoryContent(
                 bottom = fabClearance() + LocalBottomInset.current,
             ),
     ) {
+        item(key = "explore-search-entry") {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .squircleSurface(color = MaterialTheme.colorScheme.surfaceContainer, cornerRadius = 22.dp)
+                    .clickable(onClick = hapticClick(block = onOpenSearch))
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    androidx.compose.ui.res.stringResource(R.string.search_placeholder),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
         if (genres.isNotEmpty()) {
             item {
                 SectionHeader(
