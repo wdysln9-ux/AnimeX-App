@@ -313,7 +313,7 @@ private fun ReplyItem(
                                 reply.username ?: AppStrings.get(R.string.str_user),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isMine) cs.onPrimaryContainer else cs.primary,
+                                color = cs.primary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -577,7 +577,7 @@ internal fun DiscussionRow(
                                         discussion.username ?: AppStrings.get(R.string.str_user),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (isMine) cs.onPrimaryContainer else cs.primary,
+                                        color = cs.primary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f, fill = false),
