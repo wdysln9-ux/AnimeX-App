@@ -59,6 +59,7 @@ import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.WatchStatus
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -86,9 +87,7 @@ fun PortraitCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick ?: statusLongClick, onClick = click)
-            .squircleClip(20.dp)
-            .cardBackground()
-            .padding(8.dp),
+            .homeCardContainer(padding = 8.dp, radius = 20.dp),
     ) {
         Box(
             Modifier
@@ -288,9 +287,7 @@ fun NewTitleCard(
     Row(
         modifier
             .hapticClick(onLongClick = statusLongClick, onClick = click)
-            .squircleClip(20.dp)
-            .cardBackground()
-            .padding(8.dp),
+            .homeCardContainer(padding = 8.dp, radius = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Poster(m.resolvedPoster(), Modifier.size(70.dp * scale, 99.dp * scale), 14.dp)
@@ -376,9 +373,7 @@ fun WaitingRow(
                 Modifier
                     .width(280.dp * scale)
                     .hapticClick(onLongClick = statusLongClick, onClick = click)
-                    .squircleClip(24.dp)
-                    .cardBackground()
-                    .padding(8.dp),
+                    .homeCardContainer(padding = 8.dp, radius = 24.dp),
             ) {
                 Box(Modifier.squircleClip(16.dp)) {
                     Poster(
@@ -478,9 +473,7 @@ fun ProgressPosterCard(
     Column(
         modifier
             .hapticClick(onLongClick = onLongClick, onClick = click)
-            .squircleClip(20.dp)
-            .cardBackground()
-            .padding(8.dp),
+            .homeCardContainer(padding = 8.dp, radius = 20.dp),
     ) {
         Box(Modifier.squircleClip(12.dp)) {
             Poster(posterUrl, Modifier.fillMaxWidth().height(150.dp), radius = 12.dp)
