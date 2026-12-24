@@ -171,6 +171,7 @@ private data class NavItem(
     val icon: ImageVector,
     val selectedIcon: ImageVector,
     val useAccountAvatar: Boolean = false,
+    val avatarTarget: NavigationProfileTarget? = null,
 )
 
 private const val SCHEDULE_TAB = 1
@@ -206,7 +207,7 @@ private fun NavIcon(
     AppBadgedBox(count = badge) {
         if (item.useAccountAvatar) {
             AnimatedNavIcon(selected = selected) {
-                AccountAvatar(size = 24.dp, selected = selected)
+                AccountAvatar(size = 24.dp, selected = selected, target = item.avatarTarget)
             }
         } else {
             AnimatedNavIcon(selected, item.icon, item.label, selectedIcon = item.selectedIcon)
@@ -423,6 +424,7 @@ fun MainScreen(
                     icon = Icons.Outlined.AccountCircle,
                     selectedIcon = Icons.Filled.AccountCircle,
                     useAccountAvatar = true,
+                    avatarTarget = profileTarget,
                 )
                 NavigationEntry.GlobalChat -> NavItem(entry, label = stringResource(R.string.nav_global_chat), icon = Icons.Outlined.Forum, selectedIcon = Icons.Outlined.Forum)
                 NavigationEntry.Notifications -> NavItem(entry, label = stringResource(R.string.nav_notifications), icon = Icons.Outlined.Notifications, selectedIcon = Icons.Outlined.Notifications)
