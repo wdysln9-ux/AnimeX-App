@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.api.Api
