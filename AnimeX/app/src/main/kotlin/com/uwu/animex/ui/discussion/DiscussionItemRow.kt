@@ -238,6 +238,8 @@ private fun ReplyItem(
 ) {
     val cs = MaterialTheme.colorScheme
     val replyContainerId = if (isEpisode) "episode_comment_reply" else "discussion_comment_reply"
+    val replyContainerFlattened = isContainerFlattened(replyContainerId)
+    val replyShape = if (replyContainerFlattened) RectangleShape else RoundedCornerShape(18.dp)
     val isMine = !currentUserId.isNullOrBlank() && reply.userId == currentUserId
     val hasId = !reply.id.isNullOrBlank()
     var actionsExpanded by remember(reply.id) { mutableStateOf(false) }
@@ -288,10 +290,10 @@ private fun ReplyItem(
                     ContainerSurface(
                         id = replyContainerId,
                         color = bubbleColor,
-                        shape = RoundedCornerShape(18.dp),
+                        shape = replyShape,
                         modifier =
                             Modifier
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(replyShape)
                                 .then(
                                     if (replyUserId != null || canOpenActions) {
                                         Modifier.hapticClick(
