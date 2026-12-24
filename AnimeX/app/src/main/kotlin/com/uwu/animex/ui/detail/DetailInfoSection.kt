@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
@@ -247,14 +249,14 @@ private fun TrackerNextAiringCard(
 ) {
     val countdown = formatCountdown(airing.airingAt)
     val localDate = remember(airing.airingAt) { formatLocalAiringDate(airing.airingAt) }
-    Surface(
+    ContainerSurface(
+        id = "detail_next_episode",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().containerContentPadding("detail_next_episode", 16.dp, 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
