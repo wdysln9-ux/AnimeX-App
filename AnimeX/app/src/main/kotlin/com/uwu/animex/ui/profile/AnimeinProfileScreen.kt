@@ -100,6 +100,7 @@ fun AnimeinProfileScreen(
     onOpenHistory: () -> Unit = {},
     onOpenCuplix: () -> Unit = {},
     onOpenWaifu: () -> Unit = {},
+    embeddedInMain: Boolean = false,
     viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
@@ -222,6 +223,7 @@ fun AnimeinProfileScreen(
         tabs = null,
         refreshing = ui.pullRefreshing,
         onRefresh = if (loggedIn) ({ viewModel.refresh(0) }) else null,
+        embeddedInMain = embeddedInMain,
     ) {
         if (!loggedIn) {
             LoginPrompt(
