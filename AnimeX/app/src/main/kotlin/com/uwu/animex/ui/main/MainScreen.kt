@@ -802,8 +802,12 @@ fun MainScreen(
                             slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        FloatingTabBarOverlay(
-                            items = bottomNavItems,
+                        // AnimatedVisibility is not a BoxScope parent. Give the
+                        // overlay a real full-screen Box so its bottom/center
+                        // alignment modifiers are applied by the actual parent.
+                        Box(Modifier.fillMaxSize()) {
+                            FloatingTabBarOverlay(
+                                items = bottomNavItems,
                             selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
                             onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
                             backdrop = backdrop,
@@ -819,7 +823,8 @@ fun MainScreen(
                                     else -> NavIcon(item, selected, 0)
                                 }
                             },
-                        )
+                            )
+                        }
                     }
                 }
             }
