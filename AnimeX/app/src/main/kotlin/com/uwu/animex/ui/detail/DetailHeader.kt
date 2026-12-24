@@ -205,7 +205,14 @@ internal fun Header(
                 }
             }
         }
-        StatStrip(m, isWaiting, scores = scores, syncSource = syncSource, modifier = Modifier.padding(top = 4.dp) )
+        StatStrip(
+            m,
+            isWaiting,
+            scores = scores,
+            syncSource = syncSource,
+            modifier = Modifier.padding(top = 4.dp),
+            onOpenStudio = onOpenStudio,
+        )
         GalleryEntryRow(
             onOpenPosters = onOpenPosters,
             onOpenCovers = onOpenCovers,
