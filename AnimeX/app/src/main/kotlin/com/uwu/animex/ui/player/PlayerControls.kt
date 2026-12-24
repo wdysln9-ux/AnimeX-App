@@ -1196,7 +1196,7 @@ fun PlayerChrome(
                                 }
                             }
                             if (hasSources && PlayerButton.QUALITY !in hiddenButtons) {
-                                PillButton(Icons.Outlined.HighQuality, "Resolusi") {
+                                PillButton(Icons.Outlined.HighQuality, player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: "Auto") {
                                     visible = false
                                     onSources()
                                 }
