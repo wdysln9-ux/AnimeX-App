@@ -215,19 +215,24 @@ fun DetailScreen(
     var lastStatus by remember(id, source) { mutableStateOf<WatchStatus?>(null) }
     var lastRewatching by remember(id, source) { mutableStateOf(false) }
 
+    val hasSeasonTab = seasons.isNotEmpty()
     val detailTabs =
-        remember {
-            listOf(
-                DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, 0),
-                DetailTab(
-                    AppStrings.get(R.string.str_episode),
-                    Icons.Outlined.VideoLibrary,
-                    Icons.Filled.VideoLibrary,
-                    1,
-                ),
-                DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, 2),
-                DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, 3),
-            )
+        remember(hasSeasonTab) {
+            buildList {
+                add(DetailTab("Info", Icons.Outlined.Info, Icons.Filled.Info, size))
+                add(
+                    DetailTab(
+                        AppStrings.get(R.string.str_episode),
+                        Icons.Outlined.VideoLibrary,
+                        Icons.Filled.VideoLibrary,
+                        size,
+                    ),
+                )
+                if (hasSeasonTab) {
+                    add(DetailTab(AppStrings.get(R.string.str_season), Icons.Outlined.Layers, Icons.Filled.Layers, size))
+                }
+                add(DetailTab(AppStrings.get(R.string.str_characters), Icons.Outlined.People, Icons.Filled.People, size))
+            }
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
@@ -291,10 +296,10 @@ fun DetailScreen(
                 s.contains("akan datang")
         }
     val fabExpanded =
-        when (tab) {
-            0 -> infoUp
-            1 -> episodeUp
-            2 -> seasonUp
+        when {
+            tab == 0 -> infoUp
+            tab == 1 -> episodeUp
+            hasSeasonTab && tab == 2 -> seasonUp
             else -> characterUp
         }
 
