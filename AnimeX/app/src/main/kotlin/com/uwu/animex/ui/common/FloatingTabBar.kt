@@ -145,6 +145,8 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     icon: @Composable (item: T, index: Int) -> Unit,
     fadeExtra: Dp = 24.dp,
     trailing: (@Composable () -> Unit)? = null,
+    atTop: Boolean = false,
+    topOffset: Dp = 0.dp,
 ) {
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     if (appearance.navigationBarStyle == NavigationBarStyle.MATERIAL) {
@@ -152,7 +154,8 @@ fun <T> BoxScope.FloatingTabBarOverlay(
         NavigationBar(
             modifier =
                 Modifier
-                    .align(Alignment.BottomCenter)
+                    .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
+                    .then(if (atTop) Modifier.padding(top = topOffset) else Modifier)
                     .fillMaxWidth()
                     .blurEffect(
                         backdrop = backdrop,
@@ -183,7 +186,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
         }
         return
     }
-    FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
+    if (!atTop) FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier
     val tabMinWidth = if (trailing != null || items.size > 4) 60.dp else 76.dp
@@ -200,9 +203,8 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     Row(
         modifier =
             Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = FloatingTabBarMargin)
-                .navigationBarsPadding(),
+                .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
+                .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = FloatingTabBarMargin).navigationBarsPadding()),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
