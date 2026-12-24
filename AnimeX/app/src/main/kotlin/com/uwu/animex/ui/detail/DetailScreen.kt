@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -488,18 +487,6 @@ fun DetailScreen(
                             else -> null
                         }
                     val alertOn = alertKey != null
-                    if (isLandscapeLayout) {
-                        DetailActionButton(
-                            enabled = ready,
-                            onClick = hapticClick { if (movie != null) shareAnime(ctx, movie) },
-                        ) {
-                            Icon(
-                                Icons.Outlined.Share,
-                                contentDescription = AppStrings.get(R.string.str_share),
-                                tint = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
                     if (animeinAccountEnabled) {
                         DetailActionButton(
                             enabled = ready,
