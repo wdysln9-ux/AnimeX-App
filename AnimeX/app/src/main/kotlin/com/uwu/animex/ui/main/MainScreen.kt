@@ -723,39 +723,58 @@ fun MainScreen(
                     }
                 }
 
-                if (!landscape && navItems.isNotEmpty()) {
-                    androidx.compose.animation.AnimatedVisibility(
+                if (!landscape && topNavItems.isNotEmpty()) {
+                    AnimatedVisibility(
                         visible = !searchExpanded,
-                        enter =
-                            fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) +
-                                slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
-                        exit =
-                            fadeOut(tween(120, easing = FastOutLinearInEasing)) +
-                                slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
+                        enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) + slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { -it / 3 },
+                        exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) + slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { -it / 3 },
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        Box(Modifier.fillMaxSize()) {
-                            FloatingTabBarOverlay(
-                                items = navItems,
-                                selectedIndex = {
-                                    navItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0)
-                                },
-                                onSelected = selectNavigationItem,
-                                backdrop = backdrop,
-                                fadeExtra = MAIN_FADE_EXTRA,
-                                atTop = navigationAtTop,
-                                topOffset = topInset + 8.dp,
-                                label = { it.label },
-                                icon = { item, i ->
-                                    val selected = item.tabIndex >= 0 && tab == item.tabIndex
-                                    when (item.entry) {
-                                        NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
-                                        NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
-                                        else -> NavIcon(item, selected, 0)
-                                    }
-                                },
-                            )
-                        }
+                        FloatingTabBarOverlay(
+                            items = topNavItems,
+                            selectedIndex = { topNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
+                            onSelected = { i -> topNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
+                            backdrop = backdrop,
+                            fadeExtra = MAIN_FADE_EXTRA,
+                            atTop = true,
+                            topOffset = statusBarTop + 8.dp,
+                            label = { it.label },
+                            icon = { item, _ ->
+                                val selected = item.tabIndex >= 0 && tab == item.tabIndex
+                                when (item.entry) {
+                                    NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
+                                    NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                    else -> NavIcon(item, selected, 0)
+                                }
+                            },
+                        )
+                    }
+                }
+                if (!landscape && bottomNavItems.isNotEmpty()) {
+                    AnimatedVisibility(
+                        visible = !searchExpanded,
+                        enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) + slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
+                        exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) + slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        FloatingTabBarOverlay(
+                            items = bottomNavItems,
+                            selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
+                            onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
+                            backdrop = backdrop,
+                            fadeExtra = MAIN_FADE_EXTRA,
+                            atTop = false,
+                            topOffset = topInset + 8.dp,
+                            label = { it.label },
+                            icon = { item, _ ->
+                                val selected = item.tabIndex >= 0 && tab == item.tabIndex
+                                when (item.entry) {
+                                    NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
+                                    NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                    else -> NavIcon(item, selected, 0)
+                                }
+                            },
+                        )
                     }
                 }
             }
