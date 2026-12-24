@@ -73,6 +73,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.tracker.SyncSource
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
@@ -393,12 +395,13 @@ internal fun InfoTile(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_airing",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_airing", 16.dp, 14.dp)) {
             CardLabel(label, icon)
             Text(
                 value,
@@ -415,12 +418,13 @@ internal fun SynonymsTile(
     titles: List<String>,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_alt_titles",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_alt_titles", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_alternative_titles), Icons.Outlined.Translate)
             FlowRow(
                 modifier = Modifier.padding(top = 10.dp),
@@ -449,12 +453,13 @@ internal fun ExpandableSynopsis(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    ContainerSurface(
+        id = "detail_synopsis",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_synopsis", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_synopsis), Icons.Outlined.Description)
             Text(
                 text,
