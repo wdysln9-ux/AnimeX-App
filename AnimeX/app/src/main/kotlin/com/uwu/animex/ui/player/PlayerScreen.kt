@@ -388,6 +388,7 @@ fun PlayerScreen(
             factory = DiscussionViewModel.factory(activeEpId, DiscussionScope.Episode),
             key = "ep-comments:$activeEpId",
         )
+    val commentCount by commentsViewModel.totalCount.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val snackbar = remember { SnackbarHostState() }
@@ -891,6 +892,7 @@ fun PlayerScreen(
                 epId = activeEpId,
                 hideControlsOnStart = autoNextControlsEpisodeId == activeEpId,
                 onComment = openComment,
+                commentCount = commentCount,
                 onOpenSpeed = { showSpeed = true },
                 onOpenSleep = { showSleep = true },
                 compact = !fullscreen,
