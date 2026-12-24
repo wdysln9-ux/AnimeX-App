@@ -113,3 +113,25 @@ val AppTypography =
                 letterSpacing = 0.3.sp,
             ),
     )
+
+
+fun appTypography(fontFamily: androidx.compose.ui.text.font.FontFamily?): Typography {
+    if (fontFamily == null) return AppTypography
+    return Typography(
+        displayLarge = AppTypography.displayLarge.copy(fontFamily = fontFamily),
+        displayMedium = AppTypography.displayMedium.copy(fontFamily = fontFamily),
+        displaySmall = AppTypography.displaySmall.copy(fontFamily = fontFamily),
+        headlineLarge = AppTypography.headlineLarge.copy(fontFamily = fontFamily),
+        headlineMedium = AppTypography.headlineMedium.copy(fontFamily = fontFamily),
+        headlineSmall = AppTypography.headlineSmall.copy(fontFamily = fontFamily),
+        titleLarge = AppTypography.titleLarge.copy(fontFamily = fontFamily),
+        titleMedium = AppTypography.titleMedium.copy(fontFamily = fontFamily),
+        titleSmall = AppTypography.titleSmall.copy(fontFamily = fontFamily),
+        bodyLarge = AppTypography.bodyLarge.copy(fontFamily = fontFamily),
+        bodyMedium = AppTypography.bodyMedium.copy(fontFamily = fontFamily),
+        bodySmall = AppTypography.bodySmall.copy(fontFamily = fontFamily),
+        labelLarge = AppTypography.labelLarge.copy(fontFamily = fontFamily),
+        labelMedium = AppTypography.labelMedium.copy(fontFamily = fontFamily),
+        labelSmall = AppTypography.labelSmall.copy(fontFamily = fontFamily),
+    )
+}
