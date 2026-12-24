@@ -867,11 +867,6 @@ fun PlayerChrome(
                                         contentDescription = null,
                                         tint = Color.White,
                                     )
-                                    Text(
-                                        "Komentar",
-                                        color = Color.White,
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
                                     if (commentCount != null) {
                                         Text(
                                             commentCount.coerceAtLeast(0).toString(),
