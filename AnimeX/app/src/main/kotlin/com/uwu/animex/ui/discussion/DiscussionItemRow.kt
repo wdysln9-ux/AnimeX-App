@@ -476,6 +476,7 @@ internal fun DiscussionRow(
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
+    val commentContainerId = if (isEpisode) "episode_comment_item" else "discussion_comment_item"
     val isMine = !currentUserId.isNullOrBlank() && discussion.userId == currentUserId
     val hasId = !discussion.id.isNullOrBlank()
     var actionsExpanded by remember(discussion.id) { mutableStateOf(false) }
@@ -546,7 +547,7 @@ internal fun DiscussionRow(
                     )
                     Box {
                         ContainerSurface(
-                            id = "discussion_comment_item",
+                            id = commentContainerId,
                             color = bubbleColor,
                             shape = RectangleShape,
                             modifier =
@@ -558,7 +559,7 @@ internal fun DiscussionRow(
                                     ),
                         ) {
                             Column(
-                                Modifier.containerContentPadding("discussion_comment_item", 14.dp, 10.dp),
+                                Modifier.containerContentPadding(commentContainerId, 14.dp, 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Row(
