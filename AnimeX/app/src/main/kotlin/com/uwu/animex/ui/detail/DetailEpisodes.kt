@@ -689,6 +689,7 @@ internal fun EpisodeListContent(
                             onOpenMovieContributors = onOpenMovieContributors,
                             scores = scores,
                             syncSource = source,
+                            onOpenAnimeByTitle = onOpen,
                         )
                     }
                     item(key = "trailers", contentType = "trailers") {
