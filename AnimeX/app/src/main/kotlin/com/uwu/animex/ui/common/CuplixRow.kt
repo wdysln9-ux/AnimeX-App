@@ -49,6 +49,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
+// Rail card container visibility is controlled by the catalog appearance setting.
 internal const val CUPLIX_POSTER_RATIO = 154f / 218f
 
 @Composable
