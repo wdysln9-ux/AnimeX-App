@@ -66,7 +66,6 @@ import com.uwu.animex.data.local.defaultHomeCardStyle
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.local.NavigationPrefs
 import com.uwu.animex.data.local.NavigationEntry
-import com.uwu.animex.data.local.NavigationBarPosition
 import com.uwu.animex.data.local.NavigationProfilePrefs
 import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -353,22 +352,6 @@ private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
                 .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         ) {
             Text(
-                "Posisi navigasi",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp),
-            )
-            listOf(NavigationBarPosition.TOP to "Atas", NavigationBarPosition.BOTTOM to "Bawah").forEachIndexed { index, pair ->
-                SheetOptionItem(
-                    index = index,
-                    count = 2,
-                    icon = Icons.Outlined.ViewAgenda,
-                    label = pair.second,
-                    selected = layout.position == pair.first,
-                    onClick = { NavigationPrefs.setPosition(pair.first) },
-                )
-            }
-            Text(
                 "Tombol navigasi",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -380,7 +363,9 @@ private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
                     index = index,
                     count = layout.order.size,
                     hidden = entry in layout.hidden,
+                    top = entry in layout.top,
                     onToggle = { NavigationPrefs.setHidden(entry, entry !in layout.hidden) },
+                    onSetTop = { NavigationPrefs.setTop(entry, it) },
                     onMoveUp = { NavigationPrefs.move(entry, -1) },
                     onMoveDown = { NavigationPrefs.move(entry, 1) },
                 )
@@ -429,7 +414,9 @@ private fun NavigationEntryRow(
     index: Int,
     count: Int,
     hidden: Boolean,
+    top: Boolean,
     onToggle: () -> Unit,
+    onSetTop: (Boolean) -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
