@@ -139,6 +139,36 @@ class PlayerViewModel(
 
     fun refreshServers() = loadServers(currentEpId, force = true)
 
+    /** Resolve a direct stream for background video preloading. */
+    suspend fun resolvePreloadServer(epId: String, preferredQuality: Int): Server? {
+        val offlineUrl = Downloads.completedUrl(epId)
+        val candidates =
+            if (offlineUrl != null) {
+                listOf(
+                    Server(
+                        id = epId,
+                        link = offlineUrl,
+                        quality = Downloads.item(epId)?.meta?.quality ?: "Offline",
+                        type = "direct",
+                    ),
+                )
+            } else {
+                val pending = preloadingServers.remove(epId)
+                val cached = pending?.let { runCatching { it.await() }.getOrNull() }
+                cached?.takeIf { it.isNotEmpty() }
+                    ?: Api.servers(epId).sortedWith(
+                        compareByDescending<Server> { it.isDirect }.thenByDescending { it.qualityValue },
+                    )
+            }
+        val direct = candidates.filter { it.isDirect && !it.link.isNullOrBlank() }
+        if (direct.isEmpty()) return null
+        return if (preferredQuality > 0) {
+            direct.minByOrNull { kotlin.math.abs(it.qualityValue - preferredQuality) } ?: direct.first()
+        } else {
+            direct.first()
+        }
+    }
+
     /** Resolve the next episode's sources early and let loadServers await the same request. */
     fun preloadServers(epId: String) {
         if (epId.isBlank() || epId == currentEpId || preloadingServers.containsKey(epId)) return
