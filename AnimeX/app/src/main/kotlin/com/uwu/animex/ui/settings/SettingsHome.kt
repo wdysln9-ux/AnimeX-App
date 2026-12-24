@@ -94,7 +94,7 @@ internal fun HomeGroup() {
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var showNavigationSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 7
+    val itemCount = 8
 
     SettingGroup(
         icon = Icons.Outlined.Dashboard,
@@ -166,11 +166,20 @@ internal fun HomeGroup() {
             enabled = true,
             onChange = { AnimeinAccountPrefs.setEnabled(!it) },
         )
+        SwitchItem(
+            icon = Icons.Outlined.ViewAgenda,
+            title = "Hilangkan kartu",
+            subtitle = "Satukan latar dengan background dan hilangkan padding wadah kartu",
+            shape = itemShape(6, itemCount),
+            checked = layout.flatCards,
+            enabled = true,
+            onChange = HomeSectionPrefs::setFlatCards,
+        )
         PrefItem(
             icon = Icons.Outlined.Tune,
             title = "Atur navigasi",
             subtitle = "Atur tombol, urutan, dan posisi navigasi",
-            shape = itemShape(6, itemCount),
+            shape = itemShape(7, itemCount),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { showNavigationSheet = true },
