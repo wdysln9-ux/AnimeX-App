@@ -588,28 +588,13 @@ fun PlayerScreen(
     LaunchedEffect(fullscreen) { if (fullscreen) PipHelper.updateSourceRect(activity, null) }
 
     var playerRef by remember { mutableStateOf<Player?>(null) }
-    var preloadedNextFor by remember(activeEpId) { mutableStateOf<String?>(null) }
-    LaunchedEffect(activeEpId, nextEp, playerRef) {
+    // Start fetching the upcoming episode's server list as soon as its episode
+    // metadata is available, rather than waiting for the current video to end.
+    // This warms the server lookup only; it deliberately does not create a
+    // second ExoPlayer or download the next episode's video data.
+    LaunchedEffect(activeEpId, nextEp?.id) {
         val upcomingId = nextEp?.id ?: return@LaunchedEffect
-        val player = playerRef ?: return@LaunchedEffect
-        if (preloadedNextFor == upcomingId) return@LaunchedEffect
-
-        // Resolve only the next episode's server list near the end. Never create
-        // a second player or buffer the next episode's media while this one plays.
-        while (true) {
-            val duration = player.duration
-            if (duration > 0L) {
-                val nearEndMs = (duration - 30_000L).coerceAtLeast(0L)
-                val playbackNearEnd = player.currentPosition >= nearEndMs
-                val bufferReachesEnd = player.bufferedPosition >= nearEndMs
-                if (playbackNearEnd || bufferReachesEnd) {
-                    preloadedNextFor = upcomingId
-                    viewModel.preloadServers(upcomingId)
-                    break
-                }
-            }
-            delay(1_000L)
-        }
+        viewModel.preloadServers(upcomingId)
     }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
