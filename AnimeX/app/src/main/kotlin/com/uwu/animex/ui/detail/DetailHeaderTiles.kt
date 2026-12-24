@@ -53,6 +53,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +73,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.common.ContainerSurface
@@ -115,6 +117,7 @@ internal fun StatStrip(
     onOpenStudio: (String) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
+    val compactNumbers = Appearance.settings.collectAsStateWithLifecycle().value.compactNumbers
     val neutral = scheme.surfaceContainer
     val onNeutral = scheme.onSurface
     val hideStats = com.uwu.animex.ui.common
@@ -180,7 +183,7 @@ internal fun StatStrip(
             if (!hideStats && !isWaiting && m.views.orEmpty().isNotBlank()) {
                 StripItem(
                     AppStrings.get(R.string.str_views),
-                    fmtNum(m.views),
+                    fmtNum(m.views) + if (compactNumbers) "" else "x",
                     Icons.Outlined.PlayCircleOutline,
                     scheme.primaryContainer,
                     scheme.onPrimaryContainer,
