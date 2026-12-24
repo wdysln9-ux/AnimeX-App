@@ -100,7 +100,7 @@ object CharacterRepo {
                 id = character.id,
                 romajiName = pickName(name?.userPreferred, name?.full, name?.native) ?: "",
                 nativeName = name?.native?.takeIf { it.isNotBlank() },
-                aliases = name?.alternative.orEmpty().filter { it.isNotBlank() }.distinct(),
+                aliases = name?.alternative.orEmpty().filterNotNull().filter { it.isNotBlank() }.distinct(),
                 image = pickImage(character.image?.large, character.image?.medium),
                 description = character.description?.takeIf { it.isNotBlank() },
                 gender = character.gender?.takeIf { it.isNotBlank() },
