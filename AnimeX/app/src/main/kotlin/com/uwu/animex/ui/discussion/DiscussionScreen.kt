@@ -512,10 +512,6 @@ fun DiscussionScreen(
                     }
                 }
             } else null,
-            trailingIcon = if (loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-            trailingDescription = AppStrings.get(R.string.str_log_out),
-            trailingTint = MaterialTheme.colorScheme.error,
-            onTrailingClick = { logoutDialog = true },
             modifier = Modifier.align(Alignment.TopCenter),
             title = {
                 Column {
