@@ -469,7 +469,7 @@ private fun NavigationEntryRow(
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 4.dp),
             )
-            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, bottom = 8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp)) {
                 SheetOptionItem(
                     index = 0,
                     count = 2,
