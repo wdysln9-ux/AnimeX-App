@@ -186,7 +186,6 @@ fun <T> BoxScope.FloatingTabBarOverlay(
         }
         return
     }
-    if (!atTop) FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier
     val tabMinWidth = if (items.size > 5) 48.dp else if (trailing != null || items.size > 4) 60.dp else 76.dp
