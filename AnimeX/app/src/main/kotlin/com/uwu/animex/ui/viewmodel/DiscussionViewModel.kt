@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.user.EpisodeCommentPage
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.discussion.DiscussionNotificationService
@@ -52,7 +53,7 @@ private class DiscussionPager(
         }
     }
 
-    private suspend fun loadEpisodeFirstPage(force: Boolean): Pair<UserApi.EpisodeCommentPage, Int> {
+    private suspend fun loadEpisodeFirstPage(force: Boolean): Pair<EpisodeCommentPage, Int> {
         val result = UserApi.episodeCommentPage(targetId, initialPage, sort = commentSort, force = force)
         if (commentSort != "top") return result to result.comments.size
 
