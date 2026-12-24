@@ -220,6 +220,7 @@ private fun ThreadToggle(
 @Composable
 private fun ReplyItem(
     reply: UserApi.Discussion,
+    isEpisode: Boolean,
     canReply: Boolean,
     onReply: () -> Unit,
     currentUserId: String? = null,
@@ -235,6 +236,7 @@ private fun ReplyItem(
     onOpenProfile: (userId: String, username: String?, avatar: String?) -> Unit = { _, _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
+    val replyContainerId = if (isEpisode) "episode_comment_reply" else "discussion_comment_reply"
     val isMine = !currentUserId.isNullOrBlank() && reply.userId == currentUserId
     val hasId = !reply.id.isNullOrBlank()
     var actionsExpanded by remember(reply.id) { mutableStateOf(false) }
@@ -283,7 +285,7 @@ private fun ReplyItem(
             Column(Modifier.weight(1f)) {
                 Box {
                     ContainerSurface(
-                        id = "discussion_reply",
+                        id = replyContainerId,
                         color = bubbleColor,
                         shape = RoundedCornerShape(18.dp),
                         modifier =
@@ -301,7 +303,7 @@ private fun ReplyItem(
                                 ),
                     ) {
                         Column(
-                            Modifier.containerContentPadding("discussion_reply", 12.dp, 8.dp),
+                            Modifier.containerContentPadding(replyContainerId, 12.dp, 8.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
@@ -733,6 +735,7 @@ internal fun DiscussionRow(
                             thread.replies.forEach { reply ->
                                 ReplyItem(
                                     reply = reply,
+                                    isEpisode = isEpisode,
                                     currentUserId = currentUserId,
                                     loggedIn = loggedIn,
                                     actionBusy = actionBusy,
