@@ -126,7 +126,7 @@ internal fun EpisodeListContent(
     onOpenCoverGallery: () -> Unit = {},
     onOpenMovieCuplix: () -> Unit = {},
     onOpenMovieContributors: () -> Unit = {},
-    onOpenStudio: (Int, String) -> Unit = { _, _ -> },
+    onOpenStudio: (String) -> Unit = {},
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
 ) {
     val title = movie?.title.orEmpty()
