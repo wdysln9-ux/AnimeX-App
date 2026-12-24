@@ -123,7 +123,6 @@ enum class PlayerResize(
 ) {
     Fit("Pas layar", AspectRatioFrameLayout.RESIZE_MODE_FIT),
     Fill("Rentangkan", AspectRatioFrameLayout.RESIZE_MODE_FILL),
-    Zoom("Zoom", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     ;
 
     fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
