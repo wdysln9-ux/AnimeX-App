@@ -177,7 +177,7 @@ internal fun ProfileHistorySection(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 groups.forEach { (label, items) ->
-                    val open = expanded[label] ?: (label == HISTORY_TODAY || label == HISTORY_YESTERDAY)
+                    val open = expanded[label] ?: true
                     HistoryGroup(
                         label = label,
                         items = items,
