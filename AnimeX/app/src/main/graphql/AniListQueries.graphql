@@ -781,12 +781,13 @@ query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int) {
     siteUrl
     isAnimationStudio
     favourites
-    media(page: $page, perPage: $perPage, sort: [POPULARITY_DESC], isMain: false) {
+    media(page: $page, perPage: $perPage, sort: [POPULARITY_DESC]) {
       pageInfo {
         hasNextPage
       }
       nodes {
         id
+        type
         title {
           ...MediaTitleFields
         }
