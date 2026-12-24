@@ -17,6 +17,7 @@ object SettingsTransfer {
         "player",
         "home_sections",
         "navigation_prefs",
+        "navigation_profile",
         "notification_prefs",
         "network_settings",
         "language",
