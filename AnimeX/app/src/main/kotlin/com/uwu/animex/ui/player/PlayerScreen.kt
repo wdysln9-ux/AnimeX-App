@@ -89,6 +89,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -391,6 +393,8 @@ fun PlayerScreen(
     val commentCount by commentsViewModel.totalCount.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val snackbar = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
     val animScope = rememberCoroutineScope()
@@ -438,6 +442,10 @@ fun PlayerScreen(
     }
 
     fun toggleFullscreen() {
+        // A text field (for example, the comment composer) may still hold focus
+        // when the player rotates. Clear it and dismiss the IME before changing orientation.
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
         if (fullscreen) exitFullscreen() else enterFullscreen()
     }
 
