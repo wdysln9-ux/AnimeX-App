@@ -323,9 +323,8 @@ private fun TopResultCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .squircleSurface(color = MaterialTheme.colorScheme.primaryContainer, cornerRadius = 32.dp)
             .clickable(enabled = enabled, onClick = hapticClick(block = onClick), role = Role.Button)
-            .padding(10.dp),
+            .homeCardContainer(padding = 10.dp, radius = 32.dp),
     ) {
         Box(
             Modifier
