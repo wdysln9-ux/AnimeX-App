@@ -563,6 +563,7 @@ fun PlayerScreen(
     }
     LaunchedEffect(curEpId) {
         showComments = false
+        showPlayerSettings = false
         showDescription = false
     }
     LaunchedEffect(fullscreen, expanded) {
