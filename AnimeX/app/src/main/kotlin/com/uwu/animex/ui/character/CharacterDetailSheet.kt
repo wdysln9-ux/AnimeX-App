@@ -96,7 +96,7 @@ private fun CharacterDetailContent(
     val markwon = remember(context) {
         Markwon.builder(context)
             .usePlugin(TablePlugin.create(context))
-            .usePlugin(TaskListPlugin.create())
+            .usePlugin(TaskListPlugin.create(context))
             .usePlugin(StrikethroughPlugin.create())
             .build()
     }
