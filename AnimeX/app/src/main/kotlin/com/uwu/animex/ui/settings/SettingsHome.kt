@@ -457,12 +457,14 @@ private fun NavigationEntryRow(
                 fontWeight = FontWeight.Normal,
                 color = cs.onSurface,
             )
-            IconButton(onClick = onToggle) {
-                Icon(
-                    if (hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = if (hidden) "Tampilkan $label" else "Sembunyikan $label",
-                    tint = if (hidden) cs.onSurfaceVariant else cs.primary,
-                )
+            if (entry != NavigationEntry.Settings) {
+                IconButton(onClick = onToggle) {
+                    Icon(
+                        if (hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (hidden) "Tampilkan $label" else "Sembunyikan $label",
+                        tint = if (hidden) cs.onSurfaceVariant else cs.primary,
+                    )
+                }
             }
             IconButton(onClick = onMoveUp, enabled = index > 0) {
                 Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Pindahkan $label ke atas")
