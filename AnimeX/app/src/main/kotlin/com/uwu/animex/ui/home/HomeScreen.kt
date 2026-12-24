@@ -226,7 +226,7 @@ private fun HomeContent(
                         keepSlot = true,
                     ) {
                         if (historyIsLocal) {
-                            ContinueWatchingRow(history, onOpen, onPlay) { movie -> movie.id?.let(History::remove) }
+                            ContinueWatchingRow(history, onOpen, onPlay, onRemove = { movie -> movie.id?.let(History::remove) }, hiddenElements = layout.hiddenElements(entry))
                         } else {
                             PortraitRow(history, onOpen)
                         }
