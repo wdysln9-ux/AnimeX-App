@@ -230,6 +230,17 @@ object PlayerPrefs {
         edit { putFloat("anime_speed_${animeId}", speed) }
     }
 
+    fun getEpisodeNewestFirst(animeId: String): Boolean {
+        if (animeId.isBlank()) return false
+        val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE) ?: return false
+        return sp.getBoolean("episode_newest_first_${animeId}", false)
+    }
+
+    fun setEpisodeNewestFirst(animeId: String, newestFirst: Boolean) {
+        if (animeId.isBlank()) return
+        edit { putBoolean("episode_newest_first_${animeId}", newestFirst) }
+    }
+
     fun setQuality(value: Int) {
         quality = value
         edit { putInt(PrefKeys.Player.QUALITY, value) }
