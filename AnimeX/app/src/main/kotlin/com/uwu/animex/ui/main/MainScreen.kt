@@ -466,7 +466,7 @@ fun MainScreen(
             when (item.entry) {
                 NavigationEntry.Explore -> {
                     val now = SystemClock.elapsedRealtime()
-                    val isDoubleClick = lastExploreClickAt != 0L && now - lastExploreClickAt <= 350L
+                    val isDoubleClick = lastExploreClickAt != 0L && now - lastExploreClickAt <= 650L
                     lastExploreClickAt = if (isDoubleClick) 0L else now
                     if (isDoubleClick) {
                         searchExpanded = true
