@@ -23,16 +23,21 @@ internal fun ContainerSurface(
     color: Color,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
+    removeWhenFlattened: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val flattened = isContainerFlattened(id)
-    Surface(
-        shape = if (flattened) RectangleShape else shape,
-        color = if (flattened) Color.Transparent else color,
-        contentColor = contentColor,
-        modifier = modifier,
-        content = content,
-    )
+    if (flattened && removeWhenFlattened) {
+        content()
+    } else {
+        Surface(
+            shape = if (flattened) RectangleShape else shape,
+            color = if (flattened) Color.Transparent else color,
+            contentColor = contentColor,
+            modifier = modifier,
+            content = content,
+        )
+    }
 }
 
 @Composable
