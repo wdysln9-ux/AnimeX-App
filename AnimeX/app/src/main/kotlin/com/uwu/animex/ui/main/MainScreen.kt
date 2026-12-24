@@ -88,8 +88,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -290,8 +288,6 @@ fun MainScreen(
             searchExpandHaptic()
         }
     }
-    val density = LocalDensity.current
-    var barHeightPx by rememberSaveable { mutableStateOf(0f) }
     val statusBarTop = stableStatusBarTopPadding()
     val estimatedBarHeight = floatingTopBarSpace()
     var query by rememberSaveable { mutableStateOf("") }
@@ -433,12 +429,10 @@ fun MainScreen(
         }
     val topNavItems = navItems.filter { it.entry in navigationLayout.top }
     val bottomNavItems = navItems.filterNot { it.entry in navigationLayout.top }
-    val baseTopInset =
-        when {
-            landscape -> 0.dp
-            barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
-            else -> statusBarTop + 8.dp
-        }
+    // Reserve the full toolbar lane from the first composition. Previously this
+    // depended on a search-toolbar size callback, so cold start used only the
+    // status-bar inset and let page content slide underneath the top bar.
+    val baseTopInset = if (landscape) 0.dp else estimatedBarHeight
     // Top-positioned entries are actions in the existing top toolbar, not a second bar.
     val topInset = baseTopInset
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
@@ -650,7 +644,6 @@ fun MainScreen(
                     }
                     Box(
                         Modifier
-                            .onSizeChanged { barHeightPx = it.height.toFloat() }
                             .fillMaxWidth()
                             .padding(top = statusBarTop + 8.dp)
                             .padding(horizontal = 16.dp),
