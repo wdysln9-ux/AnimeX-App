@@ -248,10 +248,10 @@ fun ListScreen(
                 PaginatedMovieGrid(
                     loadKey = "list" to key,
                     loader = { page, force ->
-                        if (key == "update") {
-                            Api.newEpisodes(page = page, force = force)
-                        } else {
-                            Api.homeMovies(key, page = page, force = force)
+                        when {
+                            key == "update" -> Api.newEpisodes(page = page, force = force)
+                            key == "random" && page == 0 -> Api.home(force = force).random
+                            else -> Api.homeMovies(key, page = page, force = force)
                         }
                     },
                     onOpen = onOpen,
