@@ -751,7 +751,7 @@ fun MainScreen(
                     }
                 }
                 if (!landscape && bottomNavItems.isNotEmpty()) {
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = !searchExpanded,
                         enter = fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) + slideInVertically(tween(260, easing = AppMotion.EaseOutQuint)) { it / 3 },
                         exit = fadeOut(tween(120, easing = FastOutLinearInEasing)) + slideOutVertically(tween(180, easing = FastOutLinearInEasing)) { it / 3 },
