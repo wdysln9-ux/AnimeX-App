@@ -1937,9 +1937,10 @@ private fun CommentsPreviewCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Komentar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            if (totalCount != null) {
+            val commentTotal = totalCount
+            if (commentTotal != null) {
                 Text(
-                    totalCount.coerceAtLeast(0).toString(),
+                    commentTotal.coerceAtLeast(0).toString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.onSurfaceVariant,
                 )
