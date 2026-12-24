@@ -454,13 +454,6 @@ fun MainScreen(
             if (landscape) {
                 NavigationRail(
                     containerColor = Color.Transparent,
-                    header = {
-                        FloatingActionButton(
-                            onClick = { searchExpanded = true },
-                        ) {
-                            Icon(Icons.Outlined.Search, contentDescription = null)
-                        }
-                    },
                 ) {
                     Column(
                         Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -578,6 +571,7 @@ fun MainScreen(
                                                 onOpenType = onOpenType,
                                                 onOpenExploreChar = onOpenExploreChar,
                                                 onOpenCharTalk = onOpenCharTalk,
+                                                onOpenSearch = { searchExpanded = true },
                                             )
                                         else -> BookmarkScreen(onOpen)
                                     }
@@ -733,16 +727,6 @@ fun MainScreen(
                             if (searchExpanded) {
                                 renderExpandedSearchContent(portraitFocusRequester)
                             } else {
-                                IconButton(
-                                    onClick = hapticClick { searchExpanded = true },
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Search,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
                                 if (animeinAccountEnabled) {
                                     IconButton(
                                         onClick = hapticClick(block = onOpenGlobalChat),
