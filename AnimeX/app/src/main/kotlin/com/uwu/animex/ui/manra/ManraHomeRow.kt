@@ -49,6 +49,7 @@ import com.uwu.animex.ui.common.ViewsBadge
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -68,6 +69,7 @@ fun ManraRow(
                 item = item,
                 onClick = { onOpen(item.id) },
                 modifier = Modifier.width(105.dp * scale),
+                flattenRailContainer = true,
             )
         }
     }
@@ -78,7 +80,9 @@ fun ManraPosterCard(
     item: ManraSummary,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    flattenRailContainer: Boolean = false,
 ) {
+    val flatten = flattenRailContainer && isContainerFlattened("manra_rail_card")
     val cs = MaterialTheme.colorScheme
     val hideStats = rememberHideStats()
     val metaLabel =
@@ -92,9 +96,9 @@ fun ManraPosterCard(
         modifier =
             modifier
                 .hapticClick(onClick = onClick)
-                .squircleClip(20.dp)
-                .cardBackground()
-                .padding(8.dp),
+                .then(
+                    if (flatten) Modifier else Modifier.squircleClip(20.dp).cardBackground().padding(8.dp),
+                ),
     ) {
         Box(
             modifier =
