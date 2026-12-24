@@ -609,6 +609,11 @@ fun PlayerScreen(
     var playerRef by remember { mutableStateOf<Player?>(null) }
     var miniPlayWhenReady by remember { mutableStateOf(true) }
     var miniEnded by remember { mutableStateOf(false) }
+    LaunchedEffect(activeEpId) {
+        // Clear the previous episode's ended indicator as soon as the episode changes.
+        miniEnded = false
+        miniPlayWhenReady = true
+    }
     var miniBuffering by remember { mutableStateOf(false) }
     var miniPos by remember { mutableLongStateOf(0L) }
     var miniBuffered by remember { mutableLongStateOf(0L) }
