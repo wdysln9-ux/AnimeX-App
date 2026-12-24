@@ -108,7 +108,6 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.NavigationPrefs
 import com.uwu.animex.data.local.NavigationEntry
-import com.uwu.animex.data.local.NavigationBarPosition
 import com.uwu.animex.data.local.NavigationProfilePrefs
 import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.SearchHistory
@@ -432,12 +431,14 @@ fun MainScreen(
                 NavigationEntry.Settings -> NavItem(entry, label = stringResource(R.string.nav_settings), icon = Icons.Outlined.Settings, selectedIcon = Icons.Outlined.Settings)
             }
         }
+    val topNavItems = navItems.filter { it.entry in navigationLayout.top }
+    val bottomNavItems = navItems.filterNot { it.entry in navigationLayout.top }
     val topInset =
         when {
             landscape -> 0.dp
             barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
             else -> statusBarTop + 8.dp
-        }
+        } + if (!landscape && topNavItems.isNotEmpty()) floatingTabBarSpace() - stableNavBarBottomPadding() else 0.dp
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
@@ -479,8 +480,7 @@ fun MainScreen(
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
     Scaffold(containerColor = screenContainerColor()) { _ ->
         val navBottomInset = if (landscape) 0.dp else stableNavBarBottomPadding() + 8.dp
-        val navigationAtTop = navigationLayout.position == NavigationBarPosition.TOP
-        val bottomInset = (if (landscape || navigationAtTop) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
+        val bottomInset = (if (landscape || bottomNavItems.isEmpty()) 0.dp else floatingTabBarSpace() + 8.dp) + LocalMiniPlayerInset.current
         Row(Modifier.fillMaxSize()) {
             if (landscape) {
                 NavigationRail(
@@ -528,7 +528,7 @@ fun MainScreen(
                     ),
             ) {
                 CompositionLocalProvider(
-                    LocalTopInset provides (topInset + if (!landscape && navigationAtTop) (floatingTabBarSpace() - stableNavBarBottomPadding()) else 0.dp),
+                    LocalTopInset provides topInset,
                     LocalBottomInset provides bottomInset,
                     LocalBlurBackdrop provides (if (!landscape) backdrop else null),
                 ) {
