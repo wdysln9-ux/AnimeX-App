@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -280,7 +281,7 @@ private fun ContinueWatchingCard(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                 )
-                WavyLinearProgress(
+                LinearProgressIndicator(
                     progress = { Progress.fractionOf(w).coerceIn(0f, 1f) },
                     modifier =
                         Modifier
