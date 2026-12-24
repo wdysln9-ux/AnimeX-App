@@ -10,6 +10,13 @@ import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.ListenableFuture
 import com.uwu.animex.data.local.Progress
 
+data class PreloadedPlaybackTarget(
+    val episodeId: String,
+    val url: String,
+    val headers: Map<String, String>,
+    val subtitle: String,
+)
+
 object PlaybackSessions {
     var current: MediaSession? by mutableStateOf(null)
         private set
@@ -38,6 +45,7 @@ object PlaybackSessions {
         val episodeId: String,
         val url: String,
         val headers: Map<String, String>,
+        val subtitle: String,
         val player: ExoPlayer,
     )
 
@@ -46,17 +54,23 @@ object PlaybackSessions {
     val preloadedEpisodeId: String?
         get() = preloadedPlayback?.episodeId
 
+    fun preloadedTarget(episodeId: String): PreloadedPlaybackTarget? =
+        preloadedPlayback?.takeIf { it.episodeId == episodeId }?.let {
+            PreloadedPlaybackTarget(it.episodeId, it.url, it.headers, it.subtitle)
+        }
+
     fun storePreloadedPlayer(
         episodeId: String,
         url: String,
         headers: Map<String, String>,
         player: ExoPlayer,
+        subtitle: String = "AnimeX",
     ) {
         val previous = preloadedPlayback
         if (previous?.player !== player) {
             runCatching { previous?.player?.release() }
         }
-        preloadedPlayback = PreloadedPlayback(episodeId, url, headers.toMap(), player)
+        preloadedPlayback = PreloadedPlayback(episodeId, url, headers.toMap(), subtitle, player)
     }
 
     fun takePreloadedPlayer(
