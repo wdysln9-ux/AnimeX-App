@@ -121,7 +121,10 @@ enum class PlayerResize(
     Zoom("Perbesar", AspectRatioFrameLayout.RESIZE_MODE_ZOOM),
     ;
 
-    fun next(): PlayerResize = entries[(ordinal + 1) % entries.size]
+    fun next(): PlayerResize = when (this) {
+        Fit -> Fill
+        Fill, Zoom -> Fit
+    }
 }
 
 private const val SEEK_STEP_MS = 10_000L
