@@ -261,7 +261,7 @@ private fun HomeContent(
 
                 HomeSection.Random ->
                     section(entry.title, entry.icon, h.random, { onMore("random") }) {
-                        HomeMovieCatalog(h.random, layout.cardStyle(entry), onOpen, showRank = false)
+                        HomeMovieCatalog(h.random, layout.cardStyle(entry), onOpen, showRank = entry in layout.cardStyles)
                     }
             }
         }
