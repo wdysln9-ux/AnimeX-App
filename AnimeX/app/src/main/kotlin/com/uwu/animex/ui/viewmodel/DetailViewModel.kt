@@ -16,6 +16,7 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.AniZipInfo
 import com.uwu.animex.data.api.AnimeCharacter
+import com.uwu.animex.data.api.CharacterDetail
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.CharacterRepo
 import com.uwu.animex.data.api.MalIdLookup
@@ -287,6 +288,12 @@ data class EpisodeListUi(
 )
 
 @Immutable
+data class CharacterDetailUi(
+    val detail: CharacterDetail? = null,
+    val loading: Boolean = false,
+)
+
+@Immutable
 data class SideContentUi(
     val characters: List<AnimeCharacter> = emptyList(),
     val charactersLoading: Boolean = false,
@@ -420,6 +427,9 @@ class DetailViewModel(
     private var loadMoreJob: Job? = null
     private var mergeJob: Job? = null
     private var charactersJob: Job? = null
+    private var characterDetailJob: Job? = null
+    private val _characterDetail = MutableStateFlow(CharacterDetailUi())
+    val characterDetail: StateFlow<CharacterDetailUi> = _characterDetail.asStateFlow()
     private var trailersJob: Job? = null
     private var scoresJob: Job? = null
     private var scoresLoadedKey: String? = null
@@ -677,6 +687,29 @@ class DetailViewModel(
             viewModelScope.launch {
                 _episodeFlags.value = fetchTenraiEpisodeFlags(movieId)
             }
+    }
+
+    fun loadCharacterDetail(character: AnimeCharacter) {
+        val characterId = character.id ?: return
+        characterDetailJob?.cancel()
+        _characterDetail.value = CharacterDetailUi(loading = true)
+        characterDetailJob =
+            viewModelScope.launch {
+                val detail =
+                    try {
+                        CharacterRepo.loadDetail(characterId)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null
+                    }
+                _characterDetail.value = CharacterDetailUi(detail = detail, loading = false)
+            }
+    }
+
+    fun clearCharacterDetail() {
+        characterDetailJob?.cancel()
+        _characterDetail.value = CharacterDetailUi()
     }
 
     fun loadCharacters(movie: Movie) {
