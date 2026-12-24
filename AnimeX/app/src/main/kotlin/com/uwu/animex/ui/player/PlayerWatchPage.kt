@@ -1085,17 +1085,11 @@ private fun YouTubeDescriptionSheetPanel(
     val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
 
     val overview = epMeta?.overview?.trim()?.takeIf { it.isNotBlank() }
-    var showTranslated by rememberSaveable(headerTitle) { mutableStateOf(false) }
     var translatedOverview by remember(overview) { mutableStateOf(overview?.let { Translator.cached(it) }) }
-    var translating by remember(overview) { mutableStateOf(false) }
 
-    LaunchedEffect(showTranslated, overview) {
-        if (!showTranslated || overview == null || translatedOverview != null) return@LaunchedEffect
-        translating = true
-        val res = Translator.toIndonesian(listOf(overview))
-        translatedOverview = res.firstOrNull()
-        if (translatedOverview == null) showTranslated = false
-        translating = false
+    LaunchedEffect(overview) {
+        if (overview.isNullOrBlank() || translatedOverview != null) return@LaunchedEffect
+        translatedOverview = Translator.toIndonesian(listOf(overview)).firstOrNull()
     }
 
     BackHandler { onClose() }
@@ -1208,31 +1202,10 @@ private fun YouTubeDescriptionSheetPanel(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            if (showTranslated) translatedOverview ?: overview else overview,
+                            translatedOverview ?: overview,
                             style = MaterialTheme.typography.bodyMedium,
                             color = cs.onSurfaceVariant,
                         )
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            TextButton(
-                                onClick = hapticClick { if (!translating) showTranslated = !showTranslated },
-                                shapes = ButtonDefaults.shapes(),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                            ) {
-                                if (translating) {
-                                    AppLoadingIndicator(Modifier.size(16.dp))
-                                } else {
-                                    Icon(Icons.Outlined.Translate, null, modifier = Modifier.size(16.dp))
-                                }
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    if (showTranslated) "Teks asli" else "Terjemahkan",
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            }
-                        }
                     }
                 }
 
