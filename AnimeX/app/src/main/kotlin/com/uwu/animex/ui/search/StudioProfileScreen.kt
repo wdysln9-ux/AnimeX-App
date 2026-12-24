@@ -4,6 +4,8 @@ package com.uwu.animex.ui.search
 
 import android.content.Intent
 import android.net.Uri
+import java.text.NumberFormat
+import java.util.Locale
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -187,7 +189,7 @@ fun StudioProfileScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 favourites?.let {
-                                    Text("favorit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${NumberFormat.getIntegerInstance(Locale("id", "ID")).format(it)} favorit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 siteUrl?.let { url ->
                                     Text(
