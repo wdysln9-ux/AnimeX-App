@@ -311,7 +311,7 @@ private fun HomeSectionRow(
                     tint = if (section in hidden) cs.onSurfaceVariant else cs.primary,
                 )
             }
-            if (section !in setOf(HomeSection.Cuplix, HomeSection.Manra, HomeSection.ContinueWatching)) {
+            if (section !in setOf(HomeSection.Cuplix, HomeSection.Manra)) {
                 IconButton(onClick = onStyleClick) {
                     Icon(
                         Icons.Outlined.Tune,
@@ -504,7 +504,17 @@ private fun HomeCardStyleSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    val availableElements = when (selected) {
+    val isContinueWatching = section == HomeSection.ContinueWatching
+    val availableElements = if (isContinueWatching) {
+        listOf(
+            HomeCardElement.ContinuePoster,
+            HomeCardElement.ContinuePlayIcon,
+            HomeCardElement.ContinueTitle,
+            HomeCardElement.ContinueEpisode,
+            HomeCardElement.ContinueTime,
+            HomeCardElement.ContinueProgress,
+        )
+    } else when (selected) {
         HomeCardStyle.Portrait -> listOf(HomeCardElement.Title, HomeCardElement.Genre, HomeCardElement.Label, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.ReleaseDate, HomeCardElement.Schedule)
         HomeCardStyle.Trending -> listOf(HomeCardElement.Title, HomeCardElement.Label, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.Rank)
         HomeCardStyle.Popular -> listOf(HomeCardElement.Title, HomeCardElement.Genre, HomeCardElement.Views, HomeCardElement.Favorites, HomeCardElement.Rank)
@@ -523,7 +533,7 @@ private fun HomeCardStyleSheet(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
-            HomeCardStyle.entries.forEachIndexed { index, style ->
+            if (!isContinueWatching) HomeCardStyle.entries.forEachIndexed { index, style ->
                 SheetOptionItem(
                     index = index,
                     count = HomeCardStyle.entries.size,
@@ -534,7 +544,7 @@ private fun HomeCardStyleSheet(
                 )
             }
             Text(
-                "Sembunyikan elemen",
+                if (isContinueWatching) "Tampilkan informasi kartu" else "Sembunyikan elemen",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 18.dp, bottom = 6.dp),
