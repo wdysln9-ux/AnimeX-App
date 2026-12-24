@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -547,10 +548,10 @@ internal fun DiscussionRow(
                         ContainerSurface(
                             id = "discussion_comment_item",
                             color = bubbleColor,
-                            shape = BubbleShape,
+                            shape = RectangleShape,
                             modifier =
                                 Modifier
-                                    .clip(BubbleShape)
+                                    .clip(RectangleShape)
                                     .hapticClick(
                                         onLongClick = { if (canOpenActions) actionsExpanded = true },
                                         onClick = openAuthorProfile,
