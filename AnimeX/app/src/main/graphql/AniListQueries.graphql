@@ -705,7 +705,7 @@ query GetLibraryChunk($userId: Int, $chunk: Int, $perChunk: Int) {
 query GetPublicAnimeById($id: Int) {
   Media(id: $id, type: ANIME) {
     ...PublicMediaFields
-    studios(sort: [FAVOURITES_DESC]) {
+    studioCredits: studios(sort: [FAVOURITES_DESC]) {
       edges {
         node {
           id
