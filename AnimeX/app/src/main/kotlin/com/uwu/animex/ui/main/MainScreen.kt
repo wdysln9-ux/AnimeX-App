@@ -435,8 +435,8 @@ fun MainScreen(
     val topInset =
         when {
             landscape -> 0.dp
-            barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, estimatedBarHeight)
-            else -> estimatedBarHeight
+            barHeightPx > 0f -> maxOf(with(density) { barHeightPx.toDp() }, statusBarTop + 8.dp)
+            else -> statusBarTop + 8.dp
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size })
     val mainPagerState = rememberMainPagerState(pagerState)
