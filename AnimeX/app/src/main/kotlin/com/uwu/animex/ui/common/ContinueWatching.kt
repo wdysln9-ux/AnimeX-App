@@ -405,7 +405,13 @@ fun ContinueWatchingRow(
         items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
             ContinueWatchingCard(
                 m,
-                Modifier.width(280.dp * scale).then(animateItemExpressive()),
+                Modifier.width(
+                    when (style) {
+                        HomeCardStyle.Popular, HomeCardStyle.Waiting -> 152.dp * scale
+                        HomeCardStyle.Trending -> 320.dp * scale
+                        else -> 280.dp * scale
+                    },
+                ).then(animateItemExpressive()),
                 onLongClick = { pendingRemove = m },
                 scale = scale,
                 hiddenElements = hiddenElements,
