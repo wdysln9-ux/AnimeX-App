@@ -487,7 +487,7 @@ fun ProgressPosterCard(
             .homeCardContainer(padding = 8.dp, radius = 20.dp),
     ) {
         Box(Modifier.squircleClip(12.dp)) {
-            Poster(posterUrl, Modifier.fillMaxWidth().height(150.dp), radius = 12.dp)
+            Poster(posterUrl, Modifier.fillMaxWidth().aspectRatio(2f / 3f), radius = 12.dp)
             if (rewatchCount > 0) {
                 Row(
                     modifier =
