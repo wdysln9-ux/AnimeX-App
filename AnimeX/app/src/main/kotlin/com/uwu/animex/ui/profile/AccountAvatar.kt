@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
@@ -38,6 +39,7 @@ fun AccountAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
     selected: Boolean = false,
+    target: NavigationProfileTarget? = null,
 ) {
     val malUser by Mal.user.collectAsStateWithLifecycle()
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
@@ -45,10 +47,15 @@ fun AccountAvatar(
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val syncPref by SyncSourcePref.source.collectAsStateWithLifecycle()
     val pic =
-        when (SyncSourcePref.effective(syncPref, malLoggedIn, aniLoggedIn)) {
-            SyncSource.MAL -> malUser?.picture
-            SyncSource.ANILIST -> aniUser?.avatar
-            SyncSource.LOCAL -> null
+        when (target) {
+            NavigationProfileTarget.ANILIST -> aniUser?.avatar
+            NavigationProfileTarget.ANIMEIN -> null
+            null ->
+                when (SyncSourcePref.effective(syncPref, malLoggedIn, aniLoggedIn)) {
+                    SyncSource.MAL -> malUser?.picture
+                    SyncSource.ANILIST -> aniUser?.avatar
+                    SyncSource.LOCAL -> null
+                }
         }
     if (!pic.isNullOrBlank()) {
         SteadyAsyncImage(
