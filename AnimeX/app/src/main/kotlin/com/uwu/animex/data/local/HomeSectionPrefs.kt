@@ -31,15 +31,30 @@ enum class HomeSection(
         get() = titleProvider()
 }
 
+enum class HomeCardStyle(val label: String) {
+    Portrait("Portrait"), Trending("Trending"), Popular("Popular"), NewTitle("Judul Baru"), Waiting("Paling Ditunggu"),
+}
+
+fun defaultHomeCardStyle(section: HomeSection): HomeCardStyle = when (section) {
+    HomeSection.Hot, HomeSection.Random -> HomeCardStyle.Trending
+    HomeSection.Popular -> HomeCardStyle.Popular
+    HomeSection.NewTitles -> HomeCardStyle.NewTitle
+    HomeSection.Waiting -> HomeCardStyle.Waiting
+    else -> HomeCardStyle.Portrait
+}
+
 data class HomeSectionLayout(
     val order: List<HomeSection> = HomeSection.entries,
     val hidden: Set<HomeSection> = emptySet(),
+    val cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap(),
 ) {
-    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty()
+    val isDefault: Boolean get() = order == HomeSection.entries && hidden.isEmpty() && cardStyles.isEmpty()
+    fun cardStyle(section: HomeSection): HomeCardStyle = cardStyles[section] ?: defaultHomeCardStyle(section)
 }
 
 object HomeSectionPrefs {
     private const val HIDDEN_KEY = "hidden_sections"
+    private const val CARD_STYLES_KEY = "card_styles"
     private lateinit var appContext: Context
 
     private val _layout = MutableStateFlow(HomeSectionLayout())
@@ -52,6 +67,7 @@ object HomeSectionPrefs {
         _layout.value = build(
             parse(prefs.getString(PrefKeys.HomeSection.ORDER, null)),
             parse(prefs.getString(HIDDEN_KEY, null)).toSet(),
+            parseCardStyles(prefs.getString(CARD_STYLES_KEY, null)),
         )
     }
 
@@ -83,6 +99,15 @@ object HomeSectionPrefs {
         persist()
     }
 
+    fun setCardStyle(section: HomeSection, style: HomeCardStyle) {
+        _layout.update { current ->
+            val styles = current.cardStyles.toMutableMap()
+            if (style == defaultHomeCardStyle(section)) styles.remove(section) else styles[section] = style
+            current.copy(cardStyles = styles)
+        }
+        persist()
+    }
+
     fun reset() {
         _layout.value = HomeSectionLayout()
         persist()
@@ -92,6 +117,7 @@ object HomeSectionPrefs {
         JSONObject()
             .put("order", JSONArray(_layout.value.order.map { it.key }))
             .put("hidden", JSONArray(_layout.value.hidden.map { it.key }))
+            .put("cardStyles", JSONObject(_layout.value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }))
 
     fun restoreJson(o: JSONObject) {
         val order = o.optJSONArray("order")?.let { arr ->
@@ -100,7 +126,11 @@ object HomeSectionPrefs {
         val hidden = o.optJSONArray("hidden")?.let { arr ->
             parse((0 until arr.length()).joinToString(",") { arr.optString(it) }).toSet()
         }.orEmpty()
-        _layout.value = build(order.orEmpty(), hidden)
+        val styleJson = o.optJSONObject("cardStyles")
+        val styles = styleJson?.let { json -> HomeSection.entries.mapNotNull { section ->
+            HomeCardStyle.entries.firstOrNull { it.name == json.optString(section.key) }?.let { section to it }
+        }.toMap() }.orEmpty()
+        _layout.value = build(order.orEmpty(), hidden, styles)
         persist()
     }
 
@@ -111,11 +141,13 @@ object HomeSectionPrefs {
             .mapNotNull { key -> HomeSection.entries.firstOrNull { it.key == key } }
             .distinct()
 
-    private fun build(
-        order: List<HomeSection>,
-        hidden: Set<HomeSection> = emptySet(),
-    ): HomeSectionLayout =
-        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden)
+    private fun parseCardStyles(raw: String?): Map<HomeSection, HomeCardStyle> = runCatching {
+        val json = JSONObject(raw.orEmpty())
+        HomeSection.entries.mapNotNull { section -> HomeCardStyle.entries.firstOrNull { it.name == json.optString(section.key) }?.let { section to it } }.toMap()
+    }.getOrDefault(emptyMap())
+
+    private fun build(order: List<HomeSection>, hidden: Set<HomeSection> = emptySet(), cardStyles: Map<HomeSection, HomeCardStyle> = emptyMap()): HomeSectionLayout =
+        HomeSectionLayout(order + HomeSection.entries.filterNot { it in order }, hidden, cardStyles)
 
     private fun persist() {
         if (!::appContext.isInitialized) return
@@ -125,6 +157,7 @@ object HomeSectionPrefs {
             .edit()
             .putString(PrefKeys.HomeSection.ORDER, value.order.joinToString(",") { it.key })
             .putString(HIDDEN_KEY, value.hidden.joinToString(",") { it.key })
+            .putString(CARD_STYLES_KEY, JSONObject(value.cardStyles.mapKeys { it.key.key }.mapValues { it.value.name }).toString())
             .apply()
     }
 }
