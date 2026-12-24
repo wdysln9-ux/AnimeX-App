@@ -121,7 +121,20 @@ object Translator {
         }
     }
 
-    fun cached(text: String): String? = synchronized(cache) { cache[text] }
+    fun cached(text: String): String? = synchronized(cache) { cache[text]?.let(::normalizeIndonesian) }
+
+    private val pronounPattern = Regex("\\b(saya|anda)\\b", RegexOption.IGNORE_CASE)
+
+    private fun normalizeIndonesian(text: String): String =
+        pronounPattern.replace(text) { match ->
+            val replacement = if (match.value.equals("saya", ignoreCase = true)) "aku" else "kamu"
+            when {
+                match.value == match.value.uppercase() -> replacement.uppercase()
+                match.value.firstOrNull()?.isUpperCase() == true ->
+                    replacement.replaceFirstChar(Char::uppercase)
+                else -> replacement
+            }
+        }
 
     suspend fun toIndonesian(text: String): String? = toIndonesian(listOf(text)).first()
 
