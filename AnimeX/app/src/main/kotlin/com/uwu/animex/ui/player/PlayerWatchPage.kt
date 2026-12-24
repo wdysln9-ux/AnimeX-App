@@ -79,7 +79,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material.icons.outlined.SkipPrevious
 import androidx.compose.material.icons.outlined.Translate
@@ -184,8 +183,6 @@ import com.uwu.animex.ui.common.rememberHideStats
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import com.uwu.animex.ui.common.rememberSyncedWatched
 import com.uwu.animex.ui.common.show
-import com.uwu.animex.ui.detail.shareAnime
-import com.uwu.animex.ui.detail.shareEpisode
 import com.uwu.animex.ui.discussion.DiscussionRow
 import com.uwu.animex.ui.discussion.ReplyTarget
 import com.uwu.animex.ui.discussion.ThreadState
@@ -431,19 +428,6 @@ internal fun PlayerWatchPage(
                     rewatching = synced.rewatching,
                     statusEnabled = movie != null && movieId != null,
                     onStatusClick = { movie?.let { openStatus(it.copy(id = movieId)) } },
-                    onShare = {
-                        if (movieId != null) {
-                            shareEpisode(
-                                ctx,
-                                resolvedAnimeTitle,
-                                movieId,
-                                currentEpId,
-                                currentIndex,
-                            )
-                        } else {
-                            shareAnime(ctx, Movie(id = movieId, title = animeTitle))
-                        }
-                    },
                     currentDownload = currentDownload,
                     onStartDownload = { download(curEpisodeObj) },
                     chips = chips,
@@ -741,7 +725,6 @@ private fun YouTubeActionPillsRow(
     rewatching: Boolean,
     statusEnabled: Boolean,
     onStatusClick: () -> Unit,
-    onShare: () -> Unit,
     currentDownload: Downloads.Item?,
     onStartDownload: () -> Unit,
     chips: List<WatchChip>,
@@ -847,13 +830,6 @@ private fun YouTubeActionPillsRow(
                 maxLines = 1,
             )
         }
-
-        YouTubePillActionChip(
-            icon = Icons.Outlined.Share,
-            label = "Bagikan",
-            onClick = onShare,
-        )
-
 
 
         chips.forEachIndexed { index, chip ->
