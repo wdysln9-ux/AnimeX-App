@@ -39,7 +39,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Forum
@@ -92,10 +91,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
-import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.BlurContentBox
-import com.uwu.animex.ui.common.DialogCancelButton
-import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DiscussionListPlaceholder
 import com.uwu.animex.ui.common.DiscussionRowPlaceholder
 import com.uwu.animex.ui.common.ErrorState
@@ -167,7 +163,6 @@ fun GlobalChatScreen(
 
     val draftState = rememberTextFieldState()
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
-    var logoutDialog by remember { mutableStateOf(false) }
     var highlightedMessageId by remember { mutableStateOf<String?>(null) }
     var barHeightPx by remember { mutableIntStateOf(0) }
     val barHeight = with(density) { barHeightPx.toDp() }
@@ -438,10 +433,6 @@ fun GlobalChatScreen(
         FloatingTopBar(
             backdrop = backdrop,
             onBack = onBack,
-            trailingIcon = if (animeinAccountEnabled && loggedIn) Icons.AutoMirrored.Outlined.Logout else null,
-            trailingDescription = AppStrings.get(R.string.str_log_out),
-            trailingTint = cs.error,
-            onTrailingClick = { logoutDialog = true },
             modifier = Modifier.align(Alignment.TopCenter),
             title = {
                 Column {
@@ -493,22 +484,6 @@ fun GlobalChatScreen(
                         .onSizeChanged { barHeightPx = it.height },
             )
         }
-    }
-
-    if (logoutDialog) {
-        AppDialog(
-            icon = Icons.AutoMirrored.Outlined.Logout,
-            title = AppStrings.get(R.string.str_log_out_of_account),
-            onDismiss = { logoutDialog = false },
-            text = { Text(AppStrings.get(R.string.str_you_need_to_log_in_again)) },
-            confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.str_log_out)) {
-                    logoutDialog = false
-                    viewModel.logout()
-                }
-            },
-            dismissButton = { DialogCancelButton { logoutDialog = false } },
-        )
     }
 
     previewImageUrl?.let { url ->
