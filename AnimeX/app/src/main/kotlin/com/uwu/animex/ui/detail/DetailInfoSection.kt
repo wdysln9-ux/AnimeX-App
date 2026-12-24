@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.api.Api
@@ -80,52 +79,39 @@ internal fun InfoSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
     val showMal = syncSource == SyncSource.MAL
     val showAni = syncSource == SyncSource.ANILIST
     val openRelatedAnime: (TrackerRelation) -> Unit = { item ->
-        if (showAni) {
-            runCatching {
-                uriHandler.openUri(item.siteUrl?.takeIf { it.isNotBlank() } ?: "https://anilist.co/anime/${item.id}")
+        scope.launch {
+            val title = item.title
+            val normalizedTitle = normalizeRelatedAnimeTitle(title)
+            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
+            val matches = searchTitles.flatMap { query -> Api.search(query) }
+            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
+                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
+                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
             }
-        } else {
-            scope.launch {
-                val title = item.title
-                val normalizedTitle = normalizeRelatedAnimeTitle(title)
-                val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
-                val matches = searchTitles.flatMap { query -> Api.search(query) }
-                val match = matches.distinctBy { it.id }.firstOrNull { movie ->
-                    val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
-                    names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
-                }
-                val movieId = match?.id?.takeIf { it.isNotBlank() }
-                if (movieId != null) {
-                    onOpenAnimeByTitle(movieId)
-                } else {
-                    Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
-                }
+            val movieId = match?.id?.takeIf { it.isNotBlank() }
+            if (movieId != null) {
+                onOpenAnimeByTitle(movieId)
+            } else {
+                Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
             }
         }
     }
     val openRelatedRecommendation: (TrackerRecommendation) -> Unit = { item ->
-        if (showAni) {
-            runCatching {
-                uriHandler.openUri(item.siteUrl?.takeIf { it.isNotBlank() } ?: "https://anilist.co/anime/${item.id}")
+        scope.launch {
+            val title = item.title
+            val normalizedTitle = normalizeRelatedAnimeTitle(title)
+            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
+            val matches = searchTitles.flatMap { query -> Api.search(query) }
+            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
+                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
+                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
             }
-        } else {
-            scope.launch {
-                val title = item.title
-                val normalizedTitle = normalizeRelatedAnimeTitle(title)
-                val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
-                val matches = searchTitles.flatMap { query -> Api.search(query) }
-                val match = matches.distinctBy { it.id }.firstOrNull { movie ->
-                    val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
-                    names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
-                }
-                val movieId = match?.id?.takeIf { it.isNotBlank() }
-                if (movieId != null) onOpenAnimeByTitle(movieId)
-                else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
-            }
+            val movieId = match?.id?.takeIf { it.isNotBlank() }
+            if (movieId != null) onOpenAnimeByTitle(movieId)
+            else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
         }
     }
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
