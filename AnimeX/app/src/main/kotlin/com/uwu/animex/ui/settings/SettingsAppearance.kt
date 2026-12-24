@@ -106,8 +106,6 @@ import com.uwu.animex.ui.util.DisplayRefreshRate
 import com.uwu.animex.ui.util.RefreshRateType
 
 @Composable
-
-@Composable
 internal fun FontGroup() {
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
@@ -165,6 +163,7 @@ internal fun FontGroup() {
     }
 }
 
+@Composable
 internal fun ThemeColorGroup() {
     val cs = MaterialTheme.colorScheme
     val settings by Appearance.settings.collectAsStateWithLifecycle()
