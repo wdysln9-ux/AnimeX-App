@@ -28,9 +28,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,8 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.api.Api
+import kotlinx.coroutines.launch
 import com.uwu.animex.ui.common.ContainerSurface
 import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.data.model.Movie
@@ -66,7 +71,26 @@ internal fun InfoSection(
     syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
+    onOpenAnimeByTitle: (String) -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val openRelatedAnime: (String) -> Unit = { title ->
+        scope.launch {
+            val normalizedTitle = normalizeRelatedAnimeTitle(title)
+            val matches = Api.search(title)
+            val match = matches.firstOrNull { movie ->
+                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
+                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
+            }
+            val movieId = match?.id?.takeIf { it.isNotBlank() }
+            if (movieId != null) {
+                onOpenAnimeByTitle(movieId)
+            } else {
+                Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val showMal = syncSource == SyncSource.MAL
     val showAni = syncSource == SyncSource.ANILIST
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
@@ -208,13 +232,14 @@ internal fun InfoSection(
         }
         AnimatedVisibility(visible = relations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRelations.isNotEmpty()) {
-                TrackerRelationsCard(relations = lastRelations, modifier = Modifier.fillMaxWidth())
+                TrackerRelationsCard(relations = lastRelations, onOpenTitle = openRelatedAnime, modifier = Modifier.fillMaxWidth())
             }
         }
         AnimatedVisibility(visible = recommendations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRecommendations.isNotEmpty()) {
                 TrackerRecommendationsCard(
                     recommendations = lastRecommendations,
+                    onOpenTitle = openRelatedAnime,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
