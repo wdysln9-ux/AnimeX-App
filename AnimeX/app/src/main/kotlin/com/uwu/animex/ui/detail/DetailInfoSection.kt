@@ -378,6 +378,7 @@ private fun normalizeRelatedAnimeSearchPhrase(value: String): String {
         .replace(Regex("\\b(third|3rd)\\s+season\\b"), "season 3")
         .replace(Regex("\\b(fourth|4th)\\s+season\\b"), "season 4")
         .replace(Regex("\\b(fifth|5th)\\s+season\\b"), "season 5")
+        .replace(Regex("\\b(\\d+)\\s+season\\b"), "season $1")
         .replace(Regex("\\bseason\\s+(first|one)\\b"), "season 1")
         .replace(Regex("\\bseason\\s+(second|two)\\b"), "season 2")
         .replace(Regex("\\bseason\\s+(third|three)\\b"), "season 3")
