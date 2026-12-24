@@ -31,6 +31,8 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.VerticalAlignTop
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -467,7 +469,7 @@ private fun NavigationEntryRow(
                 color = cs.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 4.dp),
             )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, bottom = 8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, bottom = 8.dp)) {
                 SheetOptionItem(
                     index = 0,
                     count = 2,
