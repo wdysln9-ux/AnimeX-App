@@ -539,7 +539,7 @@ private fun HomeCardStyleSheet(
     ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
             Text(
-                if (isContinueWatching) "Gaya kartu Lanjut Tonton" else "Jenis tampilan ${section.title}",
+                if (section == HomeSection.ContinueWatching) "Gaya kartu Lanjut Tonton" else "Jenis tampilan ${section.title}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp),
