@@ -199,6 +199,7 @@ fun SettingsSheet(
                         VisualEffectsGroup()
                         BackgroundGroup()
                         DisplayGroup()
+                        ContainerSettingsGroup()
                         HomeGroup()
                         PlayerGroup()
                         NotificationsGroup()
