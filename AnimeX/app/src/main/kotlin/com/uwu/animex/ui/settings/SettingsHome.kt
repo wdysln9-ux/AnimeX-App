@@ -558,8 +558,10 @@ private fun HomeCardStyleSheet(
                 ) {
                     Text(element.label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                     Checkbox(
-                        checked = element in hiddenElements,
-                        onCheckedChange = { onElementToggle(element, it) },
+                        checked = if (isContinueWatching) element !in hiddenElements else element in hiddenElements,
+                        onCheckedChange = { checked ->
+                            onElementToggle(element, if (isContinueWatching) !checked else checked)
+                        },
                     )
                 }
             }
