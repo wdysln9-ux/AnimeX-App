@@ -528,7 +528,7 @@ fun MainScreen(
                     ),
             ) {
                 CompositionLocalProvider(
-                    LocalTopInset provides (topInset + if (!landscape && navigationAtTop) floatingTabBarSpace() else 0.dp),
+                    LocalTopInset provides (topInset + if (!landscape && navigationAtTop) (floatingTabBarSpace() - stableNavBarBottomPadding()) else 0.dp),
                     LocalBottomInset provides bottomInset,
                     LocalBlurBackdrop provides (if (!landscape) backdrop else null),
                 ) {
@@ -656,7 +656,7 @@ fun MainScreen(
                     )
                 }
 
-                if (!landscape) {
+                if (!landscape && searchExpanded) {
                     val searchGlassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
                     val portraitFocusRequester = remember { FocusRequester() }
                     LaunchedEffect(searchExpanded) {
@@ -695,14 +695,10 @@ fun MainScreen(
                                     .padding(horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (searchExpanded) {
-                                renderExpandedSearchContent(portraitFocusRequester)
-                            } else {
-
-                            }
+                            renderExpandedSearchContent(portraitFocusRequester)
                         }
                     }
-                } else if (searchExpanded) {
+                } else if (landscape && searchExpanded) {
                     val landscapeFocusRequester = remember { FocusRequester() }
                     LaunchedEffect(Unit) {
                         landscapeFocusRequester.requestFocus()
@@ -727,7 +723,7 @@ fun MainScreen(
                     }
                 }
 
-                if (!landscape) {
+                if (!landscape && navItems.isNotEmpty()) {
                     androidx.compose.animation.AnimatedVisibility(
                         visible = !searchExpanded,
                         enter =
