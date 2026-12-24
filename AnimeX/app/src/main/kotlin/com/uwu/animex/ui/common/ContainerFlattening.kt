@@ -21,6 +21,7 @@ internal fun ContainerSurface(
     id: String,
     shape: Shape,
     color: Color,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -28,7 +29,7 @@ internal fun ContainerSurface(
     Surface(
         shape = if (flattened) RectangleShape else shape,
         color = if (flattened) Color.Transparent else color,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = contentColor,
         modifier = modifier,
         content = content,
     )
