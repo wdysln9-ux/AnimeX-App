@@ -598,21 +598,18 @@ private fun CoverArtworkCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(
-                                    if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(15.dp),
-                                )
-                                Text(
-                                    text = artwork.pointValue.toString(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
+                            Icon(
+                                if (artwork.isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = if (artwork.isLiked) cs.primary else cs.onSurfaceVariant,
+                            )
+                            Text(
+                                text = artwork.pointValue.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (artwork.isLiked) cs.primary else cs.onSurfaceVariant,
+                            )
                         }
                     }
                 }
