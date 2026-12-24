@@ -577,16 +577,11 @@ private fun PosterArtworkCard(
                         )
                     }
                     if (onVote != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = if (artwork.isLiked) cs.primaryContainer else cs.surfaceContainerHighest,
-                            contentColor = if (artwork.isLiked) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                            modifier =
-                                Modifier
-                                    .clip(CircleShape)
-                                    .clickable(onClick = hapticClick(block = onVote)),
+                        Row(
+                            modifier = Modifier.clickable(onClick = hapticClick(block = onVote)),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
