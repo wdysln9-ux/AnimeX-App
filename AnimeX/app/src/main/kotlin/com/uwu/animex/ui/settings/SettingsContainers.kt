@@ -64,11 +64,6 @@ private val galleryOptions = listOf(
     ContainerOption("gallery_poster_card", "Wadah setiap poster"),
     ContainerOption("gallery_cover_card", "Wadah setiap cover"),
 )
-private val catalogOptions = listOf(
-    ContainerOption("catalog_cuplix_card", "Kartu katalog Cuplix"),
-    ContainerOption("catalog_manra_card", "Kartu katalog Manra"),
-)
-
 @Composable
 internal fun ContainerSettingsGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
@@ -78,7 +73,7 @@ internal fun ContainerSettingsGroup() {
         initiallyExpanded = false,
     ) {
         Text(
-            "Aktifkan untuk menghilangkan latar, sudut, dan padding kartu atau wadah yang dipilih. Isi tetap ditampilkan.",
+            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Kartu, baris teks, dan tombol tidak diatur di sini.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
@@ -87,7 +82,6 @@ internal fun ContainerSettingsGroup() {
         ContainerOptionSection("Diskusi dan Komentar", discussionOptions, settings.flattenedContainers)
         ContainerOptionSection("Karakter", characterOptions, settings.flattenedContainers)
         ContainerOptionSection("Galeri", galleryOptions, settings.flattenedContainers)
-        ContainerOptionSection("Katalog", catalogOptions, settings.flattenedContainers)
         Spacer(Modifier.height(8.dp))
     }
 }
