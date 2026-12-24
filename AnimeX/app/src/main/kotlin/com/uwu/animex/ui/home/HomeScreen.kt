@@ -226,11 +226,14 @@ private fun HomeContent(
                         },
                         keepSlot = true,
                     ) {
-                        if (historyIsLocal) {
-                            ContinueWatchingRow(history, onOpen, onPlay, onRemove = { movie -> movie.id?.let(History::remove) }, hiddenElements = layout.hiddenElements(entry), style = layout.cardStyle(entry))
-                        } else {
-                            PortraitRow(history, onOpen)
-                        }
+                        ContinueWatchingRow(
+                            history,
+                            onOpen,
+                            onPlay,
+                            onRemove = { movie -> movie.id?.let(History::remove) },
+                            hiddenElements = layout.hiddenElements(entry),
+                            style = layout.cardStyle(entry),
+                        )
                     }
                 }
 
