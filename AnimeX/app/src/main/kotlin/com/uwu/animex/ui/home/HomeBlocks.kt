@@ -70,6 +70,8 @@ import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.formatGenres
 import com.uwu.animex.ui.common.formatReadableDate
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
+import com.uwu.animex.ui.common.rememberHomeCardsFlat
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.label
 import com.uwu.animex.ui.common.listKey
@@ -101,9 +103,7 @@ fun HotBlock(
                     .hapticClick(
                         onLongClick = statusLongClick,
                         onClick = { m.id?.let(onOpen) },
-                    ).squircleClip(24.dp)
-                    .cardBackground()
-                    .padding(8.dp),
+                    ).homeCardContainer(padding = 8.dp, radius = 24.dp),
             ) {
                 Box(Modifier.squircleClip(16.dp)) {
                     Poster(
@@ -205,6 +205,7 @@ fun PopularBlock(
 ) {
     val scale = rememberHomeCardScale()
     val hideStats = rememberHideStats()
+    val flatCards = rememberHomeCardsFlat()
     val chunks = remember(list) { list.distinctById().chunked(3) }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -218,9 +219,7 @@ fun PopularBlock(
             Column(
                 Modifier
                     .width(308.dp * scale)
-                    .squircleClip(24.dp)
-                    .cardBackground()
-                    .padding(10.dp),
+                    .homeCardContainer(padding = 10.dp, radius = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 page.forEachIndexed { itemIndex, m ->
@@ -238,7 +237,7 @@ fun PopularBlock(
                                 if (rank == 1) {
                                     MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f)
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                    if (flatCards) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest
                                 },
                             ).padding(horizontal = 6.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
