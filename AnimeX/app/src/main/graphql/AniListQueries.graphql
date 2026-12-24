@@ -705,6 +705,14 @@ query GetLibraryChunk($userId: Int, $chunk: Int, $perChunk: Int) {
 query GetPublicAnimeById($id: Int) {
   Media(id: $id, type: ANIME) {
     ...PublicMediaFields
+    studioCredits: studios(sort: [FAVOURITES_DESC]) {
+      edges {
+        node {
+          id
+          name
+        }
+      }
+    }
   }
 }
 
@@ -774,3 +782,39 @@ query GetCharacterDetail($id: Int) {
 }
 
 
+query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int) {
+  Studio(id: $id, search: $search) {
+    id
+    name
+    siteUrl
+    isAnimationStudio
+    favourites
+    media(page: $page, perPage: $perPage, sort: [POPULARITY_DESC]) {
+      pageInfo {
+        hasNextPage
+      }
+      nodes {
+        id
+        type
+        title {
+          romaji
+          english
+          native
+        }
+        coverImage {
+          large
+          extraLarge
+        }
+        format
+        seasonYear
+        startDate {
+          year
+        }
+        episodes
+        averageScore
+        popularity
+        genres
+      }
+    }
+  }
+}
