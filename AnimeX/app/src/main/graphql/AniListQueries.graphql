@@ -746,3 +746,29 @@ query GetSeasonChainByMalId($idMal: Int) {
     }
   }
 }
+
+
+query GetCharacterDetail($id: Int) {
+  Character(id: $id) {
+    id
+    name {
+      userPreferred
+      full
+      native
+      alternative
+    }
+    image {
+      large
+      medium
+    }
+    description(asHtml: false)
+    gender
+    age
+    dateOfBirth {
+      year
+      month
+      day
+    }
+    siteUrl
+  }
+}
