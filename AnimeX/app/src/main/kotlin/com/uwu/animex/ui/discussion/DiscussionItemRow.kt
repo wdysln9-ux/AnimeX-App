@@ -350,7 +350,7 @@ private fun ReplyItem(
                         }
                     }
                 }
-                Row(Modifier.padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (meta.isNotEmpty()) {
                         Text(
                             meta,
@@ -358,7 +358,7 @@ private fun ReplyItem(
                             color = cs.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp),
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                     if (!readOnly) {
