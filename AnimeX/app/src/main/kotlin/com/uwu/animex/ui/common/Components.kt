@@ -69,6 +69,7 @@ import com.uwu.animex.data.local.ArtworkOverride
 import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
+import top.yukonga.miuix.kmp.squircle.squircleClip
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import java.text.NumberFormat
 import java.util.Locale
