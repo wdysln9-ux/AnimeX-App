@@ -183,6 +183,7 @@ internal fun TrackerRelationsCard(
                                     Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(2f / 3f)
+                                        .clip(RoundedCornerShape(14.dp))
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                             ) {
                                 if (!item.coverUrl.isNullOrBlank()) {
@@ -285,6 +286,7 @@ internal fun TrackerRecommendationsCard(
                                     Modifier
                                         .fillMaxWidth()
                                         .aspectRatio(2f / 3f)
+                                        .clip(RoundedCornerShape(14.dp))
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                             ) {
                                 if (!item.coverUrl.isNullOrBlank()) {
