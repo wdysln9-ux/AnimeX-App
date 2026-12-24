@@ -280,21 +280,6 @@ dependencies {
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
 
-    // CloudStream extension runtime and compatibility dependencies
-    implementation("com.github.recloudstream.cloudstream:library:v4.8.0")
-    implementation("org.apache.commons:commons-compress:1.27.1")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
-    implementation("io.reactivex:rxjava:1.3.8")
-    implementation("uy.kohesive.injekt:injekt-core:1.16.1")
-    implementation("com.squareup.okhttp3:okhttp-brotli:5.5.0")
-    implementation("com.squareup.okhttp3:okhttp-zstd:5.5.0")
-    compileOnly("com.github.Blatzar:NiceHttp:0.4.17")
-    runtimeOnly("io.ktor:ktor-http:3.2.3")
-    implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation("androidx.webkit:webkit:1.11.0")
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
-    implementation("androidx.media3:media3-exoplayer-smoothstreaming:1.11.1")
 
     // Firebase & Google Play Services
     implementation(platform(libs.firebase.bom))
