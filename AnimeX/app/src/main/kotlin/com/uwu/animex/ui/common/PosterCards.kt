@@ -69,6 +69,7 @@ fun PortraitCard(
     modifier: Modifier,
     showTime: Boolean = false,
     showReleaseDate: Boolean = false,
+    showPopularity: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     labelOverride: String? = null,
     genreAsChip: Boolean = false,
@@ -159,8 +160,8 @@ fun PortraitCard(
             overflow = TextOverflow.Ellipsis,
             lineHeight = 16.sp,
         )
-        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (!hideStats && HomeCardElement.Views !in hiddenElements)) Spacer(Modifier.height(4.dp))
-        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (!hideStats && HomeCardElement.Views !in hiddenElements)) {
+        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (showPopularity && !hideStats && HomeCardElement.Favorites !in hiddenElements) || (!showPopularity && !hideStats && HomeCardElement.Views !in hiddenElements)) Spacer(Modifier.height(4.dp))
+        if ((showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements) || (showPopularity && !hideStats && HomeCardElement.Favorites !in hiddenElements) || (!showPopularity && !hideStats && HomeCardElement.Views !in hiddenElements)) {
             Box {
                 when {
                     showReleaseDate && HomeCardElement.ReleaseDate !in hiddenElements -> {
@@ -172,7 +173,15 @@ fun PortraitCard(
                             lineHeight = 14.sp,
                         )
                     }
-                    !hideStats && HomeCardElement.Views !in hiddenElements -> {
+                    showPopularity && !hideStats && HomeCardElement.Favorites !in hiddenElements -> {
+                        StatLine(
+                            { StarBadge() },
+                            "Popularitas AniList ${fmtNum(m.favorites)}",
+                            MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 14.sp,
+                        )
+                    }
+                    !showPopularity && !hideStats && HomeCardElement.Views !in hiddenElements -> {
                         StatLine(
                             { ViewsBadge() },
                             AppStrings.get(R.string.fmt_views, fmtNum(m.views)),
