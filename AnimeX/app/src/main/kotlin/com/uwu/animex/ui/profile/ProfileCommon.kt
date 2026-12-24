@@ -200,6 +200,7 @@ internal fun ProfileScaffold(
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
+                showBack = !embeddedInMain,
                 title =
                     title
                         ?.takeIf { it.isNotBlank() }
