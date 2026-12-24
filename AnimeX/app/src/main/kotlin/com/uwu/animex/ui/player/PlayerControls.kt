@@ -596,9 +596,15 @@ fun PlayerChrome(
         } else {
             Modifier
                 .pointerInput(player, gesturesEnabled, swapVolBright) {
+                    var tapPending = false
+                    var controlsVisibleBeforeTap = false
                     detectTapGestures(
                         onTap = {
-                            visible = !visible
+                            // The controls were already revealed on pointer-down.
+                            // Only hide them after a completed single tap when they
+                            // were visible before that tap.
+                            visible = controlsVisibleBeforeTap
+                            tapPending = false
                             poke++
                         },
                         onDoubleTap =
@@ -606,6 +612,11 @@ fun PlayerChrome(
                                 null
                             } else {
                                 { o ->
+                                    // A double tap should keep the original hidden
+                                    // state instead of leaving controls revealed by
+                                    // the first pointer-down.
+                                    visible = controlsVisibleBeforeTap
+                                    tapPending = false
                                     doubleTapHaptic()
                                     val w = size.width
                                     when {
@@ -626,6 +637,7 @@ fun PlayerChrome(
                         onLongPress =
                             if (gesturesEnabled) {
                                 {
+                                    tapPending = false
                                     holdHaptic()
                                     holding = true
                                 }
@@ -633,7 +645,16 @@ fun PlayerChrome(
                                 null
                             },
                         onPress = {
-                            tryAwaitRelease()
+                            if (!tapPending) {
+                                controlsVisibleBeforeTap = visible
+                                tapPending = true
+                                if (!visible) {
+                                    visible = true
+                                    poke++
+                                }
+                            }
+                            val released = tryAwaitRelease()
+                            if (!released) tapPending = false
                             if (holding) holding = false
                         },
                     )
