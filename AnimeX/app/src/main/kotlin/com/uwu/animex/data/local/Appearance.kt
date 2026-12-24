@@ -274,7 +274,7 @@ data class AppearanceSettings(
         "detail_stat_age_rating", "detail_stat_content_classification", "detail_stat_adult",
         "detail_tags_genres", "detail_score_distribution", "detail_next_episode",
         "detail_external_links", "detail_tracker_info",
-        "episode_comment_item", "discussion_comment_item", "discussion_reply", "character_info",
+        "episode_comment_item", "episode_comment_reply", "discussion_comment_item", "discussion_comment_reply", "character_info",
         "gallery_poster_card", "gallery_cover_card",
     ),
     val hapticsEnabled: Boolean = true,
