@@ -883,8 +883,8 @@ fun PlayerScreen(
             }
             PlayerChrome(
                 player = player,
-                title = activeTitle,
-                subtitle = subtitle,
+                title = activeTitle.substringBeforeLast(" - Ep ", activeTitle),
+                subtitle = if (!curIndex.isNullOrBlank()) "Episode $curIndex" else "Episode",
                 locked = locked,
                 onLockedChange = { locked = it },
                 resize = resize,
