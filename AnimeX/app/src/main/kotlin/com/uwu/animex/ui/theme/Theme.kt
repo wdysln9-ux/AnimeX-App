@@ -1,6 +1,9 @@
 package com.uwu.animex.ui.theme
 
 import android.os.Build
+import android.graphics.Typeface
+import android.net.Uri
+import java.io.File
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -12,6 +15,8 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
@@ -121,6 +126,19 @@ fun AppTheme(
     darkTheme: Boolean = rememberAppDarkTheme(settings.mode),
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
+    val customFontFamily = remember(settings.customFontUri) {
+        settings.customFontUri?.let { savedUri ->
+            runCatching {
+                val fontFile = File(context.cacheDir, "animex-custom-font")
+                context.contentResolver.openInputStream(Uri.parse(savedUri))!!.use { input ->
+                    fontFile.outputStream().use { output -> input.copyTo(output) }
+                }
+                FontFamily(Typeface.createFromFile(fontFile))
+            }.getOrNull()
+        }
+    }
+    val typography = remember(customFontFamily) { appTypography(customFontFamily) }
     val systemSeed = if (DynamicColorSupported) colorResource(android.R.color.system_accent1_500) else null
     val seed = systemSeed.takeIf { settings.dynamicColor } ?: settings.seedColor
     val overrides = settings.roleOverrides
@@ -149,7 +167,7 @@ fun AppTheme(
         state = state,
         motionScheme = MotionScheme.expressive(),
         shapes = AppShapes,
-        typography = AppTypography,
+        typography = typography,
         animate = settings.animateColorChange,
         animationSpec = colorSpec,
     ) {
