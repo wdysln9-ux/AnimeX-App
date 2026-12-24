@@ -66,6 +66,7 @@ object NavigationPrefs {
     }
 
     fun setHidden(entry: NavigationEntry, hidden: Boolean) {
+        if (entry == NavigationEntry.Settings) return
         _layout.update { current ->
             current.copy(hidden = if (hidden) current.hidden + entry else current.hidden - entry)
         }
@@ -91,7 +92,11 @@ object NavigationPrefs {
         order: List<NavigationEntry>,
         hidden: Set<NavigationEntry>,
         position: NavigationBarPosition,
-    ) = NavigationLayout(order + NavigationEntry.entries.filterNot { it in order }, hidden, position)
+    ) = NavigationLayout(
+        order + NavigationEntry.entries.filterNot { it in order },
+        hidden - NavigationEntry.Settings,
+        position,
+    )
 
     private fun persist() {
         if (!::appContext.isInitialized) return
