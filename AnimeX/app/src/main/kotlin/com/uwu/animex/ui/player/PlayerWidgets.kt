@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,6 +119,7 @@ internal fun EmbedTopBar(
     onLock: (Boolean) -> Unit,
     showLock: Boolean = true,
     onComment: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
     compact: Boolean = false,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -153,6 +155,12 @@ internal fun EmbedTopBar(
                 if (onComment != null) {
                     OverlayButton(onComment) {
                         Icon(Icons.Outlined.Forum, contentDescription = "Komentar episode", tint = Color.White)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (onSettings != null) {
+                    OverlayButton(onSettings) {
+                        Icon(Icons.Outlined.Settings, contentDescription = "Pengaturan pemutar", tint = Color.White)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
