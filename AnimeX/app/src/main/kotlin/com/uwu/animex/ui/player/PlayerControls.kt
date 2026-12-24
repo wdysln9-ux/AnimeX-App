@@ -241,6 +241,12 @@ fun PlayerChrome(
     val autoSkipRecap by PlayerPrefs.autoSkipRecap.collectAsStateWithLifecycle()
     var visible by remember(epId) { mutableStateOf(!hideControlsOnStart) }
     var suppressInitialControls by remember(epId) { mutableStateOf(hideControlsOnStart) }
+    LaunchedEffect(epId, hideControlsOnStart) {
+        if (hideControlsOnStart) {
+            visible = false
+            suppressInitialControls = true
+        }
+    }
     var poke by remember { mutableIntStateOf(0) }
     val pillScroll = rememberScrollState()
     var sleepNow by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -249,6 +255,11 @@ fun PlayerChrome(
     var isPlaying by remember { mutableStateOf(player.isPlaying) }
     var buffering by remember { mutableStateOf(player.playbackState == Player.STATE_BUFFERING) }
     var ended by remember { mutableStateOf(player.playbackState == Player.STATE_ENDED) }
+
+    // A newly selected episode must not inherit the previous episode's ended UI state.
+    LaunchedEffect(epId) {
+        ended = false
+    }
     var pos by remember { mutableLongStateOf(player.currentPosition.coerceAtLeast(0)) }
     var buffered by remember { mutableLongStateOf(0L) }
     var dur by remember { mutableLongStateOf(0L) }
