@@ -57,7 +57,7 @@ import com.uwu.animex.ui.common.DialogCheckRow
 import com.uwu.animex.ui.common.DialogConfirmButton
 
 @Composable
-internal fun PlayerGroup() {
+internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val cs = MaterialTheme.colorScheme
     val hidden by PlayerPrefs.hiddenButtons.collectAsStateWithLifecycle()
     val gesturesEnabled by PlayerPrefs.gesturesEnabled.collectAsStateWithLifecycle()
@@ -95,7 +95,7 @@ internal fun PlayerGroup() {
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
 
-    SettingGroup(icon = Icons.Outlined.PlayCircle, title = "Pemutar", initiallyExpanded = false) {
+    SettingGroup(icon = Icons.Outlined.PlayCircle, title = "Pemutar", initiallyExpanded = initiallyExpanded) {
         PrefItem(
             icon = Icons.Outlined.Percent,
             title = "Kapan episode dianggap udah ditonton",
