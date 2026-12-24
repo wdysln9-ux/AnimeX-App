@@ -721,7 +721,7 @@ internal fun EpisodeListContent(
                             val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                                 .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
                             val episodeMeta = epNum?.let { aniZip?.episodes?.get(it) }
-                            key(ep.title, episodeMeta?.title) {
+                            key(ep.title, ep.overview, episodeMeta?.title, episodeMeta?.overview) {
                                 EpisodeRow(
                                     ep,
                                     fallbackImage = episodeFallbackImage,
