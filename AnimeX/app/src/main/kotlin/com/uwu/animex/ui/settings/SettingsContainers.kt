@@ -64,6 +64,10 @@ private val galleryOptions = listOf(
     ContainerOption("gallery_poster_card", "Wadah setiap poster"),
     ContainerOption("gallery_cover_card", "Wadah setiap cover"),
 )
+private val catalogOptions = listOf(
+    ContainerOption("cuplix_rail_card", "Wadah kartu Cuplix di rail katalog"),
+    ContainerOption("manra_rail_card", "Wadah kartu Manra di rail katalog"),
+)
 @Composable
 internal fun ContainerSettingsGroup() {
     val settings by Appearance.settings.collectAsStateWithLifecycle()
@@ -82,6 +86,7 @@ internal fun ContainerSettingsGroup() {
         ContainerOptionSection("Diskusi dan Komentar", discussionOptions, settings.flattenedContainers)
         ContainerOptionSection("Karakter", characterOptions, settings.flattenedContainers)
         ContainerOptionSection("Galeri", galleryOptions, settings.flattenedContainers)
+        ContainerOptionSection("Katalog", catalogOptions, settings.flattenedContainers)
         Spacer(Modifier.height(8.dp))
     }
 }
