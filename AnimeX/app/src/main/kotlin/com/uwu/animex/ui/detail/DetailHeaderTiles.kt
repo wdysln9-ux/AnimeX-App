@@ -442,7 +442,27 @@ internal fun SynonymsTile(
     }
 }
 
-internal const val SynopsisCollapsedLines = 5
+@Composable
+internal fun ExpandableSynopsis(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = InfoCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CardLabel(AppStrings.get(R.string.str_synopsis), Icons.Outlined.Description)
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
 
 @Composable
 internal fun ExpandableSynopsis(
