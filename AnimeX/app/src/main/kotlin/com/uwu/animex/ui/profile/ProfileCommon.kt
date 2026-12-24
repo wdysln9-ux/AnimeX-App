@@ -134,6 +134,7 @@ internal fun ProfileScaffold(
     tabItems: List<ProfileTab> = profileTabs,
     refreshing: Boolean = false,
     onRefresh: (() -> Unit)? = null,
+    embeddedInMain: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -144,11 +145,15 @@ internal fun ProfileScaffold(
         isBackEnabled = isTopEntry && tabs != null && tabs.selected != 0,
         onBackCompleted = { tabs?.onSelect?.invoke(0) },
     )
-    val useNavRail = tabs != null && LocalWindowLayoutInfo.current.useNavigationRail
+    val useNavRail = !embeddedInMain && tabs != null && LocalWindowLayoutInfo.current.useNavigationRail
     val showBar = tabs != null && !useNavRail
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
-    val bottomInset = if (showBar) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()
+    val profileTabOffset = if (embeddedInMain && showBar) floatingTabBarSpace() + 8.dp else 0.dp
+    val bottomInset =
+        if (showBar) floatingTabBarSpace() + 8.dp + profileTabOffset
+        else if (embeddedInMain) floatingTabBarSpace() + 8.dp
+        else stableNavBarBottomPadding()
     val contentPad = PaddingValues(top = topBarSpace, bottom = bottomInset)
     Row(Modifier.fillMaxSize()) {
         if (useNavRail) {
@@ -210,6 +215,7 @@ internal fun ProfileScaffold(
                     selectedIndex = { tabs.selected },
                     onSelected = tabs.onSelect,
                     backdrop = backdrop,
+                    bottomOffset = profileTabOffset,
                     label = { it.label },
                     icon = { item, i ->
                         AnimatedNavIcon(tabs.selected == i, item.icon, item.label, selectedIcon = item.selectedIcon)
