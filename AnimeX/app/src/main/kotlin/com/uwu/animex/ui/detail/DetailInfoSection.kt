@@ -84,20 +84,49 @@ internal fun InfoSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val openRelatedAnime: (String) -> Unit = { title ->
-        scope.launch {
-            val normalizedTitle = normalizeRelatedAnimeTitle(title)
-            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
-            val matches = searchTitles.flatMap { query -> Api.search(query) }
-            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
-                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
-                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
+    val uriHandler = LocalUriHandler.current
+    val openRelatedAnime: (TrackerRelation) -> Unit = { item ->
+        if (showAni) {
+            runCatching {
+                uriHandler.openUri(item.siteUrl?.takeIf { it.isNotBlank() } ?: "https://anilist.co/anime/${item.id}")
             }
-            val movieId = match?.id?.takeIf { it.isNotBlank() }
-            if (movieId != null) {
-                onOpenAnimeByTitle(movieId)
-            } else {
-                Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
+        } else {
+            scope.launch {
+                val title = item.title
+                val normalizedTitle = normalizeRelatedAnimeTitle(title)
+                val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
+                val matches = searchTitles.flatMap { query -> Api.search(query) }
+                val match = matches.distinctBy { it.id }.firstOrNull { movie ->
+                    val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
+                    names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
+                }
+                val movieId = match?.id?.takeIf { it.isNotBlank() }
+                if (movieId != null) {
+                    onOpenAnimeByTitle(movieId)
+                } else {
+                    Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    val openRelatedRecommendation: (TrackerRecommendation) -> Unit = { item ->
+        if (showAni) {
+            runCatching {
+                uriHandler.openUri(item.siteUrl?.takeIf { it.isNotBlank() } ?: "https://anilist.co/anime/${item.id}")
+            }
+        } else {
+            scope.launch {
+                val title = item.title
+                val normalizedTitle = normalizeRelatedAnimeTitle(title)
+                val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
+                val matches = searchTitles.flatMap { query -> Api.search(query) }
+                val match = matches.distinctBy { it.id }.firstOrNull { movie ->
+                    val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
+                    names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
+                }
+                val movieId = match?.id?.takeIf { it.isNotBlank() }
+                if (movieId != null) onOpenAnimeByTitle(movieId)
+                else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -261,7 +290,7 @@ internal fun InfoSection(
         }
         AnimatedVisibility(visible = relations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastRelations.isNotEmpty()) {
-                TrackerRelationsCard(relations = lastRelations, onOpenTitle = openRelatedAnime, modifier = Modifier.fillMaxWidth())
+                TrackerRelationsCard(relations = lastRelations, onOpenTitle = openRelatedRecommendation, modifier = Modifier.fillMaxWidth())
             }
         }
         AnimatedVisibility(visible = recommendations.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
