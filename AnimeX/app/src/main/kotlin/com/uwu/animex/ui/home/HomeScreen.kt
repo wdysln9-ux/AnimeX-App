@@ -31,6 +31,7 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
+import com.uwu.animex.data.local.HomeCardStyle
 import com.uwu.animex.data.local.HomeSectionLayout
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.manra.ManraApi
@@ -233,22 +234,22 @@ private fun HomeContent(
 
                 HomeSection.NewEpisodes ->
                     section(entry.title, entry.icon, h.update, { onMore("update") }) {
-                        PortraitRow(h.update, onOpen, genreAsChip = true)
+                        HomeMovieCatalog(h.update, layout.cardStyle(entry), onOpen, genreAsChip = true)
                     }
 
                 HomeSection.Hot ->
-                    section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HotBlock(h.hot, onOpen) }
+                    section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HomeMovieCatalog(h.hot, layout.cardStyle(entry), onOpen) }
 
                 HomeSection.NewTitles ->
-                    section(entry.title, entry.icon, h.new, { onMore("new") }) { NewTitleRow(h.new, onOpen) }
+                    section(entry.title, entry.icon, h.new, { onMore("new") }) { HomeMovieCatalog(h.new, layout.cardStyle(entry), onOpen) }
 
                 HomeSection.Today ->
                     section(entry.title, entry.icon, today, { onMore("today") }, keepSlot = true) {
-                        PortraitRow(today, onOpen, showTime = true)
+                        HomeMovieCatalog(today, layout.cardStyle(entry), onOpen, showTime = true)
                     }
 
                 HomeSection.Waiting ->
-                    section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { WaitingRow(h.waiting, onOpen) }
+                    section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { HomeMovieCatalog(h.waiting, layout.cardStyle(entry), onOpen) }
 
                 HomeSection.Popular ->
                     section(
@@ -256,11 +257,11 @@ private fun HomeContent(
                         entry.icon,
                         h.popular,
                         { onMore("popular") },
-                    ) { PopularBlock(h.popular, onOpen) }
+                    ) { HomeMovieCatalog(h.popular, layout.cardStyle(entry), onOpen) }
 
                 HomeSection.Random ->
                     section(entry.title, entry.icon, h.random, { onMore("random") }) {
-                        HotBlock(h.random, onOpen, showRank = false)
+                        HomeMovieCatalog(h.random, layout.cardStyle(entry), onOpen, showRank = false)
                     }
             }
         }
@@ -290,3 +291,21 @@ private var previewCache: List<Movie>? = null
 
 private fun cachedPreviewList(source: List<Movie>): List<Movie> =
     previewCache ?: source.shuffled().also { previewCache = it }
+
+@Composable
+private fun HomeMovieCatalog(
+    list: List<Movie>,
+    style: HomeCardStyle,
+    onOpen: (String) -> Unit,
+    showTime: Boolean = false,
+    genreAsChip: Boolean = false,
+    showRank: Boolean = true,
+) {
+    when (style) {
+        HomeCardStyle.Portrait -> PortraitRow(list, onOpen, showTime = showTime, genreAsChip = genreAsChip)
+        HomeCardStyle.Trending -> HotBlock(list, onOpen, showRank = showRank)
+        HomeCardStyle.Popular -> PopularBlock(list, onOpen)
+        HomeCardStyle.NewTitle -> NewTitleRow(list, onOpen)
+        HomeCardStyle.Waiting -> WaitingRow(list, onOpen)
+    }
+}
