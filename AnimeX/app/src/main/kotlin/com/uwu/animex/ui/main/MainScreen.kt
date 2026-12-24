@@ -180,17 +180,16 @@ private const val BOOKMARK_TAB = 3
 private val MAIN_FADE_EXTRA = 16.dp
 
 @Composable
-private fun rememberNavItems(syncSource: SyncSource): List<NavItem> =
+private fun rememberNavItems(): List<NavItem> =
     listOf(
         NavItem(NavigationEntry.Home, 0, stringResource(R.string.nav_home), Icons.Outlined.Home, Icons.Filled.Home),
         NavItem(NavigationEntry.Schedule, 1, stringResource(R.string.nav_schedule), Icons.Outlined.DateRange, Icons.Filled.DateRange),
         NavItem(NavigationEntry.Explore, 2, stringResource(R.string.nav_explore), Icons.Outlined.Explore, Icons.Filled.Explore),
         NavItem(
             NavigationEntry.Bookmark, 3,
-            if (syncSource != SyncSource.LOCAL) syncSource.label else stringResource(R.string.nav_bookmark),
-            if (syncSource != SyncSource.LOCAL) Icons.Outlined.AccountCircle else Icons.Outlined.BookmarkBorder,
-            if (syncSource != SyncSource.LOCAL) Icons.Filled.AccountCircle else Icons.Filled.Bookmark,
-            useAccountAvatar = syncSource != SyncSource.LOCAL,
+            stringResource(R.string.nav_bookmark),
+            Icons.Outlined.BookmarkBorder,
+            Icons.Filled.Bookmark,
         ),
     )
 
@@ -408,7 +407,7 @@ fun MainScreen(
     }
 
     val landscape = LocalWindowLayoutInfo.current.useNavigationRail
-    val baseNav = rememberNavItems(syncSource)
+    val baseNav = rememberNavItems()
     val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
     val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val navItems = navigationLayout.order
@@ -423,6 +422,7 @@ fun MainScreen(
                     label = if (profileTarget == NavigationProfileTarget.ANILIST) "AniList" else "Animein",
                     icon = Icons.Outlined.AccountCircle,
                     selectedIcon = Icons.Filled.AccountCircle,
+                    useAccountAvatar = true,
                 )
                 NavigationEntry.GlobalChat -> NavItem(entry, label = stringResource(R.string.nav_global_chat), icon = Icons.Outlined.Forum, selectedIcon = Icons.Outlined.Forum)
                 NavigationEntry.Notifications -> NavItem(entry, label = stringResource(R.string.nav_notifications), icon = Icons.Outlined.Notifications, selectedIcon = Icons.Outlined.Notifications)
