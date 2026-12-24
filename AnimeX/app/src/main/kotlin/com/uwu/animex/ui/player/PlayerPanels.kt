@@ -122,11 +122,7 @@ internal fun sleepSelection(index: Int): SleepSelection =
     }
 
 internal fun speedChoices(): List<Float> =
-    PlayerPrefs.speedPresets.value
-        .mapNotNull { it.toFloatOrNull() }
-        .sorted()
-        .filterNot { it == 1.25f || it == 1.75f }
-        .ifEmpty { listOf(0.5f, 0.75f, 1f, 1.5f, 2f, 4f) }
+    listOf(0.5f, 1f, 2f, 3f, 4f)
 
 @Composable
 internal fun SpeedPanel(
