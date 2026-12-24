@@ -79,7 +79,7 @@ private fun ContainerOptionSection(
         SwitchItem(
             icon = Icons.Outlined.ViewAgenda,
             title = option.label,
-            subtitle = null,
+            subtitle = "",
             shape = itemShape(index, options.size),
             checked = option.id in selected,
             enabled = true,
