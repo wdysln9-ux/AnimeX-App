@@ -908,7 +908,6 @@ private fun YouTubeActionPillsRow(
             }
             }
         }
-    }
 
         if (onPrev != null || onNext != null) {
             Row(
@@ -968,6 +967,7 @@ private fun YouTubeActionPillsRow(
                 }
             }
         }
+    }
 }
 
 @Composable
