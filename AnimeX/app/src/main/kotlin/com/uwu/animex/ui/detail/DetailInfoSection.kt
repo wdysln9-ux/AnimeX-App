@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import android.widget.Toast
+import java.text.Normalizer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,8 +79,9 @@ internal fun InfoSection(
     val openRelatedAnime: (String) -> Unit = { title ->
         scope.launch {
             val normalizedTitle = normalizeRelatedAnimeTitle(title)
-            val matches = Api.search(title)
-            val match = matches.firstOrNull { movie ->
+            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
+            val matches = searchTitles.flatMap { query -> Api.search(query) }
+            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
                 val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
                 names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
             }
@@ -366,5 +368,30 @@ internal fun StaggeredTwoColumnGrid(
     }
 }
 
+private fun normalizeRelatedAnimeSearchPhrase(value: String): String {
+    var phrase = Normalizer.normalize(value, Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase()
+        .replace(Regex("(\\d+)(st|nd|rd|th)\\b"), "$1")
+        .replace(Regex("\\b(first|1st)\\s+season\\b"), "season 1")
+        .replace(Regex("\\b(second|2nd)\\s+season\\b"), "season 2")
+        .replace(Regex("\\b(third|3rd)\\s+season\\b"), "season 3")
+        .replace(Regex("\\b(fourth|4th)\\s+season\\b"), "season 4")
+        .replace(Regex("\\b(fifth|5th)\\s+season\\b"), "season 5")
+        .replace(Regex("\\bseason\\s+(first|one)\\b"), "season 1")
+        .replace(Regex("\\bseason\\s+(second|two)\\b"), "season 2")
+        .replace(Regex("\\bseason\\s+(third|three)\\b"), "season 3")
+        .replace(Regex("\\bseason\\s+(fourth|four)\\b"), "season 4")
+        .replace(Regex("\\bseason\\s+(fifth|five)\\b"), "season 5")
+    val romanNumbers = mapOf("ii" to "2", "iii" to "3", "iv" to "4", "v" to "5", "vi" to "6")
+    phrase = Regex("\\b(ii|iii|iv|v|vi)\\b").replace(phrase) { match ->
+        val before = phrase.substring(0, match.range.first).trimEnd().substringAfterLast(' ')
+        val after = phrase.substring(match.range.last + 1).trim()
+        if (before in setOf("season", "part", "cour") || after.isEmpty()) romanNumbers[match.value] ?: match.value
+        else match.value
+    }
+    return phrase.replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim().replace(Regex("\\s+"), " ")
+}
+
 private fun normalizeRelatedAnimeTitle(value: String): String =
-    value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+    normalizeRelatedAnimeSearchPhrase(value).replace(" ", "")
