@@ -288,6 +288,7 @@ data class AppearanceSettings(
     val seasonalThemes: Boolean = true,
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.MIUIX,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.ALWAYS_RIGHT,
+    val disableNavigationAnimations: Boolean = false,
 )
 
 val AppearanceSettings.seedColor: Color
@@ -378,6 +379,7 @@ object Appearance {
                         p.getString(PrefKeys.Appearance.PREDICTIVE_BACK_ANIMATION, null)
                             ?: d.predictiveBackAnimation.value,
                     ),
+                disableNavigationAnimations = p.getBoolean(PrefKeys.Appearance.DISABLE_NAVIGATION_ANIMATIONS, d.disableNavigationAnimations),
                 predictiveBackExitDirection =
                     PredictiveBackExitDirection.fromValueOrDefault(
                         p.getString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, null)
@@ -472,6 +474,9 @@ object Appearance {
     fun setPredictiveBackExitDirection(direction: PredictiveBackExitDirection) =
         update { it.copy(predictiveBackExitDirection = direction) }
 
+    fun setDisableNavigationAnimations(enabled: Boolean) =
+        update { it.copy(disableNavigationAnimations = enabled) }
+
     fun lastRandomBackground(): String? =
         if (::appContext.isInitialized) {
             appContext
@@ -541,6 +546,7 @@ object Appearance {
             .putBoolean(PrefKeys.Appearance.SEASONAL_THEMES, next.seasonalThemes)
             .putString(PrefKeys.Appearance.PREDICTIVE_BACK_ANIMATION, next.predictiveBackAnimation.value)
             .putString(PrefKeys.Appearance.PREDICTIVE_BACK_EXIT_DIRECTION, next.predictiveBackExitDirection.value)
+            .putBoolean(PrefKeys.Appearance.DISABLE_NAVIGATION_ANIMATIONS, next.disableNavigationAnimations)
             .apply()
     }
 }
