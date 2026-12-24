@@ -1,8 +1,8 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
-internal const val SynopsisCollapsedLines = 6
-
 package com.uwu.animex.ui.detail
+
+internal const val SynopsisCollapsedLines = 6
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
