@@ -2134,14 +2134,12 @@ private fun EpisodeCommentsPanel(
             )
             if (commentTotal != null) {
                 Text(
-                    commentTotal.coerceAtLeast(0).toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = cs.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+                    "(${commentTotal.coerceAtLeast(0)})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
-            } else {
-                Spacer(Modifier.weight(1f))
             }
+            Spacer(Modifier.weight(1f))
             Box {
                 IconButton(onClick = hapticClick { sortMenuExpanded = true }) {
                     Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = "Urutkan komentar")
