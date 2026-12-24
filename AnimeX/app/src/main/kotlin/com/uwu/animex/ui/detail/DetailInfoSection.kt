@@ -253,6 +253,7 @@ private fun TrackerNextAiringCard(
         id = "detail_next_episode",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier,
     ) {
         Row(
