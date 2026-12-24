@@ -891,6 +891,11 @@ fun PlayerChrome(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                                 ) {
+                                    Icon(
+                                        Icons.Outlined.Forum,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                    )
                                     Text(
                                         "Komentar",
                                         color = Color.White,
