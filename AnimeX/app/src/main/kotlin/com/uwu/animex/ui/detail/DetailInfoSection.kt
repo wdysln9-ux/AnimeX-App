@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material3.toShape
 import android.widget.Toast
 import java.text.Normalizer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +66,9 @@ import com.uwu.animex.ui.viewmodel.TrackerStaff
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
 import com.uwu.animex.ui.viewmodel.TrackerStreamingEpisode
 import com.uwu.animex.ui.viewmodel.TrackerTag
+import com.uwu.animex.graphql.GetPublicAnimeByIdQuery
+import com.uwu.animex.sync.anilist.AniListApolloClient
+import com.apollographql.apollo.api.Optional
 
 @Composable
 internal fun InfoSection(
@@ -73,6 +78,7 @@ internal fun InfoSection(
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
     onOpenAnimeByTitle: (String) -> Unit = {},
+    onOpenStudio: (Int, String) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -91,6 +97,22 @@ internal fun InfoSection(
             } else {
                 Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+    var studioLinks by remember(scores.aniListId) { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
+    LaunchedEffect(scores.aniListId, syncSource) {
+        val aniId = scores.aniListId
+        if (syncSource == SyncSource.ANILIST && aniId != null) {
+            runCatching {
+                val data = AniListApolloClient.query(
+                    GetPublicAnimeByIdQuery(id = Optional.Present(aniId)),
+                )
+                data.media?.studios?.edges.orEmpty().mapNotNull { edge ->
+                    edge?.node?.let { it.id to it.name }
+                }
+            }.onSuccess { studioLinks = it }
+        } else {
+            studioLinks = emptyList()
         }
     }
     val showMal = syncSource == SyncSource.MAL
@@ -257,6 +279,28 @@ internal fun InfoSection(
         AnimatedVisibility(visible = background != null, enter = sectionEnter, exit = sectionExit) {
             lastBackground?.let { bg ->
                 TrackerBackgroundCard(text = bg, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        if (studioLinks.isNotEmpty()) {
+            ContainerSurface(
+                id = "detail_studios",
+                shape = InfoCardShape,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().containerContentPadding("detail_studios", 14.dp, 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Studio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    studioLinks.forEach { (studioId, studioName) ->
+                        Text(
+                            studioName,
+                            modifier = Modifier.fillMaxWidth().clickable { onOpenStudio(studioId, studioName) }.padding(vertical = 4.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
         }
         period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
