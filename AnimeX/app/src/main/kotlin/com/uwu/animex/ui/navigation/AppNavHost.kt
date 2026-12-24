@@ -104,6 +104,7 @@ internal fun AppNavHost(
             appNavTransition(
                 animation = predictiveBackAnimation,
                 exitDirection = predictiveBackExitDirection,
+                disableAnimations = appearance.disableNavigationAnimations,
             )
         }
     val onBack = remember(state) { state::pop }
