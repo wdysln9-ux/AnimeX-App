@@ -189,15 +189,15 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     if (!atTop) FloatingTabBarFade(Modifier.align(Alignment.BottomCenter), extra = fadeExtra, backdrop = backdrop)
     val glassStyle = resolveGlassStyle(backdrop, appearance.barEffect)
     val barModifier = Modifier
-    val tabMinWidth = if (trailing != null || items.size > 4) 60.dp else 76.dp
+    val tabMinWidth = if (items.size > 5) 48.dp else if (trailing != null || items.size > 4) 60.dp else 76.dp
     val labelContent: @Composable (T, Int) -> Unit = { item, _ ->
         Text(
             text = label(item),
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
+            fontSize = if (items.size > 5) 9.sp else 11.sp,
+            lineHeight = 12.sp,
             maxLines = 1,
             softWrap = false,
-            overflow = TextOverflow.Visible,
+            overflow = TextOverflow.Ellipsis,
         )
     }
     Row(
@@ -205,7 +205,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
             Modifier
                 .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
                 .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = FloatingTabBarMargin).navigationBarsPadding()),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (items.size > 5) 2.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (glassStyle == GlassStyle.Liquid && backdrop != null) {
