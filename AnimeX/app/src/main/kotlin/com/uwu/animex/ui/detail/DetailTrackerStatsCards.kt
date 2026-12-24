@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EmojiEvents
@@ -45,6 +46,7 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.ContainerSurface
 import com.uwu.animex.ui.common.containerContentPadding
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.viewmodel.TrackerRanking
@@ -72,11 +74,30 @@ internal fun TrackerStatsCard(
                 spacing = 8.dp,
             ) {
                 entries.forEach { (label, value) ->
+                    val containerId = when (label) {
+                        AppStrings.get(R.string.str_rank) -> "detail_stat_rank"
+                        AppStrings.get(R.string.str_popularity) -> "detail_stat_popularity"
+                        AppStrings.get(R.string.str_mean_score) -> "detail_stat_mean_score"
+                        AppStrings.get(R.string.str_members) -> "detail_stat_members"
+                        AppStrings.get(R.string.str_favorites) -> "detail_stat_favorites"
+                        AppStrings.get(R.string.str_trending) -> "detail_stat_trending"
+                        AppStrings.get(R.string.str_scored_by) -> "detail_stat_scored_by"
+                        AppStrings.get(R.string.str_source_material) -> "detail_stat_source"
+                        AppStrings.get(R.string.str_country_of_origin) -> "detail_stat_country"
+                        AppStrings.get(R.string.str_producers) -> "detail_stat_producers"
+                        AppStrings.get(R.string.str_hashtag) -> "detail_stat_hashtag"
+                        AppStrings.get(R.string.str_licensed) -> "detail_stat_licensed"
+                        AppStrings.get(R.string.str_age_rating) -> "detail_stat_age_rating"
+                        AppStrings.get(R.string.str_content_classification) -> "detail_stat_content_classification"
+                        AppStrings.get(R.string.str_adult_content) -> "detail_stat_adult"
+                        else -> "detail_stats"
+                    }
+                    val flattened = isContainerFlattened(containerId)
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = if (flattened) RectangleShape else RoundedCornerShape(14.dp),
+                        color = if (flattened) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        Column(Modifier.padding(if (flattened) 0.dp else 12.dp)) {
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelMedium,
@@ -105,12 +126,12 @@ internal fun TrackerRankingsCard(
     modifier: Modifier = Modifier,
 ) {
     ContainerSurface(
-        id = "detail_stats",
+        id = "detail_rankings",
         shape = InfoCardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxWidth().containerContentPadding("detail_stats", 16.dp, 14.dp)) {
+        Column(Modifier.fillMaxWidth().containerContentPadding("detail_rankings", 16.dp, 14.dp)) {
             CardLabel(AppStrings.get(R.string.str_rankings), Icons.Outlined.EmojiEvents)
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
