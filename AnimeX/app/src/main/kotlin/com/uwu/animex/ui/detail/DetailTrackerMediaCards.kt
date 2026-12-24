@@ -166,7 +166,12 @@ internal fun TrackerRelationsCard(
                 items(relations, key = { "${it.id}_${it.relationType}" }) { item ->
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        color =
+                            if (isContainerFlattened("detail_related_card_bg")) {
+                                androidx.compose.ui.graphics.Color.Transparent
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
                         modifier =
                             Modifier
                                 .width(118.dp)
@@ -263,7 +268,12 @@ internal fun TrackerRecommendationsCard(
                 items(recommendations, key = { it.id }) { item ->
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        color =
+                            if (isContainerFlattened("detail_recommendations_card_bg")) {
+                                androidx.compose.ui.graphics.Color.Transparent
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHighest
+                            },
                         modifier =
                             Modifier
                                 .width(118.dp)
