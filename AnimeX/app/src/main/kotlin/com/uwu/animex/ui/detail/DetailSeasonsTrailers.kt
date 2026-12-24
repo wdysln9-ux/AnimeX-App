@@ -61,6 +61,7 @@ import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.fabClearance
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.common.homeCardContainer
 import com.uwu.animex.ui.common.isLandscape
 import com.uwu.animex.ui.common.rememberStatusLongClick
 import top.yukonga.miuix.kmp.squircle.squircleClip
@@ -155,10 +156,7 @@ internal fun SeasonCard(
             .hapticClick(
                 onLongClick = statusLongClick,
                 onClick = onClick,
-            ).squircleSurface(
-                color = if (isCurrent) cs.primaryContainer else cs.surfaceContainer,
-                cornerRadius = 20.dp,
-            ).padding(8.dp),
+            ).homeCardContainer(padding = 8.dp, radius = 20.dp),
     ) {
         Box(
             Modifier
