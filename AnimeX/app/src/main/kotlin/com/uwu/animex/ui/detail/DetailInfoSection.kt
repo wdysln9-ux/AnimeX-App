@@ -178,8 +178,9 @@ internal fun InfoSection(
             recommendations.isNotEmpty() ||
             streamingEpisodes.isNotEmpty() ||
             background != null ||
-            links.isNotEmpty()
-    if (!hasAnyTracker && period == null && synonyms == null) return
+            links.isNotEmpty() ||
+            studioLinks.isNotEmpty()
+    if (!hasAnyTracker && period == null && synonyms == null && studioLinks.isEmpty()) return
 
     var lastNextAiring by remember { mutableStateOf<TrackerAiring?>(null) }
     if (nextAiring != null) lastNextAiring = nextAiring
