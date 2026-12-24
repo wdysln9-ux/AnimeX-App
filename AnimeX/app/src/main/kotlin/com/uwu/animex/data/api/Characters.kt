@@ -11,6 +11,7 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.graphql.GetCharacterDetailQuery
 import com.uwu.animex.graphql.GetCharactersByMalIdQuery
 import com.uwu.animex.graphql.GetCharactersBySearchQuery
 import com.uwu.animex.graphql.fragment.CharacterMediaFields
@@ -31,6 +32,19 @@ data class AnimeCharacter(
     val voiceActor: Person?,
 )
 
+data class CharacterDetail(
+    val id: Int,
+    val romajiName: String,
+    val nativeName: String?,
+    val aliases: List<String>,
+    val image: String?,
+    val description: String?,
+    val gender: String?,
+    val age: String?,
+    val birthday: String?,
+    val siteUrl: String?,
+)
+
 internal object TitleNoise {
     val parenBracket = Regex("\\(.*?\\)|\\[.*?]")
     val subIndo = Regex("(?i)subtitle indonesia|sub indo")
@@ -42,6 +56,8 @@ object CharacterRepo {
     private val disk = JsonDiskCache(dirName = "characters_cache", maxFiles = 512)
     private val cache =
         TtlCache<String, List<AnimeCharacter>>(maxEntries = 40, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
+    private val detailCache =
+        TtlCache<Int, CharacterDetail>(maxEntries = 120, ttlMs = { CachePolicy.ttlMs(CacheKind.STABLE) })
 
     fun init(context: Context) {
         disk.init(context)
@@ -53,6 +69,7 @@ object CharacterRepo {
 
     fun clearCache() {
         cache.clear()
+        detailCache.clear()
         disk.clear()
     }
 
@@ -68,6 +85,33 @@ object CharacterRepo {
         cache.put(key, result)
         if (result.isNotEmpty()) disk.write(key, result)
         return result
+    }
+
+    suspend fun loadDetail(id: Int): CharacterDetail? {
+        detailCache.get(id)?.let { return it }
+        val detail = runSuspendCatching {
+            val character =
+                AniListApolloClient.queryOrNull(
+                    GetCharacterDetailQuery(id = Optional.present(id)),
+                    fetchPolicy = FetchPolicy.CacheFirst,
+                )?.Character ?: return@runSuspendCatching null
+            val name = character.name
+            CharacterDetail(
+                id = character.id,
+                romajiName = pickName(name?.userPreferred, name?.full, name?.native) ?: "",
+                nativeName = name?.native?.takeIf { it.isNotBlank() },
+                aliases = name?.alternative.orEmpty().filter { it.isNotBlank() }.distinct(),
+                image = pickImage(character.image?.large, character.image?.medium),
+                description = character.description?.takeIf { it.isNotBlank() },
+                gender = character.gender?.takeIf { it.isNotBlank() },
+                age = character.age?.takeIf { it.isNotBlank() },
+                birthday = listOfNotNull(character.dateOfBirth?.day, character.dateOfBirth?.month, character.dateOfBirth?.year)
+                    .takeIf { it.isNotEmpty() }?.joinToString("/") ,
+                siteUrl = character.siteUrl,
+            )
+        }.getOrNull() ?: return null
+        detailCache.put(id, detail)
+        return detail
     }
 
     private suspend fun fetch(movie: Movie): List<AnimeCharacter> {
