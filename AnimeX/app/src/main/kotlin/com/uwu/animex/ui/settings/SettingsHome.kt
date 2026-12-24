@@ -440,6 +440,7 @@ private fun NavigationEntryRow(
         NavigationEntry.Bookmark -> "Markah" to Icons.Outlined.BookmarkBorder
         NavigationEntry.Profile -> "Profil" to Icons.Outlined.AccountCircle
         NavigationEntry.GlobalChat -> "Chat Global" to Icons.Outlined.Forum
+        NavigationEntry.Nobar -> "Nobar" to Icons.Outlined.PlayCircleOutline
         NavigationEntry.Notifications -> "Notifikasi" to Icons.Outlined.Notifications
         NavigationEntry.Settings -> "Pengaturan" to Icons.Outlined.Settings
     }
