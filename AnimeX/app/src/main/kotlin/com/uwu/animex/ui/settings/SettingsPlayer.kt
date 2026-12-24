@@ -96,6 +96,35 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
 
     SettingGroup(icon = Icons.Outlined.PlayCircle, title = "Pemutar", initiallyExpanded = initiallyExpanded) {
+        SwitchItem(
+            icon = Icons.Outlined.FastForward,
+            title = "Auto-skip opening",
+            subtitle = "Otomatis lewati opening saat penanda AniSkip terdeteksi",
+            shape = itemShape(0, 27),
+            checked = autoSkipOp,
+            enabled = aniSkipEnabled,
+            onChange = PlayerPrefs::setAutoSkipOp,
+        )
+        SwitchItem(
+            icon = Icons.Outlined.FastForward,
+            title = "Auto-skip ending",
+            subtitle = "Otomatis lewati ending saat penanda AniSkip terdeteksi",
+            shape = itemShape(1, 27),
+            checked = autoSkipEd,
+            enabled = aniSkipEnabled,
+            onChange = PlayerPrefs::setAutoSkipEd,
+        )
+        if (aniListLoggedIn) {
+            SwitchItem(
+                icon = Icons.Outlined.Sync,
+                title = stringResource(R.string.str_auto_sync),
+                subtitle = stringResource(R.string.settings_anilist_auto_sync_subtitle),
+                shape = itemShape(2, 27),
+                checked = autoSync,
+                enabled = true,
+                onChange = AniList::updateAutoSync,
+            )
+        }
         PrefItem(
             icon = Icons.Outlined.Percent,
             title = "Kapan episode dianggap udah ditonton",
@@ -323,24 +352,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
         )
         SwitchItem(
             icon = Icons.Outlined.FastForward,
-            title = "Auto-skip opening",
-            subtitle = "Otomatis lewati opening saat penanda AniSkip terdeteksi",
-            shape = itemShape(23, 27),
-            checked = autoSkipOp,
-            enabled = aniSkipEnabled,
-            onChange = PlayerPrefs::setAutoSkipOp,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.FastForward,
-            title = "Auto-skip ending",
-            subtitle = "Otomatis lewati ending saat penanda AniSkip terdeteksi",
-            shape = itemShape(24, 27),
-            checked = autoSkipEd,
-            enabled = aniSkipEnabled,
-            onChange = PlayerPrefs::setAutoSkipEd,
-        )
-        SwitchItem(
-            icon = Icons.Outlined.FastForward,
             title = "Auto-skip recap",
             subtitle = "Otomatis lewati recap saat penanda AniSkip terdeteksi",
             shape = itemShape(25, 27),
@@ -348,17 +359,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
         )
-        if (aniListLoggedIn) {
-            SwitchItem(
-                icon = Icons.Outlined.Sync,
-                title = stringResource(R.string.str_auto_sync),
-                subtitle = stringResource(R.string.settings_anilist_auto_sync_subtitle),
-                shape = itemShape(26, 27),
-                checked = autoSync,
-                enabled = true,
-                onChange = AniList::updateAutoSync,
-            )
-        }
     }
 
     if (showSkipIntroDialog) {
