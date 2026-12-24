@@ -44,9 +44,10 @@ object NavigationPrefs {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        val hiddenRaw = prefs.getString(HIDDEN, null)
         _layout.value = build(
             parse(prefs.getString(ORDER, null)),
-            parse(prefs.getString(HIDDEN, null)).toSet(),
+            hiddenRaw?.let { parse(it).toSet() } ?: setOf(NavigationEntry.Profile),
             runCatching { NavigationBarPosition.valueOf(prefs.getString(POSITION, NavigationBarPosition.BOTTOM.name).orEmpty()) }
                 .getOrDefault(NavigationBarPosition.BOTTOM),
         )
