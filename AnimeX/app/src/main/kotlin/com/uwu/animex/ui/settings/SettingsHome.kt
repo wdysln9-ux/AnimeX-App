@@ -15,6 +15,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CommentsDisabled
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -56,6 +64,11 @@ import com.uwu.animex.data.local.HomeCardStyle
 import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.defaultHomeCardStyle
 import com.uwu.animex.data.local.HomeSectionPrefs
+import com.uwu.animex.data.local.NavigationPrefs
+import com.uwu.animex.data.local.NavigationEntry
+import com.uwu.animex.data.local.NavigationBarPosition
+import com.uwu.animex.data.local.NavigationProfilePrefs
+import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
@@ -78,8 +91,9 @@ internal fun HomeGroup() {
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     var showSheet by rememberSaveable { mutableStateOf(false) }
+    var showNavigationSheet by rememberSaveable { mutableStateOf(false) }
     var showCardScaleDialog by rememberSaveable { mutableStateOf(false) }
-    val itemCount = 6
+    val itemCount = 7
 
     SettingGroup(
         icon = Icons.Outlined.Dashboard,
@@ -151,10 +165,24 @@ internal fun HomeGroup() {
             enabled = true,
             onChange = { AnimeinAccountPrefs.setEnabled(!it) },
         )
+        PrefItem(
+            icon = Icons.Outlined.Tune,
+            title = "Atur navigasi",
+            subtitle = "Atur tombol, urutan, dan posisi navigasi",
+            shape = itemShape(6, itemCount),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { showNavigationSheet = true },
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+        )
     }
 
     if (showSheet) {
         HomeSectionSheet(onDismiss = { showSheet = false })
+    }
+    if (showNavigationSheet) {
+        NavigationSettingsSheet(onDismiss = { showNavigationSheet = false })
     }
 
     if (showCardScaleDialog) {
@@ -302,6 +330,145 @@ private fun HomeSectionRow(
                     Icons.Outlined.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.str_move_down),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
+    val layout by NavigationPrefs.layout.collectAsStateWithLifecycle()
+    val target by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+        ) {
+            Text(
+                "Posisi navigasi",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp),
+            )
+            listOf(NavigationBarPosition.TOP to "Atas", NavigationBarPosition.BOTTOM to "Bawah").forEachIndexed { index, pair ->
+                SheetOptionItem(
+                    index = index,
+                    count = 2,
+                    icon = Icons.Outlined.ViewAgenda,
+                    label = pair.second,
+                    selected = layout.position == pair.first,
+                    onClick = { NavigationPrefs.setPosition(pair.first) },
+                )
+            }
+            Text(
+                "Tombol navigasi",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp),
+            )
+            layout.order.forEachIndexed { index, entry ->
+                NavigationEntryRow(
+                    entry = entry,
+                    index = index,
+                    count = layout.order.size,
+                    hidden = entry in layout.hidden,
+                    onToggle = { NavigationPrefs.setHidden(entry, entry !in layout.hidden) },
+                    onMoveUp = { NavigationPrefs.move(entry, -1) },
+                    onMoveDown = { NavigationPrefs.move(entry, 1) },
+                )
+                if (entry == NavigationEntry.Profile) {
+                    Text(
+                        "Buka profil menggunakan",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
+                    )
+                    listOf(
+                        NavigationProfileTarget.ANILIST to "AniList",
+                        NavigationProfileTarget.ANIMEIN to "Animein",
+                    ).forEachIndexed { targetIndex, option ->
+                        SheetOptionItem(
+                            index = targetIndex,
+                            count = 2,
+                            icon = Icons.Outlined.AccountCircle,
+                            label = option.second,
+                            selected = target == option.first,
+                            onClick = { NavigationProfilePrefs.setTarget(option.first) },
+                        )
+                    }
+                }
+            }
+            if (!layout.isDefault) {
+                Column(Modifier.padding(top = 14.dp)) {
+                    SheetOptionItem(
+                        index = 0,
+                        count = 1,
+                        icon = Icons.Outlined.RestartAlt,
+                        label = "Atur ulang navigasi",
+                        selected = false,
+                        onClick = NavigationPrefs::reset,
+                    )
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun NavigationEntryRow(
+    entry: NavigationEntry,
+    index: Int,
+    count: Int,
+    hidden: Boolean,
+    onToggle: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val (label, icon) = when (entry) {
+        NavigationEntry.Home -> "Beranda" to Icons.Outlined.Home
+        NavigationEntry.Schedule -> "Jadwal" to Icons.Outlined.DateRange
+        NavigationEntry.Explore -> "Jelajah" to Icons.Outlined.Explore
+        NavigationEntry.Bookmark -> "Markah" to Icons.Outlined.BookmarkBorder
+        NavigationEntry.Profile -> "Profil" to Icons.Outlined.AccountCircle
+        NavigationEntry.GlobalChat -> "Chat Global" to Icons.Outlined.Forum
+        NavigationEntry.Notifications -> "Notifikasi" to Icons.Outlined.Notifications
+        NavigationEntry.Settings -> "Pengaturan" to Icons.Outlined.Settings
+    }
+    SheetItemSurface(shape = groupedItemShape(index, count)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShapedIconBadge(icon = icon)
+            Text(
+                label,
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Normal,
+                color = cs.onSurface,
+            )
+            IconButton(onClick = onToggle) {
+                Icon(
+                    if (hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = if (hidden) "Tampilkan $label" else "Sembunyikan $label",
+                    tint = if (hidden) cs.onSurfaceVariant else cs.primary,
+                )
+            }
+            IconButton(onClick = onMoveUp, enabled = index > 0) {
+                Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Pindahkan $label ke atas")
+            }
+            IconButton(onClick = onMoveDown, enabled = index < count - 1) {
+                Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Pindahkan $label ke bawah")
             }
         }
     }
