@@ -74,6 +74,7 @@ object PrefKeys {
         const val LAST_RANDOM = "last_random_background"
         const val PREDICTIVE_BACK_ANIMATION = "predictive_back_animation"
         const val PREDICTIVE_BACK_EXIT_DIRECTION = "predictive_back_exit_direction"
+        const val DISABLE_NAVIGATION_ANIMATIONS = "disable_navigation_animations"
     }
 
     object Artwork {
