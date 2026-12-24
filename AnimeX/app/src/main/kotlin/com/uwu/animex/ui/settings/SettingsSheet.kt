@@ -113,6 +113,7 @@ import com.uwu.animex.data.local.NavigationProfileTarget
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.DataBackup
+import com.uwu.animex.data.local.SettingsTransfer
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
@@ -124,7 +125,9 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.clearLoadCache
 import com.uwu.animex.ui.common.stableStatusBarTopPadding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val TELEGRAM_URL = "https://t.me/uwuowoumuchannel"
 private const val SUPPORT_DEV_URL = "https://t.me/HatsuneMikuUwU"
@@ -503,6 +506,47 @@ private fun DeveloperGroup(
     val ctx = LocalContext.current
     val crashCount = remember(ctx) { CrashLogManager.listLogs(ctx).size }
     val adminReady = remember(ctx) { AdminFcmSender.isConfigured(ctx) }
+    val scope = rememberCoroutineScope()
+    val exportSettings = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = runCatching {
+                    withContext(Dispatchers.IO) {
+                        ctx.contentResolver.openOutputStream(uri)?.use { output ->
+                            output.write(SettingsTransfer.export(ctx).toByteArray(Charsets.UTF_8))
+                        } ?: error("Tidak bisa membuat file.")
+                    }
+                }
+                Toast.makeText(
+                    ctx,
+                    if (result.isSuccess) "Pengaturan berhasil diekspor." else "Gagal mengekspor pengaturan.",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+    val importSettings = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val json = ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                            ?: error("Tidak bisa membaca file.")
+                        SettingsTransfer.import(ctx, json)
+                    }
+                }
+                val message = result.fold(
+                    onSuccess = { "Berhasil mengimpor $it pengaturan. Mulai ulang aplikasi agar semuanya diterapkan." },
+                    onFailure = { it.message ?: "Gagal mengimpor pengaturan." },
+                )
+                Toast.makeText(ctx, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     SettingGroup(
         icon = Icons.Outlined.Terminal,
@@ -518,12 +562,30 @@ private fun DeveloperGroup(
                 } else {
                     stringResource(R.string.settings_crash_logs_empty)
                 },
-            shape = itemShape(0, 2),
+            shape = itemShape(0, 4),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.error,
             badgeTint = cs.onError,
             onClick = onOpenCrashLogs,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Backup,
+            title = "Ekspor pengaturan",
+            subtitle = "Simpan pengaturan aplikasi ke file JSON.",
+            shape = itemShape(1, 4),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { exportSettings.launch("AnimeX-settings.json") },
+        )
+        PrefItem(
+            icon = Icons.Outlined.Restore,
+            title = "Impor pengaturan",
+            subtitle = "Pulihkan pengaturan dari file JSON. Perlu mulai ulang aplikasi.",
+            shape = itemShape(2, 4),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { importSettings.launch(arrayOf("application/json", "text/*")) },
         )
         PrefItem(
             icon = Icons.Outlined.Campaign,
@@ -536,7 +598,7 @@ private fun DeveloperGroup(
                         R.string.settings_admin_notify_subtitle
                     },
                 ),
-            shape = itemShape(1, 2),
+            shape = itemShape(3, 4),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
