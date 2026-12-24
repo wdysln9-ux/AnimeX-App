@@ -200,38 +200,50 @@ fun <T> BoxScope.FloatingTabBarOverlay(
             overflow = TextOverflow.Ellipsis,
         )
     }
-    Row(
-        modifier =
-            Modifier
-                .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
-                .then(if (atTop) Modifier.padding(top = topOffset) else Modifier.padding(bottom = bottomOffset + FloatingTabBarMargin).navigationBarsPadding()),
-        horizontalArrangement = Arrangement.spacedBy(if (items.size > 5) 2.dp else 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    // Anchor the navigation surface to a full-width parent first, then center
+    // the intrinsic-width tab row inside it. This prevents it from drifting to
+    // the left edge on landscape / large-width windows.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .align(if (atTop) Alignment.TopCenter else Alignment.BottomCenter)
+            .then(if (atTop) Modifier.padding(top = topOffset) else Modifier),
     ) {
-        if (glassStyle == GlassStyle.Liquid && backdrop != null) {
-            LiquidFloatingTabBar(
-                items = items,
-                selectedIndex = selectedIndex,
-                onSelected = onSelected,
-                backdrop = backdrop,
-                modifier = barModifier,
-                tabMinWidth = tabMinWidth,
-                iconContent = icon,
-                labelContent = labelContent,
-            )
-        } else {
-            FloatingTabBar(
-                items = items,
-                selectedIndex = selectedIndex,
-                onSelected = onSelected,
-                backdrop = backdrop,
-                modifier = barModifier,
-                tabMinWidth = tabMinWidth,
-                iconContent = icon,
-                labelContent = labelContent,
-            )
+        Row(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .then(
+                    if (atTop) Modifier
+                    else Modifier.padding(bottom = bottomOffset + FloatingTabBarMargin).navigationBarsPadding(),
+                ),
+            horizontalArrangement = Arrangement.spacedBy(if (items.size > 5) 2.dp else 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (glassStyle == GlassStyle.Liquid && backdrop != null) {
+                LiquidFloatingTabBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onSelected = onSelected,
+                    backdrop = backdrop,
+                    modifier = barModifier,
+                    tabMinWidth = tabMinWidth,
+                    iconContent = icon,
+                    labelContent = labelContent,
+                )
+            } else {
+                FloatingTabBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onSelected = onSelected,
+                    backdrop = backdrop,
+                    modifier = barModifier,
+                    tabMinWidth = tabMinWidth,
+                    iconContent = icon,
+                    labelContent = labelContent,
+                )
+            }
+            trailing?.invoke()
         }
-        trailing?.invoke()
     }
 }
 
