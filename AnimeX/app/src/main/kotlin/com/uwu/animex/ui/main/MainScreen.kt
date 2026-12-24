@@ -448,7 +448,7 @@ fun MainScreen(
         if (i in baseNav.indices && i != tab) mainPagerState.animateToPage(i)
         if (query.isNotBlank()) clearSearch()
     }
-    var lastExploreClickAt by remember { mutableLongStateOf(0L) }
+    var lastExploreClickAt by remember { mutableStateOf(0L) }
     val selectNavigationItem: (Int) -> Unit = { index ->
         navItems.getOrNull(index)?.let { item ->
             when (item.entry) {
