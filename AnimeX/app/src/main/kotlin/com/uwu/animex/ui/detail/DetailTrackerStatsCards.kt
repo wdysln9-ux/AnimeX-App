@@ -185,7 +185,7 @@ internal fun TrackerDistributionCard(
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().containerContentPadding("detail_score_distribution", 16.dp, 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (scoreDistribution.isNotEmpty()) {
