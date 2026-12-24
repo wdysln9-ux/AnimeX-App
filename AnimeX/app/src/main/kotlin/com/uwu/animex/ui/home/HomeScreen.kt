@@ -32,6 +32,7 @@ import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeCardStyle
+import com.uwu.animex.data.local.HomeCardElement
 import com.uwu.animex.data.local.HomeSectionLayout
 import com.uwu.animex.data.local.HomeSectionPrefs
 import com.uwu.animex.data.manra.ManraApi
@@ -234,22 +235,22 @@ private fun HomeContent(
 
                 HomeSection.NewEpisodes ->
                     section(entry.title, entry.icon, h.update, { onMore("update") }) {
-                        HomeMovieCatalog(h.update, layout.cardStyle(entry), onOpen, genreAsChip = true)
+                        HomeMovieCatalog(h.update, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry), genreAsChip = true)
                     }
 
                 HomeSection.Hot ->
-                    section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HomeMovieCatalog(h.hot, layout.cardStyle(entry), onOpen) }
+                    section(entry.title, entry.icon, h.hot, { onMore("hot") }) { HomeMovieCatalog(h.hot, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry)) }
 
                 HomeSection.NewTitles ->
-                    section(entry.title, entry.icon, h.new, { onMore("new") }) { HomeMovieCatalog(h.new, layout.cardStyle(entry), onOpen) }
+                    section(entry.title, entry.icon, h.new, { onMore("new") }) { HomeMovieCatalog(h.new, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry)) }
 
                 HomeSection.Today ->
                     section(entry.title, entry.icon, today, { onMore("today") }, keepSlot = true) {
-                        HomeMovieCatalog(today, layout.cardStyle(entry), onOpen, showTime = true)
+                        HomeMovieCatalog(today, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry), showTime = true)
                     }
 
                 HomeSection.Waiting ->
-                    section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { HomeMovieCatalog(h.waiting, layout.cardStyle(entry), onOpen) }
+                    section(entry.title, entry.icon, h.waiting, { onMore("waiting") }) { HomeMovieCatalog(h.waiting, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry)) }
 
                 HomeSection.Popular ->
                     section(
@@ -257,11 +258,11 @@ private fun HomeContent(
                         entry.icon,
                         h.popular,
                         { onMore("popular") },
-                    ) { HomeMovieCatalog(h.popular, layout.cardStyle(entry), onOpen) }
+                    ) { HomeMovieCatalog(h.popular, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry)) }
 
                 HomeSection.Random ->
                     section(entry.title, entry.icon, h.random, { onMore("random") }) {
-                        HomeMovieCatalog(h.random, layout.cardStyle(entry), onOpen, showRank = entry in layout.cardStyles)
+                        HomeMovieCatalog(h.random, layout.cardStyle(entry), onOpen, layout.hiddenElements(entry), showRank = entry in layout.cardStyles)
                     }
             }
         }
@@ -297,15 +298,16 @@ private fun HomeMovieCatalog(
     list: List<Movie>,
     style: HomeCardStyle,
     onOpen: (String) -> Unit,
+    hiddenElements: Set<HomeCardElement> = emptySet(),
     showTime: Boolean = false,
     genreAsChip: Boolean = false,
     showRank: Boolean = true,
 ) {
     when (style) {
-        HomeCardStyle.Portrait -> PortraitRow(list, onOpen, showTime = showTime, genreAsChip = genreAsChip)
-        HomeCardStyle.Trending -> HotBlock(list, onOpen, showRank = showRank)
-        HomeCardStyle.Popular -> PopularBlock(list, onOpen)
-        HomeCardStyle.NewTitle -> NewTitleRow(list, onOpen)
-        HomeCardStyle.Waiting -> WaitingRow(list, onOpen)
+        HomeCardStyle.Portrait -> PortraitRow(list, onOpen, showTime = showTime, genreAsChip = genreAsChip, hiddenElements = hiddenElements)
+        HomeCardStyle.Trending -> HotBlock(list, onOpen, showRank = showRank, hiddenElements = hiddenElements)
+        HomeCardStyle.Popular -> PopularBlock(list, onOpen, hiddenElements)
+        HomeCardStyle.NewTitle -> NewTitleRow(list, onOpen, hiddenElements)
+        HomeCardStyle.Waiting -> WaitingRow(list, onOpen, hiddenElements)
     }
 }
