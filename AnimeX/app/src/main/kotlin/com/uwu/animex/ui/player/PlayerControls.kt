@@ -690,6 +690,8 @@ fun PlayerChrome(
                                             if (swapVolBright) 2 else 3
                                         }
                                         doubleTapHaptic()
+                                        // Volume/brightness swipes must not reveal the player controls.
+                                        if (mode == 2 || mode == 3) visible = false
                                         if (mode == 2) brightness = currentBrightness()
                                         if (mode == 3) {
                                             val sys = currentVolume()
