@@ -150,10 +150,14 @@ internal fun ExoView(
                     }.getOrDefault(false)
             if (reusable) session else null
         }
-    val reusing = reusedSession != null
+    val preloadedPlayer =
+        remember(epId, url, requestHeaders, reusedSession) {
+            if (reusedSession == null) PlaybackSessions.takePreloadedPlayer(epId, url, requestHeaders) else null
+        }
+    val reusing = reusedSession != null || preloadedPlayer != null
     val player =
         remember(epId, url, requestHeaders) {
-            (reusedSession?.player as? ExoPlayer) ?: run {
+            (reusedSession?.player as? ExoPlayer) ?: preloadedPlayer ?: run {
                 runCatching { PlaybackSessions.current?.player?.pause() }
                 val client = NetworkModule.streamClient
                 val browserUa =
@@ -205,6 +209,7 @@ internal fun ExoView(
         if (reusing) {
             appliedResume = true
             player.setVideoDisabled(false)
+            if (preloadedPlayer != null) player.playWhenReady = true
             return@LaunchedEffect
         }
         val start =
@@ -334,7 +339,7 @@ internal fun ExoView(
         }
     }
     DisposableEffect(player) {
-        if (reusing) return@DisposableEffect onDispose { }
+        if (reusedSession != null) return@DisposableEffect onDispose { }
         val appCtx = ctx.applicationContext
         val session =
             MediaSession
@@ -383,6 +388,59 @@ internal fun ExoView(
         )
         overlay(player)
     }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+internal fun prepareNextEpisodePlayer(
+    context: Context,
+    episodeId: String,
+    url: String,
+    title: String,
+    subtitle: String,
+    requestHeaders: Map<String, String>,
+): ExoPlayer {
+    val browserUa =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+    val dataSource =
+        OkHttpDataSource
+            .Factory(NetworkModule.streamClient)
+            .setUserAgent(browserUa)
+            .setDefaultRequestProperties(requestHeaders)
+    val defaultDataSource = DefaultDataSource.Factory(context, dataSource)
+    val renderers = PlayerRenderersFactory(context).setEnableDecoderFallback(true)
+    val extractors =
+        DefaultExtractorsFactory()
+            .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
+    val loadControl =
+        DefaultLoadControl
+            .Builder()
+            .setBufferDurationsMs(180_000, 180_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_REBUFFER_MS)
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
+    val player =
+        ExoPlayer
+            .Builder(context.applicationContext, renderers)
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(context, extractors).setDataSourceFactory(defaultDataSource),
+            ).setLoadControl(loadControl)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .build()
+    val item =
+        MediaItem
+            .Builder()
+            .setUri(url)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(title)
+                    .setArtist(subtitle)
+                    .build(),
+            ).build()
+    player.setMediaItem(item, 0L)
+    player.playWhenReady = false
+    player.prepare()
+    return player
 }
 
 private fun Player.shouldKeepScreenOn(): Boolean =
