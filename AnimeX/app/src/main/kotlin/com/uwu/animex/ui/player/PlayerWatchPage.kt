@@ -2039,6 +2039,7 @@ private fun EpisodeCommentsPanel(
     val snackbar = remember { SnackbarHostState() }
     val snackScope = rememberCoroutineScope()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val totalCount by viewModel.totalCount.collectAsStateWithLifecycle()
     val sending by viewModel.sending.collectAsStateWithLifecycle()
     val actionBusy by viewModel.actionBusy.collectAsStateWithLifecycle()
     val loadingMore by viewModel.loadingMore.collectAsStateWithLifecycle()
@@ -2123,8 +2124,17 @@ private fun EpisodeCommentsPanel(
                 "Komentar",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
             )
+            if (totalCount != null) {
+                Text(
+                    totalCount.coerceAtLeast(0).toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cs.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
             Box {
                 IconButton(onClick = hapticClick { sortMenuExpanded = true }) {
                     Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = "Urutkan komentar")
