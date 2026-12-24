@@ -58,6 +58,7 @@ import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -437,6 +438,7 @@ fun MainScreen(
                     avatarTarget = profileTarget,
                 )
                 NavigationEntry.GlobalChat -> NavItem(entry, label = stringResource(R.string.nav_global_chat), icon = Icons.Outlined.Forum, selectedIcon = Icons.Outlined.Forum)
+                NavigationEntry.Nobar -> NavItem(entry, label = "Nobar", icon = Icons.Outlined.PlayCircleOutline, selectedIcon = Icons.Outlined.PlayCircleOutline)
                 NavigationEntry.Notifications -> NavItem(entry, label = stringResource(R.string.nav_notifications), icon = Icons.Outlined.Notifications, selectedIcon = Icons.Outlined.Notifications)
                 NavigationEntry.Settings -> NavItem(entry, label = stringResource(R.string.nav_settings), icon = Icons.Outlined.Settings, selectedIcon = Icons.Outlined.Settings)
             }
@@ -478,6 +480,7 @@ fun MainScreen(
                     selectTab(item.tabIndex)
                 NavigationEntry.Profile -> selectTab(item.tabIndex)
                 NavigationEntry.GlobalChat -> onOpenGlobalChat()
+                NavigationEntry.Nobar -> onOpenNobar()
                 NavigationEntry.Notifications -> onOpenNotifications()
                 NavigationEntry.Settings -> onOpenProfile()
             }
