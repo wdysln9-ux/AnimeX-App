@@ -60,7 +60,6 @@ import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.CharacterScreen
 import com.uwu.animex.ui.search.ExploreCharTalkScreen
 import com.uwu.animex.ui.search.StudioScreen
-import com.uwu.animex.ui.search.StudioProfileScreen
 import com.uwu.animex.ui.search.TypeScreen
 import com.uwu.animex.ui.search.YearScreen
 import com.uwu.animex.ui.tv.NobarScreen
@@ -453,8 +452,10 @@ internal fun AppNavHost(
             }
             entry<Route.StudioProfile>(swipeDismiss = swipeBackDirection) { key ->
                 pages.Page(key) {
-                    StudioProfileScreen(
-                        studio = key.name,
+                    FilterListScreen(
+                        kind = "studio",
+                        id = key.name,
+                        title = key.name,
                         onBack = state::pop,
                         onOpen = state::openDetail,
                     )
