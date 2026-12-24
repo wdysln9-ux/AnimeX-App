@@ -149,7 +149,7 @@ internal fun ProfileScaffold(
     val showBar = tabs != null && !useNavRail
     val backdrop = rememberBlurBackdrop()
     val topBarSpace = floatingTopBarSpace()
-    val bottomInset = if (showBar) floatingTabBarSpace() * 2 + 8.dp else stableNavBarBottomPadding()
+    val bottomInset = if (showBar) floatingTabBarSpace() + 8.dp else stableNavBarBottomPadding()
     val contentPad = PaddingValues(top = topBarSpace, bottom = bottomInset)
     Row(Modifier.fillMaxSize()) {
         if (useNavRail) {
@@ -206,7 +206,7 @@ internal fun ProfileScaffold(
                 modifier = Modifier.align(Alignment.TopCenter),
             )
             if (showBar) {
-                Box(Modifier.fillMaxSize().offset(y = -(floatingTabBarSpace() - stableNavBarBottomPadding()))) {
+                Box(Modifier.fillMaxSize().offset(y = -floatingTabBarSpace())) {
                     FloatingTabBarOverlay(
                     items = tabItems,
                     selectedIndex = { tabs.selected },
