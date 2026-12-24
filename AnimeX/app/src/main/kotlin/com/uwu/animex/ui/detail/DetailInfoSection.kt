@@ -86,6 +86,8 @@ internal fun InfoSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
+    val showMal = syncSource == SyncSource.MAL
+    val showAni = syncSource == SyncSource.ANILIST
     val openRelatedAnime: (TrackerRelation) -> Unit = { item ->
         if (showAni) {
             runCatching {
@@ -149,8 +151,6 @@ internal fun InfoSection(
             studioLinks = emptyList()
         }
     }
-    val showMal = syncSource == SyncSource.MAL
-    val showAni = syncSource == SyncSource.ANILIST
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
     val trackerTitle = if (showMal) "MyAnimeList" else "AniList"
     val nowSec = remember(scores.nextAiring) { System.currentTimeMillis() / 1000L }
