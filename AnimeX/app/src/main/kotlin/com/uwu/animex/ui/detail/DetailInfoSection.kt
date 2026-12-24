@@ -365,3 +365,6 @@ internal fun StaggeredTwoColumnGrid(
         }
     }
 }
+
+private fun normalizeRelatedAnimeTitle(value: String): String =
+    value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
