@@ -741,65 +741,6 @@ private fun YouTubeActionPillsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onPrev != null || onNext != null) {
-            Row(
-                Modifier
-                    .height(36.dp)
-                    .clip(CircleShape)
-                    .background(cs.surfaceContainer),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    Modifier
-                        .fillMaxHeight()
-                        .then(if (onPrev != null) Modifier.clickable(onClick = hapticClick(block = onPrev)) else Modifier)
-                        .padding(start = 12.dp, end = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        Icons.Outlined.SkipPrevious,
-                        contentDescription = "Episode sebelumnya",
-                        tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        "Sblm",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
-                    )
-                }
-                Box(
-                    Modifier
-                        .width(1.dp)
-                        .height(18.dp)
-                        .background(cs.outlineVariant),
-                )
-                Row(
-                    Modifier
-                        .fillMaxHeight()
-                        .then(if (onNext != null) Modifier.clickable(onClick = hapticClick(block = onNext)) else Modifier)
-                        .padding(start = 10.dp, end = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        "Lanjut",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
-                    )
-                    Icon(
-                        Icons.Outlined.SkipNext,
-                        contentDescription = "Episode selanjutnya",
-                        tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-
         Row(
             Modifier
                 .height(36.dp)
@@ -968,6 +909,65 @@ private fun YouTubeActionPillsRow(
             }
         }
     }
+
+        if (onPrev != null || onNext != null) {
+            Row(
+                Modifier
+                    .height(36.dp)
+                    .clip(CircleShape)
+                    .background(cs.surfaceContainer),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxHeight()
+                        .then(if (onPrev != null) Modifier.clickable(onClick = hapticClick(block = onPrev)) else Modifier)
+                        .padding(start = 12.dp, end = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.SkipPrevious,
+                        contentDescription = "Episode sebelumnya",
+                        tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        "Sblm",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
+                    )
+                }
+                Box(
+                    Modifier
+                        .width(1.dp)
+                        .height(18.dp)
+                        .background(cs.outlineVariant),
+                )
+                Row(
+                    Modifier
+                        .fillMaxHeight()
+                        .then(if (onNext != null) Modifier.clickable(onClick = hapticClick(block = onNext)) else Modifier)
+                        .padding(start = 10.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        "Lanjut",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
+                    )
+                    Icon(
+                        Icons.Outlined.SkipNext,
+                        contentDescription = "Episode selanjutnya",
+                        tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
 }
 
 @Composable
