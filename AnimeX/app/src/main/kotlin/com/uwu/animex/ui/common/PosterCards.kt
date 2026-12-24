@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -550,7 +551,7 @@ fun ProgressPosterCard(
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
             )
-            WavyLinearProgress(
+            LinearProgressIndicator(
                 progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             )
@@ -561,7 +562,7 @@ fun ProgressPosterCard(
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.graphicsLayer { alpha = infoAlpha },
             )
-            WavyLinearProgress(
+            LinearProgressIndicator(
                 progress = { if (total > 0 && !loading) (watched.toFloat() / total).coerceIn(0f, 1f) else 0f },
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp).graphicsLayer { alpha = infoAlpha },
             )
