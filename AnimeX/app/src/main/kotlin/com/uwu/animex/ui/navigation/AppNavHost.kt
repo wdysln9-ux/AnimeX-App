@@ -455,6 +455,7 @@ internal fun AppNavHost(
                 pages.Page(key) {
                     StudioProfileScreen(
                         studio = key.name,
+                        studioId = key.id,
                         onBack = state::pop,
                         onOpen = state::openDetail,
                     )
