@@ -2110,6 +2110,7 @@ private fun EpisodeCommentsPanel(
             if (commentTotal != null) {
                 Text(
                     "(${commentTotal.coerceAtLeast(0)})",
+                    modifier = Modifier.padding(start = 4.dp),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
