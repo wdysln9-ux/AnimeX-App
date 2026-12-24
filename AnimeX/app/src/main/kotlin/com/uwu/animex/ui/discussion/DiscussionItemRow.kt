@@ -57,9 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -486,9 +483,6 @@ internal fun DiscussionRow(
     val canReply = !readOnly && socialActions && loggedIn && hasId && !actionBusy
     val replyCount = discussion.replyCount?.toIntOrNull() ?: 0
     val expanded = thread?.expanded == true
-    val showThreadLine =
-        thread != null && thread.expanded && !thread.loading && thread.replies.isNotEmpty()
-    val lineColor = cs.outlineVariant
     val liked = discussion.reaction.equals("Y", true)
     val disliked = discussion.reaction.equals("N", true)
     val reactEnabled = loggedIn && hasId
@@ -506,20 +500,7 @@ internal fun DiscussionRow(
     }
 
     Column(
-        modifier
-            .fillMaxWidth()
-            .drawBehind {
-                if (showThreadLine) {
-                    val x = AvatarSize.toPx() / 2
-                    drawLine(
-                        color = lineColor,
-                        start = Offset(x, AvatarSize.toPx() + 6.dp.toPx()),
-                        end = Offset(x, size.height - 12.dp.toPx()),
-                        strokeWidth = 2.dp.toPx(),
-                        cap = StrokeCap.Round,
-                    )
-                }
-            },
+        modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         SwipeToReply(enabled = canReply, onReply = replyToComment) {
