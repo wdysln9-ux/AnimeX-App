@@ -257,7 +257,6 @@ fun DetailScreen(
         sortPrefs.edit().putString(id, s.name).apply()
     }
     var showSortSheet by remember(id) { mutableStateOf(false) }
-    var showCloudStreamSheet by remember(id) { mutableStateOf(false) }
     val alerts by EpisodeAlerts.alerts.collectAsStateWithLifecycle()
 
     LaunchedEffect(episodeCount, alerts) {
@@ -705,15 +704,6 @@ fun DetailScreen(
                                 ) {
                                     Icon(episodeSort.icon, contentDescription = "Urutkan episode")
                                 }
-                                SmallFloatingActionButton(
-                                    onClick = hapticClick { showCloudStreamSheet = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.VideoLibrary,
-                                        contentDescription = "Sumber CloudStream",
-                                    )
-                                }
                             }
                         }
                         if (animeinAccountEnabled && tab == 0) {
@@ -799,15 +789,6 @@ fun DetailScreen(
                 setSort(it)
                 showSortSheet = false
             },
-        )
-    }
-
-    if (showCloudStreamSheet && movie != null) {
-        CloudStreamEpisodeSheet(
-            movie = movie,
-            movieId = movieId,
-            onDismiss = { showCloudStreamSheet = false },
-            onPlay = onPlay,
         )
     }
 
