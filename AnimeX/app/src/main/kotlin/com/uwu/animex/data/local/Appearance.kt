@@ -271,6 +271,7 @@ data class AppearanceSettings(
         "detail_tags_genres", "detail_score_distribution", "detail_next_episode",
         "detail_external_links", "detail_tracker_info",
         "discussion_comment_item", "discussion_reply", "character_info",
+        "gallery_poster_card", "gallery_cover_card",
     ),
     val hapticsEnabled: Boolean = true,
     val refreshRateHz: Int = 0,
