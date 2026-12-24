@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,6 +101,7 @@ internal data class StripItem(
     val container: Color,
     val content: Color,
     val colored: Boolean = true,
+    val onClick: (() -> Unit)? = null,
 )
 
 @Composable
@@ -110,6 +112,7 @@ internal fun StatStrip(
     syncSource: SyncSource = SyncSource.LOCAL,
     modifier: Modifier = Modifier,
     inset: Dp = 16.dp,
+    onOpenStudio: (String) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     val neutral = scheme.surfaceContainer
@@ -225,6 +228,7 @@ internal fun StatStrip(
                     Icons.Outlined.Business,
                     scheme.tertiaryContainer,
                     scheme.onTertiaryContainer,
+                    onClick = { onOpenStudio(it) },
                 )
             },
             listOfNotNull(
@@ -334,7 +338,9 @@ internal fun StripTile(item: StripItem) {
         label = "stripTileLabel",
     )
     Box(
-        modifier = Modifier.squircleSurface(color = containerColor, cornerRadius = 20.dp),
+        modifier = Modifier.squircleSurface(color = containerColor, cornerRadius = 20.dp).then(
+            if (item.onClick != null) Modifier.clickable(onClick = item.onClick) else Modifier,
+        ),
     ) {
         Column(Modifier.widthIn(max = 320.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
