@@ -121,6 +121,7 @@ fun ExploreScreen(
     onOpenType: () -> Unit = {},
     onOpenExploreChar: () -> Unit = {},
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit = { _, _, _ -> },
+    onOpenSearch: () -> Unit = {},
 ) {
     BrowseCategories(
         onFilter = onFilter,
@@ -131,6 +132,7 @@ fun ExploreScreen(
         onOpenType = onOpenType,
         onOpenExploreChar = onOpenExploreChar,
         onOpenCharTalk = onOpenCharTalk,
+        onOpenSearch = onOpenSearch,
     )
 }
 
@@ -379,6 +381,7 @@ private fun BrowseCategories(
     onOpenType: () -> Unit,
     onOpenExploreChar: () -> Unit,
     onOpenCharTalk: (npcId: String, npcName: String, npcImage: String) -> Unit,
+    onOpenSearch: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -470,6 +473,7 @@ private fun BrowseCategories(
                         onOpenType,
                         onOpenExploreChar,
                         onOpenCharTalk,
+                        onOpenSearch,
                     )
                 },
             ) { data ->
@@ -483,6 +487,7 @@ private fun BrowseCategories(
                     onOpenType,
                     onOpenExploreChar,
                     onOpenCharTalk,
+                    onOpenSearch,
                 )
             }
         }
