@@ -20,37 +20,23 @@ import com.uwu.animex.data.local.Appearance
 private data class ContainerOption(val id: String, val label: String)
 
 private val detailOptions = listOf(
-    ContainerOption("detail_main_info", "Wadah informasi utama anime"),
     ContainerOption("detail_synopsis", "Wadah sinopsis"),
     ContainerOption("detail_alt_titles", "Wadah judul alternatif"),
-    ContainerOption("detail_studio_producer", "Wadah studio dan produser"),
-    ContainerOption("detail_stats", "Wadah statistik anime"),
+    ContainerOption("detail_stats", "Wadah statistik anime dan peringkat"),
     ContainerOption("detail_airing", "Wadah informasi penayangan"),
-    ContainerOption("detail_episode_list", "Wadah daftar episode"),
-    ContainerOption("detail_episode_group", "Wadah pengelompokan episode"),
-    ContainerOption("detail_season_info", "Wadah informasi musim"),
-    ContainerOption("detail_trailer", "Wadah trailer"),
+    ContainerOption("detail_episode_list", "Wadah daftar layanan streaming episode"),
     ContainerOption("detail_staff", "Wadah staf produksi"),
-    ContainerOption("detail_voice_cast", "Wadah pengisi suara"),
-    ContainerOption("detail_characters", "Wadah karakter"),
     ContainerOption("detail_recommendations", "Wadah rekomendasi anime"),
     ContainerOption("detail_related", "Wadah anime terkait"),
     ContainerOption("detail_tags_genres", "Wadah tag dan genre"),
     ContainerOption("detail_score_distribution", "Wadah distribusi skor"),
     ContainerOption("detail_next_episode", "Wadah jadwal episode berikutnya"),
     ContainerOption("detail_external_links", "Wadah tautan eksternal"),
-    ContainerOption("detail_tracker_info", "Wadah informasi tambahan AniList/MAL"),
+    ContainerOption("detail_tracker_info", "Wadah latar belakang AniList/MAL"),
 )
 private val discussionOptions = listOf(
     ContainerOption("discussion_comment_item", "Wadah setiap komentar"),
     ContainerOption("discussion_reply", "Wadah balasan komentar"),
-    ContainerOption("discussion_comment_content", "Wadah isi komentar"),
-    ContainerOption("discussion_comment_extra", "Wadah informasi tambahan komentar"),
-)
-private val galleryOptions = listOf(
-    ContainerOption("gallery_cover_info", "Wadah informasi cover"),
-    ContainerOption("gallery_image_info", "Wadah informasi gambar"),
-    ContainerOption("gallery_grouping", "Wadah pengelompokan galeri"),
 )
 private val characterOptions = listOf(
     ContainerOption("character_info", "Wadah informasi karakter"),
@@ -65,14 +51,13 @@ internal fun ContainerSettingsGroup() {
         initiallyExpanded = false,
     ) {
         Text(
-            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Pengaturan kartu tetap terpisah.",
+            "Aktifkan untuk menghilangkan pembungkus beserta latar, garis tepi, sudut, bayangan, dan padding dalamnya. Isi tetap ditampilkan. Kartu, baris teks, dan tombol tidak diatur di sini.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
         )
         ContainerOptionSection("Detail Anime", detailOptions, settings.flattenedContainers)
         ContainerOptionSection("Diskusi dan Komentar", discussionOptions, settings.flattenedContainers)
-        ContainerOptionSection("Galeri", galleryOptions, settings.flattenedContainers)
         ContainerOptionSection("Karakter", characterOptions, settings.flattenedContainers)
         Spacer(Modifier.height(8.dp))
     }
