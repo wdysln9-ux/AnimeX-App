@@ -14,6 +14,7 @@ enum class NavigationEntry(val key: String) {
     Bookmark("bookmark"),
     Profile("profile"),
     GlobalChat("global_chat"),
+    Nobar("nobar"),
     Notifications("notifications"),
     Settings("settings"),
 }
@@ -22,12 +23,12 @@ enum class NavigationBarPosition { TOP, BOTTOM }
 
 data class NavigationLayout(
     val order: List<NavigationEntry> = NavigationEntry.entries,
-    val hidden: Set<NavigationEntry> = emptySet(),
+    val hidden: Set<NavigationEntry> = setOf(NavigationEntry.Nobar),
     val top: Set<NavigationEntry> = emptySet(),
 ) {
     val isDefault: Boolean
         get() = order == NavigationEntry.entries &&
-            hidden.isEmpty() &&
+            hidden == setOf(NavigationEntry.Nobar) &&
             top.isEmpty()
 }
 
@@ -45,9 +46,15 @@ object NavigationPrefs {
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val hiddenRaw = prefs.getString(HIDDEN, null)
+        val orderRaw = prefs.getString(ORDER, null)
+        val defaultHidden = if (orderRaw.orEmpty().split(',').contains(NavigationEntry.Nobar.key)) {
+            emptySet()
+        } else {
+            setOf(NavigationEntry.Nobar)
+        }
         _layout.value = build(
-            parse(prefs.getString(ORDER, null)),
-            hiddenRaw?.let { parse(it).toSet() - NavigationEntry.Profile } ?: emptySet(),
+            parse(orderRaw),
+            (hiddenRaw?.let { parse(it).toSet() - NavigationEntry.Profile } ?: emptySet()) + defaultHidden,
             parse(prefs.getString(TOP, null)).toSet().ifEmpty {
                 if (prefs.getString(TOP, null) == null &&
                     runCatching { NavigationBarPosition.valueOf(prefs.getString("position", NavigationBarPosition.BOTTOM.name).orEmpty()) }
