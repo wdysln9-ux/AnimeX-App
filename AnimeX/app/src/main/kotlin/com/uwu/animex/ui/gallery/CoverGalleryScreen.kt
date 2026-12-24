@@ -69,6 +69,8 @@ import com.uwu.animex.data.model.MovieArtwork
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -469,7 +471,8 @@ private fun CoverArtworkCard(
     onOpenProfile: ((userId: String, username: String?, avatar: String?) -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    Surface(
+    ContainerSurface(
+        id = "gallery_cover_card",
         shape = RoundedCornerShape(24.dp),
         color = cs.surfaceContainer,
         modifier =
@@ -502,7 +505,7 @@ private fun CoverArtworkCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .containerContentPadding("gallery_cover_card", horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
