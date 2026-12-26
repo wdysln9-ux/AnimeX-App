@@ -189,8 +189,9 @@ fun <T> LiquidFloatingTabBar(
                 if (currentIndex != index) {
                     performHaptic()
                     currentIndex = index
-                    onSelectedUpdated(index)
                 }
+                // Preserve repeated taps for actions such as Explore → Search.
+                onSelectedUpdated(index)
                 dampedDragAnimation.animateToValue(index.toFloat())
             }
         }
