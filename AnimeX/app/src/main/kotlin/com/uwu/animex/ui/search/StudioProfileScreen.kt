@@ -94,7 +94,6 @@ fun StudioProfileScreen(
     var loading by remember(studio, studioId) { mutableStateOf(false) }
     var refreshing by remember(studio, studioId) { mutableStateOf(false) }
     var error by remember(studio, studioId) { mutableStateOf<String?>(null) }
-    var loadMoreError by remember(studio, studioId) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -110,9 +109,7 @@ fun StudioProfileScreen(
             hasNext = true
             movies.clear()
             error = null
-            loadMoreError = null
         }
-        if (!reset) loadMoreError = null
         try {
             val response = withContext(Dispatchers.IO) {
                 AniListApolloClient.query(
@@ -172,8 +169,6 @@ fun StudioProfileScreen(
         } catch (t: Throwable) {
             if (movies.isEmpty()) {
                 error = t.message ?: "Gagal memuat studio dari AniList"
-            } else if (!reset) {
-                loadMoreError = "Gagal memuat halaman berikutnya"
             }
         } finally {
             loading = false
@@ -186,7 +181,7 @@ fun StudioProfileScreen(
         derivedStateOf { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
     }
     LaunchedEffect(lastVisible, movies.size, hasNext, loading) {
-        if (hasNext && !loading && loadMoreError == null && movies.isNotEmpty() && lastVisible >= movies.size - 9) load(false)
+        if (hasNext && !loading && movies.isNotEmpty() && lastVisible >= movies.size - 5) load(false)
     }
 
     Scaffold(
@@ -286,24 +281,7 @@ fun StudioProfileScreen(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     CircularProgressIndicator(Modifier.padding(4.dp))
-                                    Text(
-                                        "Memuat halaman berikutnya…",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
                                 }
-                            }
-                        } else if (loadMoreError != null) {
-                            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                Text(
-                                    "Gagal memuat. Ketuk untuk mencoba lagi",
-                                    modifier = Modifier.fillMaxWidth().clickable {
-                                        scope.launch { load(false) }
-                                    }.padding(20.dp),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                )
                             }
                         }
                     }
