@@ -206,8 +206,9 @@ fun StudioProfileScreen(
                 if (error != null && movies.isEmpty() && !loading) {
                     AnimatedEmptyState(icon = Icons.Outlined.SearchOff, title = error.orEmpty())
                 } else {
-                    LazyVerticalGrid(
-                        state = gridState,
+                    Box(Modifier.fillMaxSize()) {
+                        LazyVerticalGrid(
+                            state = gridState,
                         columns = GridCells.Adaptive(100.dp * scale),
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
@@ -273,16 +274,13 @@ fun StudioProfileScreen(
                                 }
                             }
                         }
+                        }
                         if (loading && movies.isNotEmpty()) {
-                            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    CircularProgressIndicator(Modifier.padding(4.dp))
-                                }
-                            }
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 20.dp + LocalBottomInset.current),
+                            )
                         }
                     }
                 }
