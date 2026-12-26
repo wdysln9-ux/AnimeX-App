@@ -332,8 +332,10 @@ fun <T> FloatingTabBar(
         if (currentIndex != index) {
             performHaptic()
             currentIndex = index
-            onSelectedUpdated(index)
         }
+        // Always forward taps, including taps on the already-selected tab.
+        // MainScreen uses a second tap on Explore to open the search interface.
+        onSelectedUpdated(index)
         scope.launch { valueAnimation.animateTo(index.toFloat(), valueSpec) }
     }
 
