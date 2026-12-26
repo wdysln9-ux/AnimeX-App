@@ -158,7 +158,11 @@ fun StudioProfileScreen(
                         searchTitles = titles,
                     )
                 }
-                movies.addAll(mapped.filterNot { anime -> movies.any { it.anilistId == anime.anilistId } })
+                val knownAnimeIds = movies.mapTo(mutableSetOf()) { it.anilistId }
+                movies.addAll(
+                    mapped.distinctBy { it.anilistId }
+                        .filter { anime -> knownAnimeIds.add(anime.anilistId) },
+                )
                 hasNext = connection?.pageInfo?.hasNextPage == true
                 page = (if (reset) 1 else page) + 1
             }
@@ -241,7 +245,7 @@ fun StudioProfileScreen(
                                 }
                             }
                         }
-                        items(movies, key = { it.anilistId }) { anime ->
+                        items(movies, key = { "studio-anime-${it.anilistId}" }) { anime ->
                             PortraitCard(
                                 anime.movie,
                                 Modifier.fillMaxWidth(),
