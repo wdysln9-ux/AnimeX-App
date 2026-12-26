@@ -1277,51 +1277,6 @@ fun PlayerChrome(
             )
         }
 
-        if (side != 0) {
-            val controllingBrightness = if (swapVolBright) side == 2 else side == 1
-            val level = if (controllingBrightness) brightness else volume
-            Row(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .safeDrawingPadding()
-                    .padding(top = if (compact) 10.dp else 16.dp)
-                    .background(Color(0x66000000), RoundedCornerShape(24.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(
-                    if (controllingBrightness) Icons.Outlined.BrightnessMedium else Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = null,
-                    tint = Color.White,
-                )
-                Box(
-                    Modifier
-                        .width(if (compact) 100.dp else 160.dp)
-                        .height(6.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x40FFFFFF)),
-                ) {
-                    Box(
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .fillMaxWidth(level.coerceAtMost(1f))
-                            .height(6.dp)
-                            .background(Color.White),
-                    )
-                    if (!controllingBrightness && level > 1f) {
-                        Box(
-                            Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxWidth((level - 1f).coerceIn(0f, 1f))
-                                .height(6.dp)
-                                .background(if (boostFailed) Color(0xFFE53935) else Color(0xFFFF9800)),
-                        )
-                    }
-                }
-            }
-        }
-
         val topHint =
             when {
                 holding -> speedLabel(HOLD_SPEED)
