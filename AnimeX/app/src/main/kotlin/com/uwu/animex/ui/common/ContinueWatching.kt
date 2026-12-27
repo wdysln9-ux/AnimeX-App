@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.item
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +65,10 @@ import com.uwu.animex.data.model.Movie
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.homeCardContainer
 import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -148,6 +154,36 @@ private fun formatClock(ms: Long): String {
     val m = (total % 3600) / 60
     val sec = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
+}
+
+private fun continueWatchTimestamp(movie: Movie): Long? {
+    val raw = (movie.key_time ?: movie.key_time_update)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    raw.toLongOrNull()?.let { return if (it < 10_000_000_000L) it * 1000L else it }
+    val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+    for (pattern in patterns) {
+        runCatching {
+            return SimpleDateFormat(pattern, Locale.US).parse(raw)?.time
+        }
+    }
+    return null
+}
+
+private fun continueWatchDayLabel(timestamp: Long, now: Long = System.currentTimeMillis()): String {
+    fun dayStart(value: Long): Calendar = Calendar.getInstance().apply {
+        timeInMillis = value
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val date = dayStart(timestamp)
+    val today = dayStart(now)
+    if (date.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+        date.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+    ) return "Hari ini"
+    val sameYear = date.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+    val pattern = if (sameYear) "d MMMM" else "d MMMM yyyy"
+    return SimpleDateFormat(pattern, Locale("id", "ID")).format(Date(timestamp))
 }
 
 private val ContinueImageCache = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -472,6 +508,12 @@ fun ContinueWatchingGrid(
     var pendingRemove by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
 
+    val datedGroups = remember(list) {
+        list.sortedByDescending { continueWatchTimestamp(it) ?: Long.MIN_VALUE }
+            .groupBy { movie -> continueWatchTimestamp(movie)?.let(::continueWatchDayLabel) ?: "Tanggal tidak diketahui" }
+            .toList()
+    }
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(320.dp),
         modifier = Modifier.fillMaxSize(),
@@ -485,13 +527,28 @@ fun ContinueWatchingGrid(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
-            ContinueWatchingCard(
-                m,
-                Modifier.fillMaxWidth(),
-                onLongClick = { pendingRemove = m },
-                useEpisodeThumbnail = true,
-            ) { resume(m) }
+        datedGroups.forEachIndexed { groupIndex, (dayLabel, movies) ->
+            item(
+                key = "continue-day-$groupIndex-$dayLabel",
+                span = { GridItemSpan(maxLineSpan) },
+                contentType = "continue-day-header",
+            ) {
+                Text(
+                    dayLabel,
+                    modifier = Modifier.fillMaxWidth().padding(top = if (groupIndex == 0) 0.dp else 12.dp, bottom = 4.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            items(movies, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
+                ContinueWatchingCard(
+                    m,
+                    Modifier.fillMaxWidth(),
+                    onLongClick = { pendingRemove = m },
+                    useEpisodeThumbnail = true,
+                ) { resume(m) }
+            }
         }
     }
 
