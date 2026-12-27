@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ViewAgenda
@@ -437,6 +438,7 @@ private fun NavigationEntryRow(
         NavigationEntry.Home -> "Beranda" to Icons.Outlined.Home
         NavigationEntry.Schedule -> "Jadwal" to Icons.Outlined.DateRange
         NavigationEntry.Explore -> "Jelajah" to Icons.Outlined.Explore
+        NavigationEntry.Search -> "Cari" to Icons.Outlined.Search
         NavigationEntry.Bookmark -> "Markah" to Icons.Outlined.BookmarkBorder
         NavigationEntry.Profile -> "Profil" to Icons.Outlined.AccountCircle
         NavigationEntry.GlobalChat -> "Chat Global" to Icons.Outlined.Forum
