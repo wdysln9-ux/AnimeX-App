@@ -657,6 +657,14 @@ internal fun EpisodeListContent(
         movie?.image_cover?.takeIf { it.isNotBlank() } ?: movie?.image_poster?.takeIf { it.isNotBlank() }
     HorizontalPager(
         state = pagerState,
+        key = { page ->
+            when (page) {
+                0 -> "info"
+                1 -> "episodes"
+                2 -> if (seasons.isNotEmpty()) "seasons" else "characters"
+                else -> "characters"
+            }
+        },
         userScrollEnabled = !Appearance.settings.value.disableNavigationAnimations,
         overscrollEffect = null,
         beyondViewportPageCount = 4,
