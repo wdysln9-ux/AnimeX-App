@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.local.PlayerButton
+import com.uwu.animex.data.local.PlayerDecoderMode
 import com.uwu.animex.data.local.PlayerOrientation
 import com.uwu.animex.data.local.PlayerPrefs
 import com.uwu.animex.ui.common.AppDialog
@@ -76,6 +77,7 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val progressPref by PlayerPrefs.progressPreference.collectAsStateWithLifecycle()
     val switchOnFail by PlayerPrefs.switchOnFailure.collectAsStateWithLifecycle()
     val orientation by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
+    val decoderMode by PlayerPrefs.decoderMode.collectAsStateWithLifecycle()
     val showLoading by PlayerPrefs.showLoadingCircle.collectAsStateWithLifecycle()
     val rememberLevels by PlayerPrefs.rememberLevels.collectAsStateWithLifecycle()
     val enablePip by PlayerPrefs.enablePip.collectAsStateWithLifecycle()
@@ -109,6 +111,7 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
+    var showDecoderDialog by rememberSaveable { mutableStateOf(false) }
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
@@ -174,6 +177,17 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             checked = switchOnFail,
             enabled = true,
             onChange = PlayerPrefs::setSwitchOnFailure,
+        )
+        PrefItem(
+            icon = Icons.Outlined.PlayCircle,
+            title = "Decoder video",
+            subtitle = decoderMode.label,
+            shape = itemShape(6, 28),
+            container = cs.surfaceContainerHighest,
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            onClick = { showDecoderDialog = true },
         )
         PrefItem(
             icon = Icons.Outlined.ScreenRotation,
@@ -556,6 +570,18 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             label = { it.label },
             onSelect = { choice -> PlayerPrefs.setProgressPreference(choice.value) },
             onDismiss = { showProgressDialog = false },
+        )
+    }
+
+    if (showDecoderDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.PlayCircle,
+            title = "Decoder video",
+            options = PlayerDecoderMode.entries,
+            selected = decoderMode,
+            label = { it.label },
+            onSelect = PlayerPrefs::setDecoderMode,
+            onDismiss = { showDecoderDialog = false },
         )
     }
 
