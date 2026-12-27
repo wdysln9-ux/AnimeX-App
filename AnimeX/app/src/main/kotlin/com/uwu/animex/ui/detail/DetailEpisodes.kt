@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.uwu.animex.data.local.Appearance
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -720,11 +721,11 @@ internal fun EpisodeListContent(
                                 bottom = fabClearance(stacked = 52.dp) + LocalBottomInset.current,
                             ),
                     ) {
-                        items(
-                            if (oldest) oldestEps else episodes,
-                            key = { it.id ?: "${it.index}-${it.title}" },
-                            contentType = { "episode" },
-                        ) { ep ->
+                        itemsIndexed(
+                            items = if (oldest) oldestEps else episodes,
+                            key = { index, ep -> "${ep.id ?: "${ep.index}-${ep.title}"}#$index" },
+                            contentType = { _, _ -> "episode" },
+                        ) { _, ep ->
                             val epNum = ep.index?.trim()?.toIntOrNull()
                             val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
                                 .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
