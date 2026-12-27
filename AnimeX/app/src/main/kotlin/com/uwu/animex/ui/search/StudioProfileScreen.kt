@@ -29,6 +29,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -139,6 +141,7 @@ fun StudioProfileScreen(
     }
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val backdrop = rememberBlurBackdrop()
     val scale = rememberHomeCardScale()
 
@@ -227,6 +230,7 @@ fun StudioProfileScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             FloatingTopBar(
                 backdrop = backdrop,
@@ -347,7 +351,12 @@ fun StudioProfileScreen(
                                                     when {
                                                         !match.best?.id.isNullOrBlank() -> onOpen(match.best!!.id!!)
                                                         match.ranked.isNotEmpty() -> picking = anime to match.ranked
+                                                        else -> snackbarHostState.showSnackbar("${anime.movie.title.orEmpty()} belum ditemukan di AnimeIn")
                                                     }
+                                                } catch (e: CancellationException) {
+                                                    throw e
+                                                } catch (e: Exception) {
+                                                    snackbarHostState.showSnackbar("Gagal mencari anime di AnimeIn")
                                                 } finally {
                                                     resolving.remove(anime.anilistId)
                                                 }
