@@ -1,6 +1,8 @@
 package com.uwu.animex.ui.player
 
 import android.content.Context
+import android.media.MediaCodecList
+import android.os.Build
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -17,15 +19,38 @@ internal class PlayerRenderersFactory(
     context: Context,
     decoderMode: PlayerDecoderMode = PlayerDecoderMode.HW,
 ) : DefaultRenderersFactory(context) {
+    private val softwareCodecNames by lazy {
+        if (Build.VERSION.SDK_INT >= 29) {
+            MediaCodecList(MediaCodecList.ALL_CODECS)
+                .codecInfos
+                .filter { it.isSoftwareOnly }
+                .map { it.name }
+                .toSet()
+        } else {
+            emptySet()
+        }
+    }
+
+    private fun isSoftwareDecoder(name: String): Boolean =
+        if (Build.VERSION.SDK_INT >= 29) {
+            name in softwareCodecNames
+        } else {
+            name.startsWith("OMX.google.") ||
+                name.startsWith("c2.android.") ||
+                name.contains(".sw.", ignoreCase = true) ||
+                name.contains("software", ignoreCase = true)
+        }
+
     init {
         setMediaCodecSelector(
             MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
                 MediaCodecSelector.DEFAULT
                     .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
                     .filter { codec ->
+                        val software = isSoftwareDecoder(codec.name)
                         when (decoderMode) {
-                            PlayerDecoderMode.HW -> !codec.isSoftwareOnly
-                            PlayerDecoderMode.SW -> codec.isSoftwareOnly
+                            PlayerDecoderMode.HW -> !software
+                            PlayerDecoderMode.SW -> software
                         }
                     }
             },
