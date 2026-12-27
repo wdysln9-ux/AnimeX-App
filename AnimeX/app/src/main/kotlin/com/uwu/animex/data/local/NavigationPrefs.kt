@@ -11,6 +11,7 @@ enum class NavigationEntry(val key: String) {
     Home("home"),
     Schedule("schedule"),
     Explore("explore"),
+    Search("search"),
     Bookmark("bookmark"),
     Profile("profile"),
     GlobalChat("global_chat"),
