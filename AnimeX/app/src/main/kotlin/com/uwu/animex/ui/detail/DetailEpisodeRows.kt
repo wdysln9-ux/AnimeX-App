@@ -161,7 +161,7 @@ internal fun EpisodeRow(
                 .hapticClick(onLongClick = onLongClick, onClick = onClick)
                 .squircleClip(20.dp),
     ) {
-        Column {
+        Column(Modifier.padding(bottom = 8.dp)) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(126.dp, 72.dp), Alignment.Center) {
                     Poster(
