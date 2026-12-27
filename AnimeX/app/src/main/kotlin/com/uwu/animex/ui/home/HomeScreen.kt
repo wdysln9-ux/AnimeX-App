@@ -121,7 +121,16 @@ private fun HomeContent(
     onOpenManra: (String) -> Unit,
 ) {
     val localHistory by History.items.collectAsStateWithLifecycle()
-    val continueWatching = rememberContinueWatching(localHistory)
+    // Keep the full AnimeIn account history visible even after AnimeX starts
+    // recording local playback. Prefer the local entry for duplicate anime IDs.
+    val combinedHistory =
+        remember(localHistory, h.history) {
+            val localIds = localHistory.mapNotNull { it.id }.toHashSet()
+            localHistory + h.history.filter { movie ->
+                movie.id == null || movie.id !in localIds
+            }
+        }
+    val continueWatching = rememberContinueWatching(combinedHistory)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
@@ -213,13 +222,12 @@ private fun HomeContent(
                     }
 
                 HomeSection.ContinueWatching -> {
-                    val historyIsLocal = localHistory.isNotEmpty()
-                    val history = if (historyIsLocal) continueWatching else h.history
+                    val history = continueWatching
                     section(
                         entry.title,
                         entry.icon,
                         history,
-                        if (historyIsLocal) {
+                        if (history.isNotEmpty()) {
                             { onMore("history") }
                         } else {
                             null
