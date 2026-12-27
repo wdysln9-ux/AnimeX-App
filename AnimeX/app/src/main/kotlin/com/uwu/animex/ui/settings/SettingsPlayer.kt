@@ -62,6 +62,12 @@ import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogCheckRow
 import com.uwu.animex.ui.common.DialogConfirmButton
 
+private fun snapCinematicSliderToCenter(value: Float, range: ClosedFloatingPointRange<Float>): Float {
+    val center = (range.start + range.endInclusive) / 2f
+    val snapDistance = (range.endInclusive - range.start) * 0.025f
+    return if (kotlin.math.abs(value - center) <= snapDistance) center else value
+}
+
 @Composable
 internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val cs = MaterialTheme.colorScheme
@@ -411,35 +417,35 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
                     Text("Resolusi background")
                     Slider(
                         value = cinematicResolution,
-                        onValueChange = PlayerPrefs::setCinematicResolution,
+                        onValueChange = { PlayerPrefs.setCinematicResolution(snapCinematicSliderToCenter(it, 0f..100f)) },
                         valueRange = 0f..100f,
                         enabled = cinematicEnabled,
                     )
                     Text("Blur")
                     Slider(
                         value = cinematicBlur,
-                        onValueChange = PlayerPrefs::setCinematicBlur,
+                        onValueChange = { PlayerPrefs.setCinematicBlur(snapCinematicSliderToCenter(it, 0f..100f)) },
                         valueRange = 0f..100f,
                         enabled = cinematicEnabled,
                     )
                     Text("Kecerahan")
                     Slider(
                         value = cinematicBrightness,
-                        onValueChange = PlayerPrefs::setCinematicBrightness,
+                        onValueChange = { PlayerPrefs.setCinematicBrightness(snapCinematicSliderToCenter(it, -1f..1f)) },
                         valueRange = -1f..1f,
                         enabled = cinematicEnabled,
                     )
                     Text("Vignette")
                     Slider(
                         value = cinematicVignette,
-                        onValueChange = PlayerPrefs::setCinematicVignette,
+                        onValueChange = { PlayerPrefs.setCinematicVignette(snapCinematicSliderToCenter(it, 0f..1f)) },
                         valueRange = 0f..1f,
                         enabled = cinematicEnabled,
                     )
                     Text("Zoom")
                     Slider(
                         value = cinematicZoom,
-                        onValueChange = PlayerPrefs::setCinematicZoom,
+                        onValueChange = { PlayerPrefs.setCinematicZoom(snapCinematicSliderToCenter(it, 1f..1.8f)) },
                         valueRange = 1f..1.8f,
                         enabled = cinematicEnabled,
                     )
