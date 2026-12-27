@@ -19,6 +19,7 @@ import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
+import com.uwu.animex.ui.player.StreamMediaCache
 import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.sync.anilist.clearAniListPublicCache
 import com.uwu.animex.sync.anilist.initAniListPublicCache
@@ -130,6 +131,7 @@ object AppCache {
             MalIdLookup.clearCache()
             AniSkip.clearCache()
             val _ = runCatching { ClipMediaCache.clear(app) }
+            val _ = runCatching { StreamMediaCache.clear(app) }
             DohDns.clearAnswers()
             File(app.cacheDir, "updates").deleteRecursively()
             AppUpdate.onCacheCleared()
@@ -153,6 +155,7 @@ object AppCache {
         setOf(
             IMAGE_CACHE_DIR,
             ClipMediaCache.DIR,
+            StreamMediaCache.DIR,
         ) +
             SQLITE_SUFFIXES.flatMap { suffix ->
                 listOf(
