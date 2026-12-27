@@ -42,6 +42,9 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
     private var hasTail = false
     private var analysisPosition = 0.0
     private var lastCandidateStart = 0
+    // Track actual media frames consumed by WSOLA candidate selection.
+    private var totalMediaFramesAdvanced = 0L
+    private var totalOutputFramesProduced = 0L
 
     fun setPlaybackSpeed(speed: Float) {
         requestedSpeed = speed.coerceIn(0.5f, 4f)
@@ -66,13 +69,20 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
 
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         clearState()
+        totalMediaFramesAdvanced = 0L
+        totalOutputFramesProduced = 0L
         appliedSpeed = requestedSpeed
     }
 
     fun getMediaDuration(playoutDuration: Long): Long {
-        // Correlation search can shift individual analysis points. The stable media-clock
-        // mapping is the requested WSOLA analysis hop, not accumulated local offsets.
-        return (playoutDuration.toDouble() * requestedSpeed).toLong()
+        val outputFrames = totalOutputFramesProduced
+        val mediaFrames = totalMediaFramesAdvanced
+        val measuredSpeed = if (outputFrames > 0L) {
+            mediaFrames.toDouble() / outputFrames.toDouble()
+        } else {
+            requestedSpeed.toDouble()
+        }
+        return (playoutDuration.toDouble() * measuredSpeed).toLong()
     }
 
     override fun onReset() {
@@ -148,6 +158,8 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
         val output = replaceOutputBuffer(byteCount).order(ByteOrder.nativeOrder())
         for (i in 0 until inputFrames * channelCount) output.putShort(input[i])
         output.flip()
+        totalMediaFramesAdvanced += framesToEmit.toLong()
+        totalOutputFramesProduced += framesToEmit.toLong()
         inputFrames = 0
         hasTail = false
         analysisPosition = 0.0
@@ -175,6 +187,8 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
                 }
             }
             copySecondHalfToTail(0)
+            totalMediaFramesAdvanced += hopFrames.toLong()
+            totalOutputFramesProduced += hopFrames.toLong()
             hasTail = true
             analysisPosition = appliedSpeed.toDouble() * hopFrames
             lastCandidateStart = 0
@@ -214,12 +228,19 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
             }
 
             copySecondHalfToTail(candidate)
+            totalMediaFramesAdvanced += (candidate - lastCandidateStart).coerceAtLeast(0).toLong()
+            totalOutputFramesProduced += hopFrames.toLong()
             lastCandidateStart = candidate
-            analysisPosition = candidate + appliedSpeed.toDouble() * hopFrames
+            // Keep the ideal analysis clock independent from the correlation offset.
+            // Otherwise each early candidate shifts every future target and the drift
+            // compounds, making high playback rates progressively slower.
+            analysisPosition += appliedSpeed.toDouble() * hopFrames
             if (!final) pruneOldInput()
         }
 
         if (final && hasTail) {
+            totalMediaFramesAdvanced += hopFrames.toLong()
+            totalOutputFramesProduced += hopFrames.toLong()
             for (sample in tail) {
                 outputSamples.add(sample.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort())
             }
@@ -319,29 +340,37 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
 }
 
 /**
- * Keeps every non-1x playback rate on the custom WSOLA path. Sonic remains neutral
- * in the processor chain and is not used as a fallback for selected speeds.
+ * Uses Media3 Sonic at exactly 2x, while keeping 3x and other non-2x rates on WSOLA.
  */
 @UnstableApi
 internal class WsolaAudioProcessorChain : AudioProcessorChain {
     private val processor = WsolaAudioProcessor()
     private val sonic = SonicAudioProcessor()
+    @Volatile private var useSonic = false
 
     override fun getAudioProcessors(): Array<AudioProcessor> =
         arrayOf(processor, sonic)
 
     override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
         val speed = playbackParameters.speed.coerceIn(0.5f, 4f)
-        processor.setPlaybackSpeed(speed)
-        sonic.setSpeed(1f)
-        sonic.setPitch(1f)
+        useSonic = abs(speed - 2f) < 0.01f
+        if (useSonic) {
+            processor.setPlaybackSpeed(1f)
+            sonic.setSpeed(speed)
+            sonic.setPitch(1f)
+        } else {
+            sonic.setSpeed(1f)
+            sonic.setPitch(1f)
+            processor.setPlaybackSpeed(speed)
+        }
         return PlaybackParameters(speed, 1f)
     }
 
     override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean = false
 
     override fun getMediaDuration(playoutDuration: Long): Long =
-        processor.getMediaDuration(playoutDuration)
+        if (useSonic) sonic.getMediaDuration(playoutDuration)
+        else processor.getMediaDuration(playoutDuration)
 
     override fun getSkippedOutputFrameCount(): Long = 0L
 }
