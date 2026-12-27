@@ -55,6 +55,7 @@ object History {
                             time = e.time,
                             episode_index = e.episodeIndex,
                             episode_id = e.episodeId,
+                            key_time = e.watchedAt.toString(),
                         )
                     }
             }
