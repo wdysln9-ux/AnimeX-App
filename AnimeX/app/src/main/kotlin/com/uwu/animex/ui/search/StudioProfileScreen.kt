@@ -2,8 +2,6 @@
 
 package com.uwu.animex.ui.search
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +40,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,7 +97,6 @@ fun StudioProfileScreen(
     val resolving = remember(studio, studioId) { mutableStateSetOf<Int>() }
     var studioName by remember(studio, studioId) { mutableStateOf(studio) }
     var favourites by remember(studio, studioId) { mutableStateOf<Int?>(null) }
-    var siteUrl by remember(studio, studioId) { mutableStateOf<String?>(null) }
     var isAnimationStudio by remember(studio, studioId) { mutableStateOf<Boolean?>(null) }
     var page by remember(studio, studioId) { mutableStateOf(1) }
     var hasNext by remember(studio, studioId) { mutableStateOf(true) }
@@ -118,7 +114,6 @@ fun StudioProfileScreen(
             StudioSort.TITLE -> movies.sortedBy { it.movie.title.orEmpty().lowercase() }
         }
     }
-    val context = LocalContext.current
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val backdrop = rememberBlurBackdrop()
@@ -152,7 +147,6 @@ fun StudioProfileScreen(
             } else {
                 studioName = profile.name
                 favourites = profile.favourites
-                siteUrl = profile.siteUrl
                 isAnimationStudio = profile.isAnimationStudio
                 val connection = profile.media
                 val mapped = connection?.nodes.orEmpty().mapNotNull { item ->
@@ -267,18 +261,11 @@ fun StudioProfileScreen(
                                 )
                                 favourites?.let {
                                     Text(
-                                        "$it favorit di AniList",
+                                        "$it favorit",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                siteUrl?.let { url ->
-                                    Text(
-                                        "Lihat profil di AniList",
-                                        modifier = Modifier.clickable {
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                            }
                                         }.padding(top = 6.dp),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary,
