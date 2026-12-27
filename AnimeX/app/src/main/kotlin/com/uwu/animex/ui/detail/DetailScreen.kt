@@ -261,7 +261,9 @@ fun DetailScreen(
             mainPagerState.syncPage()
         }
     }
-    val tab = mainPagerState.selectedPage
+    // Gunakan halaman pager secara langsung untuk indikator tab. State selectedPage
+    // yang disinkronkan terpisah dapat tertinggal ketika perpindahan terjadi lewat swipe.
+    val tab = pagerState.currentPage
     var episodeCount by remember(id) { mutableIntStateOf(0) }
     var unwatchedCount by remember(id) { mutableIntStateOf(0) }
     val ctx = LocalContext.current
