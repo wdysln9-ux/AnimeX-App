@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,11 +21,16 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Sort
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +65,13 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private enum class StudioSort(val label: String) {
+    NEWEST("Terbaru"),
+    OLDEST("Terlama"),
+    POPULARITY("Popularitas"),
+    TITLE("Judul"),
+}
 
 private data class StudioAnime(
     val anilistId: Int,
@@ -94,6 +109,17 @@ fun StudioProfileScreen(
     var loading by remember(studio, studioId) { mutableStateOf(false) }
     var refreshing by remember(studio, studioId) { mutableStateOf(false) }
     var error by remember(studio, studioId) { mutableStateOf<String?>(null) }
+    var sortOrder by remember(studio, studioId) { mutableStateOf(StudioSort.NEWEST) }
+    var showSortSheet by remember { mutableStateOf(false) }
+    val sortSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sortedMovies = remember(movies.toList(), sortOrder) {
+        when (sortOrder) {
+            StudioSort.NEWEST -> movies.sortedWith(compareByDescending<StudioAnime> { it.movie.year?.toIntOrNull() ?: Int.MIN_VALUE }.thenBy { it.movie.title.orEmpty() })
+            StudioSort.OLDEST -> movies.sortedWith(compareBy<StudioAnime> { it.movie.year?.toIntOrNull() ?: Int.MAX_VALUE }.thenBy { it.movie.title.orEmpty() })
+            StudioSort.POPULARITY -> movies.sortedWith(compareByDescending<StudioAnime> { it.movie.favorites?.toLongOrNull() ?: Long.MIN_VALUE }.thenBy { it.movie.title.orEmpty() })
+            StudioSort.TITLE -> movies.sortedBy { it.movie.title.orEmpty().lowercase() }
+        }
+    }
     val context = LocalContext.current
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -193,6 +219,20 @@ fun StudioProfileScreen(
                 title = {
                     Text(studioName, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
+                actions = {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier
+                            .size(48.dp)
+                            .clickable { showSortSheet = true },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        androidx.compose.material3.Icon(
+                            Icons.Outlined.Sort,
+                            contentDescription = "Urutkan anime studio",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                },
             )
         },
     ) { padding ->
@@ -248,7 +288,7 @@ fun StudioProfileScreen(
                                 }
                             }
                         }
-                        items(movies, key = { "studio-anime-${it.anilistId}" }) { anime ->
+                        items(sortedMovies, key = { "studio-anime-${it.anilistId}" }) { anime ->
                             PortraitCard(
                                 anime.movie,
                                 Modifier.fillMaxWidth(),
@@ -282,6 +322,39 @@ fun StudioProfileScreen(
                                     .padding(bottom = 20.dp + LocalBottomInset.current),
                             )
                         }
+                    }
+                }
+            }
+        }
+        if (showSortSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showSortSheet = false },
+                sheetState = sortSheetState,
+            ) {
+                Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                    Text(
+                        "Urutkan berdasarkan",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                    )
+                    StudioSort.entries.forEach { option ->
+                        ListItem(
+                            headlineContent = { Text(option.label) },
+                            leadingContent = {
+                                RadioButton(
+                                    selected = sortOrder == option,
+                                    onClick = {
+                                        sortOrder = option
+                                        showSortSheet = false
+                                    },
+                                )
+                            },
+                            modifier = Modifier.clickable {
+                                sortOrder = option
+                                showSortSheet = false
+                            },
+                        )
                     }
                 }
             }
