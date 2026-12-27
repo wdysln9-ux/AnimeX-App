@@ -306,8 +306,8 @@ fun StudioProfileScreen(
                                     is StudioGridItem.Anime -> "studio-anime-${it.value.anilistId}"
                                 }
                             },
-                            span = { index ->
-                                if (gridItems[index] is StudioGridItem.Year) {
+                            span = { entry ->
+                                if (entry is StudioGridItem.Year) {
                                     androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan)
                                 } else {
                                     androidx.compose.foundation.lazy.grid.GridItemSpan(1)
