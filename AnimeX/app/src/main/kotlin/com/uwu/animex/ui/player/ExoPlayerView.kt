@@ -73,8 +73,9 @@ import kotlinx.coroutines.withContext
 import java.net.UnknownServiceException
 import kotlin.math.abs
 
-private const val BUFFER_MIN_MS = 30_000
-private const val BUFFER_MAX_MS = 86_400_000
+// Keep duration thresholds effectively unbounded; byte targets govern continued loading.
+private const val BUFFER_MIN_MS = Int.MAX_VALUE
+private const val BUFFER_MAX_MS = Int.MAX_VALUE
 private const val BUFFER_FOR_PLAYBACK_MS = 1_500
 private const val BUFFER_FOR_REBUFFER_MS = 3_000
 private const val MAX_AUTO_RETRIES = 2
