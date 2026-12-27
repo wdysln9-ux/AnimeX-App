@@ -119,6 +119,16 @@ fun ListScreen(
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
     val allHistory by History.items.collectAsStateWithLifecycle()
+    val homeVm: HomeViewModel = viewModel()
+    val homeState by homeVm.state.collectAsStateWithLifecycle()
+    val animeinHistory = (homeState as? UiState.Ready)?.value?.history.orEmpty()
+    val combinedHistory =
+        remember(allHistory, animeinHistory) {
+            val localIds = allHistory.mapNotNull { it.id }.toHashSet()
+            allHistory + animeinHistory.filter { movie ->
+                movie.id == null || movie.id !in localIds
+            }
+        }
     if (confirmClear) {
         CuplixClearDialog(
             title = AppStrings.get(R.string.str_clear_all_history_2),
@@ -152,7 +162,7 @@ fun ListScreen(
                 },
                 trailingIcon =
                     when {
-                        key == "history" -> if (allHistory.isNotEmpty()) Icons.Outlined.DeleteSweep else null
+                        key == "history" -> if (combinedHistory.isNotEmpty()) Icons.Outlined.DeleteSweep else null
                         asList -> Icons.Outlined.GridView
                         else -> Icons.Outlined.ViewAgenda
                     },
@@ -168,7 +178,7 @@ fun ListScreen(
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             if (key == "history") {
-                val history = rememberContinueWatching(allHistory)
+                val history = rememberContinueWatching(combinedHistory)
                 var historySettled by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     delay(1_500)
@@ -176,7 +186,7 @@ fun ListScreen(
                 }
                 val phase =
                     when {
-                        history.isEmpty() && allHistory.isNotEmpty() && !historySettled -> HistoryPhase.Pending
+                        history.isEmpty() && combinedHistory.isNotEmpty() && !historySettled -> HistoryPhase.Pending
                         history.isEmpty() -> HistoryPhase.Empty
                         else -> HistoryPhase.Content
                     }
