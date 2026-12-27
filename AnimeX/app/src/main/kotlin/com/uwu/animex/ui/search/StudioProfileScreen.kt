@@ -52,6 +52,7 @@ import com.apollographql.apollo.api.Optional
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.graphql.GetStudioProfileQuery
+import com.uwu.animex.graphql.MediaSort
 import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
@@ -121,17 +122,11 @@ fun StudioProfileScreen(
     var showSortSheet by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<Pair<StudioAnime, List<Movie>>?>(null) }
     val sortSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val sortedMovies = remember(movies.toList(), sortOrder) {
-        when (sortOrder) {
-            StudioSort.NEWEST -> movies.sortedWith(compareByDescending<StudioAnime> { it.movie.year?.toIntOrNull() ?: Int.MIN_VALUE }.thenBy { it.movie.title.orEmpty() })
-            StudioSort.OLDEST -> movies.sortedWith(compareBy<StudioAnime> { it.movie.year?.toIntOrNull() ?: Int.MAX_VALUE }.thenBy { it.movie.title.orEmpty() })
-            StudioSort.POPULARITY -> movies.sortedWith(compareByDescending<StudioAnime> { it.movie.favorites?.toLongOrNull() ?: Long.MIN_VALUE }.thenBy { it.movie.title.orEmpty() })
-            StudioSort.TITLE -> movies.sortedBy { it.movie.title.orEmpty().lowercase() }
-        }
-    }
+    // Urutan berasal langsung dari AniList agar semua halaman mengikuti sort server.
+    val sortedMovies = remember(movies.toList()) { movies.toList() }
     val gridItems = remember(sortedMovies, sortOrder) {
         if (sortOrder == StudioSort.NEWEST || sortOrder == StudioSort.OLDEST) {
-            sortedMovies.groupBy { it.movie.year?.toIntOrNull()?.toString() ?: "Tahun tidak diketahui" }
+            sortedMovies.groupBy { it.movie.year?.toIntOrNull()?.toString() ?: "TBA" }
                 .flatMap { (year, entries) ->
                     listOf(StudioGridItem.Year(year)) + entries.map(StudioGridItem::Anime)
                 }
@@ -163,6 +158,16 @@ fun StudioProfileScreen(
                         search = if (studioId == null) Optional.Present(studio.trim()) else Optional.Absent,
                         page = Optional.Present(if (reset) 1 else page),
                         perPage = Optional.Present(24),
+                        sort = Optional.Present(
+                            listOf(
+                                when (sortOrder) {
+                                    StudioSort.NEWEST -> MediaSort.START_DATE_DESC
+                                    StudioSort.OLDEST -> MediaSort.START_DATE
+                                    StudioSort.POPULARITY -> MediaSort.POPULARITY_DESC
+                                    StudioSort.TITLE -> MediaSort.TITLE_ROMAJI
+                                },
+                            ),
+                        ),
                     ),
                 )
             }
@@ -220,7 +225,7 @@ fun StudioProfileScreen(
         }
     }
 
-    LaunchedEffect(studio, studioId) { load(true) }
+    LaunchedEffect(studio, studioId, sortOrder) { load(true) }
     val lastVisible by remember {
         derivedStateOf { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
     }
@@ -325,7 +330,7 @@ fun StudioProfileScreen(
                                         ),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        color = androidx.compose.ui.graphics.Color.White,
                                     )
                                 }
                                 is StudioGridItem.Anime -> {
