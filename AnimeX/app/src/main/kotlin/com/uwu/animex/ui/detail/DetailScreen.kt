@@ -236,6 +236,22 @@ fun DetailScreen(
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
+    var previousHasSeasonTab by remember(id) { mutableStateOf(hasSeasonTab) }
+    LaunchedEffect(hasSeasonTab) {
+        if (previousHasSeasonTab != hasSeasonTab) {
+            val page = pagerState.currentPage
+            val adjustedPage =
+                when {
+                    hasSeasonTab && page >= 2 -> page + 1
+                    !hasSeasonTab && page >= 3 -> page - 1
+                    else -> page
+                }
+            if (adjustedPage != page) {
+                mainPagerState.animateToPage(adjustedPage)
+            }
+            previousHasSeasonTab = hasSeasonTab
+        }
+    }
     val currentPage = mainPagerState.pagerState.currentPage
     LaunchedEffect(currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
