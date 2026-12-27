@@ -123,8 +123,18 @@ fun StudioProfileScreen(
     var showSortSheet by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<Pair<StudioAnime, List<Movie>>?>(null) }
     val sortSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    // Urutan berasal langsung dari AniList agar semua halaman mengikuti sort server.
-    val sortedMovies = remember(movies.toList()) { movies.toList() }
+    // AniList dapat menempatkan tanggal yang belum diketahui (TBA) di awal
+    // meskipun sort tanggal menaik. Untuk "Terlama", pindahkan item tanpa
+    // tahun ke belakang agar anime bertanggal paling lama tetap muncul dahulu.
+    val sortedMovies = remember(movies.toList(), sortOrder) {
+        val loaded = movies.toList()
+        if (sortOrder == StudioSort.OLDEST) {
+            loaded.filter { it.movie.year?.toIntOrNull() != null } +
+                loaded.filter { it.movie.year?.toIntOrNull() == null }
+        } else {
+            loaded
+        }
+    }
     val gridItems = remember(sortedMovies, sortOrder) {
         if (sortOrder == StudioSort.NEWEST || sortOrder == StudioSort.OLDEST) {
             sortedMovies.groupBy { it.movie.year?.toIntOrNull()?.toString() ?: "TBA" }
