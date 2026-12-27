@@ -177,7 +177,7 @@ internal fun ExoView(
                         .setDefaultRequestProperties(requestHeaders)
                 val upstreamDataSource = DefaultDataSource.Factory(ctx, dataSource)
                 val defaultDataSource = StreamMediaCache.wrap(ctx, upstreamDataSource)
-                val renderers = PlayerRenderersFactory(ctx).setEnableDecoderFallback(true)
+                val renderers = PlayerRenderersFactory(ctx, PlayerPrefs.decoderMode.value).setEnableDecoderFallback(true)
                 val extractors =
                     DefaultExtractorsFactory()
                         .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
@@ -466,7 +466,7 @@ internal fun prepareNextEpisodePlayer(
             .setDefaultRequestProperties(requestHeaders)
     val upstreamDataSource = DefaultDataSource.Factory(context, dataSource)
     val defaultDataSource = StreamMediaCache.wrap(context, upstreamDataSource)
-    val renderers = PlayerRenderersFactory(context).setEnableDecoderFallback(true)
+    val renderers = PlayerRenderersFactory(context, PlayerPrefs.decoderMode.value).setEnableDecoderFallback(true)
     val extractors =
         DefaultExtractorsFactory()
             .setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_MERGE_FRAGMENTED_SIDX)
