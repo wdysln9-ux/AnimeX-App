@@ -75,11 +75,14 @@ private const val CONTRIBUTOR_LOAD_MORE_THRESHOLD = 4
 private fun contributorKey(
     item: MovieContributor,
     index: Int,
-): String =
-    item.id_user?.takeIf { it.isNotBlank() }
-        ?: item.id?.takeIf { it.isNotBlank() }
-        ?: item.username?.takeIf { it.isNotBlank() }
-        ?: "contributor-$index"
+): String {
+    val identity =
+        item.id_user?.trim()?.takeIf { it.isNotEmpty() }
+            ?: item.id?.trim()?.takeIf { it.isNotEmpty() }
+            ?: item.username?.trim()?.takeIf { it.isNotEmpty() }
+            ?: "contributor"
+    return "$identity#$index"
+}
 
 @Composable
 fun MovieContributorScreen(
