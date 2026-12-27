@@ -22,6 +22,11 @@ enum class PlayerButton(
     EPISODES("Episode"),
 }
 
+enum class PlayerDecoderMode(val label: String) {
+    HW("Hardware (HW)"),
+    SW("Software (SW)"),
+}
+
 enum class PlayerOrientation(
     val label: String,
     val activityInfo: Int,
@@ -145,6 +150,9 @@ object PlayerPrefs {
     private val _autoSkipRecap = MutableStateFlow(false)
     val autoSkipRecap: StateFlow<Boolean> = _autoSkipRecap.asStateFlow()
 
+    private val _decoderMode = MutableStateFlow(PlayerDecoderMode.HW)
+    val decoderMode: StateFlow<PlayerDecoderMode> = _decoderMode.asStateFlow()
+
     private val _videoEffect = MutableStateFlow("")
     val videoEffect: StateFlow<String> = _videoEffect.asStateFlow()
 
@@ -168,6 +176,7 @@ object PlayerPrefs {
         appContext = app
         val sp = app.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE)
         quality = sp.getInt(PrefKeys.Player.QUALITY, 0)
+        _decoderMode.value = PlayerDecoderMode.entries.firstOrNull { it.name == sp.getString("decoder_mode", "HW") } ?: PlayerDecoderMode.HW
         _gesturesEnabled.value = sp.getBoolean(PrefKeys.Player.GESTURES, true)
         _hiddenButtons.value =
             if (sp.contains(PrefKeys.Player.HIDDEN_BUTTONS)) {
@@ -430,6 +439,11 @@ object PlayerPrefs {
         edit { putBoolean(PrefKeys.Player.AUTO_SKIP_RECAP, value) }
     }
 
+    fun setDecoderMode(value: PlayerDecoderMode) {
+        _decoderMode.value = value
+        edit { putString("decoder_mode", value.name) }
+    }
+
     fun setVideoEffect(value: String) {
         _videoEffect.value = value
         edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
@@ -482,6 +496,7 @@ object PlayerPrefs {
     fun exportJson(): JSONObject =
         JSONObject()
             .put("quality", quality)
+            .put("decoderMode", _decoderMode.value.name)
             .put("gesturesEnabled", _gesturesEnabled.value)
             .put("hiddenButtons", JSONArray(_hiddenButtons.value.map { it.name }))
             .put("speedPresets", JSONArray(_speedPresets.value.toList()))
@@ -520,6 +535,7 @@ object PlayerPrefs {
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
+        PlayerDecoderMode.entries.firstOrNull { it.name == o.optString("decoderMode") }?.let(::setDecoderMode)
         if (o.has("gesturesEnabled")) setGesturesEnabled(o.optBoolean("gesturesEnabled"))
         o.optJSONArray("hiddenButtons")?.let { arr ->
             val names = (0 until arr.length()).map { arr.optString(it) }.toSet()
