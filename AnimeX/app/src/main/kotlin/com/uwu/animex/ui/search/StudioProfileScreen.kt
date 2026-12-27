@@ -74,6 +74,11 @@ private data class StudioAnime(
     val searchTitles: List<String>,
 )
 
+private sealed interface StudioGridItem {
+    data class Year(val value: String) : StudioGridItem
+    data class Anime(val value: StudioAnime) : StudioGridItem
+}
+
 private fun normalizeStudioTitle(value: String): String =
     value.lowercase().replace(Regex("[\\p{Punct}\\s]+"), "").trim()
 
@@ -112,6 +117,16 @@ fun StudioProfileScreen(
             StudioSort.OLDEST -> movies.sortedWith(compareBy<StudioAnime> { it.movie.year?.toIntOrNull() ?: Int.MAX_VALUE }.thenBy { it.movie.title.orEmpty() })
             StudioSort.POPULARITY -> movies.sortedWith(compareByDescending<StudioAnime> { it.movie.favorites?.toLongOrNull() ?: Long.MIN_VALUE }.thenBy { it.movie.title.orEmpty() })
             StudioSort.TITLE -> movies.sortedBy { it.movie.title.orEmpty().lowercase() }
+        }
+    }
+    val gridItems = remember(sortedMovies, sortOrder) {
+        if (sortOrder == StudioSort.NEWEST || sortOrder == StudioSort.OLDEST) {
+            sortedMovies.groupBy { it.movie.year?.toIntOrNull()?.toString() ?: "Tahun tidak diketahui" }
+                .flatMap { (year, entries) ->
+                    listOf(StudioGridItem.Year(year)) + entries.map(StudioGridItem::Anime)
+                }
+        } else {
+            sortedMovies.map(StudioGridItem::Anime)
         }
     }
     val gridState = rememberLazyGridState()
@@ -253,7 +268,10 @@ fun StudioProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp)) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
                                 Text(
                                     if (isAnimationStudio == true) "Studio animasi" else "Studio",
                                     style = MaterialTheme.typography.labelMedium,
@@ -266,34 +284,62 @@ fun StudioProfileScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                        }.padding(top = 6.dp),
-                                        style = MaterialTheme.typography.bodyMedium,
+                            }
+                        }
+                        items(
+                            gridItems,
+                            key = {
+                                when (it) {
+                                    is StudioGridItem.Year -> "studio-year-${it.value}"
+                                    is StudioGridItem.Anime -> "studio-anime-${it.value.anilistId}"
+                                }
+                            },
+                            span = {
+                                if (it is StudioGridItem.Year) {
+                                    androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan)
+                                } else {
+                                    androidx.compose.foundation.lazy.grid.GridItemSpan(1)
+                                }
+                            },
+                        ) { entry ->
+                            when (entry) {
+                                is StudioGridItem.Year -> {
+                                    Text(
+                                        entry.value,
+                                        modifier = Modifier.fillMaxWidth().padding(
+                                            start = 4.dp,
+                                            top = 14.dp,
+                                            bottom = 4.dp,
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
                                 }
-                            }
-                        }
-                        items(sortedMovies, key = { "studio-anime-${it.anilistId}" }) { anime ->
-                            PortraitCard(
-                                anime.movie,
-                                Modifier.fillMaxWidth(),
-                                showPopularity = true,
-                                showEpisodeLabel = false,
-                                showPosterScore = false,
-                            ) {
-                                if (anime.anilistId !in resolving) {
-                                    resolving.add(anime.anilistId)
-                                    scope.launch {
-                                        try {
-                                            val found = withContext(Dispatchers.IO) {
-                                                val results = anime.searchTitles.flatMap { title ->
-                                                    runCatching { Api.search(title) }.getOrDefault(emptyList())
-                                                }.distinctBy { it.id }
-                                                results.firstOrNull { it.matchesStudioTitles(anime.searchTitles) }
+                                is StudioGridItem.Anime -> {
+                                    val anime = entry.value
+                                    PortraitCard(
+                                        anime.movie,
+                                        Modifier.fillMaxWidth(),
+                                        showPopularity = true,
+                                        showEpisodeLabel = false,
+                                        showPosterScore = false,
+                                    ) {
+                                        if (anime.anilistId !in resolving) {
+                                            resolving.add(anime.anilistId)
+                                            scope.launch {
+                                                try {
+                                                    val found = withContext(Dispatchers.IO) {
+                                                        val results = anime.searchTitles.flatMap { title ->
+                                                            runCatching { Api.search(title) }.getOrDefault(emptyList())
+                                                        }.distinctBy { it.id }
+                                                        results.firstOrNull { it.matchesStudioTitles(anime.searchTitles) }
+                                                    }
+                                                    found?.id?.takeIf { it.isNotBlank() }?.let(onOpen)
+                                                } finally {
+                                                    resolving.remove(anime.anilistId)
+                                                }
                                             }
-                                            found?.id?.takeIf { it.isNotBlank() }?.let(onOpen)
-                                        } finally {
-                                            resolving.remove(anime.anilistId)
                                         }
                                     }
                                 }
