@@ -53,7 +53,7 @@ import com.apollographql.apollo.api.Optional
 import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.graphql.GetStudioProfileQuery
-import com.uwu.animex.graphql.MediaSort
+import com.uwu.animex.graphql.type.MediaSort
 import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
