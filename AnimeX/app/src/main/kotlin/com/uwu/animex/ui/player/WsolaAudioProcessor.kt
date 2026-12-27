@@ -338,8 +338,8 @@ internal class WsolaAudioProcessor : BaseAudioProcessor() {
 }
 
 /**
- * Uses Media3 Sonic at exactly 2x (the WSOLA path has a playback issue at this rate),
- * while retaining WSOLA for every other supported speed.
+ * Uses Media3 Sonic at 2x and 3x, where the custom WSOLA path has playback-rate
+ * inaccuracies. WSOLA remains active for the other supported speeds.
  */
 @UnstableApi
 internal class WsolaAudioProcessorChain : AudioProcessorChain {
@@ -353,7 +353,7 @@ internal class WsolaAudioProcessorChain : AudioProcessorChain {
 
     override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
         val speed = playbackParameters.speed.coerceIn(0.5f, 4f)
-        useSonic = abs(speed - 2f) < 0.01f
+        useSonic = abs(speed - 2f) < 0.01f || abs(speed - 3f) < 0.01f
         if (useSonic) {
             processor.setPlaybackSpeed(1f)
             sonic.setSpeed(speed)
