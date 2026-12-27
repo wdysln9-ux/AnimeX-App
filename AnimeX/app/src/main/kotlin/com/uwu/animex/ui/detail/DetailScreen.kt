@@ -236,7 +236,7 @@ fun DetailScreen(
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
-    LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
+    LaunchedEffect(pagerState.settledPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     LaunchedEffect(id) {
@@ -245,9 +245,9 @@ fun DetailScreen(
             mainPagerState.syncPage()
         }
     }
-    // Gunakan halaman pager secara langsung untuk indikator tab. State selectedPage
-    // yang disinkronkan terpisah dapat tertinggal ketika perpindahan terjadi lewat swipe.
-    val tab = pagerState.currentPage
+    // Highlight mengikuti target saat navigasi tab, dan hanya mengikuti halaman
+    // pager yang sudah settle setelah gesture swipe selesai.
+    val tab = mainPagerState.selectedPage
     var episodeCount by remember(id) { mutableIntStateOf(0) }
     var unwatchedCount by remember(id) { mutableIntStateOf(0) }
     val ctx = LocalContext.current
