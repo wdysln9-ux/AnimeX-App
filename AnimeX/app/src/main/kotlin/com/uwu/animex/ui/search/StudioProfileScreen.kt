@@ -291,7 +291,7 @@ fun StudioProfileScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
-                                    "Studio",
+                                    if (isAnimationStudio == true) "Studio animasi" else "Studio",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
