@@ -23,7 +23,7 @@ class MainPagerState(
     val pagerState: PagerState,
     private val coroutineScope: CoroutineScope,
 ) {
-    var selectedPage by mutableIntStateOf(pagerState.currentPage)
+    var selectedPage by mutableIntStateOf(pagerState.settledPage)
         private set
 
     var isNavigating by mutableStateOf(false)
@@ -66,16 +66,16 @@ class MainPagerState(
                         }
                     }
 
-                    if (pagerState.currentPage != targetIndex) {
+                    if (pagerState.settledPage != targetIndex) {
                         pagerState.scrollToPage(targetIndex)
                     }
                 } finally {
                     if (navJob == myJob) {
                         selectedPage =
-                            if (pagerState.currentPage == targetIndex) {
+                            if (pagerState.settledPage == targetIndex) {
                                 targetIndex
                             } else {
-                                pagerState.currentPage
+                                pagerState.settledPage
                             }
                         isNavigating = false
                     }
@@ -84,8 +84,8 @@ class MainPagerState(
     }
 
     fun syncPage() {
-        if (!isNavigating && selectedPage != pagerState.currentPage) {
-            selectedPage = pagerState.currentPage
+        if (!isNavigating && !pagerState.isScrollInProgress && selectedPage != pagerState.settledPage) {
+            selectedPage = pagerState.settledPage
         }
     }
 }
