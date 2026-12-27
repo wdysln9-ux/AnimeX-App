@@ -300,8 +300,8 @@ fun <T> FloatingTabBar(
     val valueAnimation = remember { Animatable(currentIndex.toFloat()) }
     val valueSpec = remember {
         spring<Float>(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = 550f,
+            dampingRatio = 0.9f,
+            stiffness = 1400f,
             visibilityThreshold = 0.001f,
         )
     }
