@@ -252,8 +252,7 @@ fun DetailScreen(
             previousHasSeasonTab = hasSeasonTab
         }
     }
-    val currentPage = mainPagerState.pagerState.currentPage
-    LaunchedEffect(currentPage, pagerState.isScrollInProgress) {
+    LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     LaunchedEffect(id) {
