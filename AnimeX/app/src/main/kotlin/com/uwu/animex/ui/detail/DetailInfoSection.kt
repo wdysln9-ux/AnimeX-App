@@ -50,11 +50,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.TitleMatcher
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.uwu.animex.ui.common.ContainerSurface
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.containerContentPadding
 import com.uwu.animex.data.model.Movie
+import androidx.compose.material.icons.outlined.Link
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.ui.viewmodel.AnimeScoreInfo
 import com.uwu.animex.ui.viewmodel.TrackerAiring
@@ -80,39 +87,85 @@ internal fun InfoSection(
     val scope = rememberCoroutineScope()
     val showMal = syncSource == SyncSource.MAL
     val showAni = syncSource == SyncSource.ANILIST
+    var pickingRelated by remember { mutableStateOf<Pair<String, List<Movie>>?>(null) }
+
+    suspend fun resolveRelatedTitle(title: String, format: String?) {
+        try {
+            val match = withContext(Dispatchers.IO) {
+                TitleMatcher.find(
+                    titles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct(),
+                    wantedType = format,
+                )
+            }
+            when {
+                !match.best?.id.isNullOrBlank() -> onOpenAnimeByTitle(match.best!!.id!!)
+                match.ranked.isNotEmpty() -> pickingRelated = title to match.ranked
+                else -> Toast.makeText(context, "Anime \"$title\" belum ditemukan di AnimeIn", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Toast.makeText(context, "Gagal mencari anime di AnimeIn", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     val openRelatedAnime: (TrackerRelation) -> Unit = { item ->
-        scope.launch {
-            val title = item.title
-            val normalizedTitle = normalizeRelatedAnimeTitle(title)
-            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
-            val matches = searchTitles.flatMap { query -> Api.search(query) }
-            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
-                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
-                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
-            }
-            val movieId = match?.id?.takeIf { it.isNotBlank() }
-            if (movieId != null) {
-                onOpenAnimeByTitle(movieId)
-            } else {
-                Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
-            }
+        if (showAni) scope.launch { resolveRelatedTitle(item.title, item.format) }
+        else scope.launch {
+            Toast.makeText(context, "Anime \"${item.title}\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
         }
     }
     val openRelatedRecommendation: (TrackerRecommendation) -> Unit = { item ->
-        scope.launch {
-            val title = item.title
-            val normalizedTitle = normalizeRelatedAnimeTitle(title)
-            val searchTitles = listOf(title, normalizeRelatedAnimeSearchPhrase(title)).distinct()
-            val matches = searchTitles.flatMap { query -> Api.search(query) }
-            val match = matches.distinctBy { it.id }.firstOrNull { movie ->
-                val names = listOf(movie.title.orEmpty()) + movie.synonyms.orEmpty().split(Regex("[,;|/\\n]"))
-                names.any { normalizeRelatedAnimeTitle(it) == normalizedTitle }
-            }
-            val movieId = match?.id?.takeIf { it.isNotBlank() }
-            if (movieId != null) onOpenAnimeByTitle(movieId)
-            else Toast.makeText(context, "Anime \"$title\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
+        if (showAni) scope.launch { resolveRelatedTitle(item.title, item.format) }
+        else scope.launch {
+            Toast.makeText(context, "Anime \"${item.title}\" tidak ditemukan di katalog AnimeX", Toast.LENGTH_SHORT).show()
         }
     }
+
+    pickingRelated?.let { (sourceTitle, candidates) ->
+        AppDialog(
+            icon = Icons.Outlined.Link,
+            onDismiss = { pickingRelated = null },
+            title = "Pilih anime yang mungkin sama",
+            text = {
+                Column {
+                    Text(
+                        sourceTitle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    candidates.take(8).forEach { candidate ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val candidateId = candidate.id ?: return@clickable
+                                    pickingRelated = null
+                                    onOpenAnimeByTitle(candidateId)
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Poster(candidate.resolvedPoster(), Modifier.size(40.dp, 56.dp), 8.dp)
+                            Text(
+                                candidate.title.orEmpty(),
+                                modifier = Modifier.padding(start = 12.dp),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { pickingRelated = null }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
     val trackerStats = buildTrackerStatEntries(scores, showMal = showMal, showAni = showAni)
     val trackerTitle = if (showMal) "MyAnimeList" else "AniList"
     val nowSec = remember(scores.nextAiring) { System.currentTimeMillis() / 1000L }
