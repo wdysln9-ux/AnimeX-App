@@ -74,7 +74,7 @@ import java.net.UnknownServiceException
 import kotlin.math.abs
 
 private const val BUFFER_MIN_MS = 30_000
-private const val BUFFER_MAX_MS = 90_000
+private const val BUFFER_MAX_MS = 86_400_000
 private const val BUFFER_FOR_PLAYBACK_MS = 1_500
 private const val BUFFER_FOR_REBUFFER_MS = 3_000
 private const val MAX_AUTO_RETRIES = 2
@@ -174,7 +174,8 @@ internal fun ExoView(
                         .Factory(client)
                         .setUserAgent(browserUa)
                         .setDefaultRequestProperties(requestHeaders)
-                val defaultDataSource = DefaultDataSource.Factory(ctx, dataSource)
+                val upstreamDataSource = DefaultDataSource.Factory(ctx, dataSource)
+                val defaultDataSource = StreamMediaCache.wrap(ctx, upstreamDataSource)
                 val renderers = PlayerRenderersFactory(ctx).setEnableDecoderFallback(true)
                 val extractors =
                     DefaultExtractorsFactory()
@@ -187,7 +188,8 @@ internal fun ExoView(
                             BUFFER_MAX_MS,
                             BUFFER_FOR_PLAYBACK_MS,
                             BUFFER_FOR_REBUFFER_MS,
-                        ).setPrioritizeTimeOverSizeThresholds(true)
+                        ).setTargetBufferBytes(StreamMediaCache.ACTIVE_BUFFER_BYTES)
+                        .setPrioritizeTimeOverSizeThresholds(false)
                         .build()
                 ExoPlayer
                     .Builder(ctx, renderers)
@@ -461,7 +463,8 @@ internal fun prepareNextEpisodePlayer(
             .Factory(NetworkModule.streamClient)
             .setUserAgent(browserUa)
             .setDefaultRequestProperties(requestHeaders)
-    val defaultDataSource = DefaultDataSource.Factory(context, dataSource)
+    val upstreamDataSource = DefaultDataSource.Factory(context, dataSource)
+    val defaultDataSource = StreamMediaCache.wrap(context, upstreamDataSource)
     val renderers = PlayerRenderersFactory(context).setEnableDecoderFallback(true)
     val extractors =
         DefaultExtractorsFactory()
@@ -469,8 +472,9 @@ internal fun prepareNextEpisodePlayer(
     val loadControl =
         DefaultLoadControl
             .Builder()
-            .setBufferDurationsMs(180_000, 180_000, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_REBUFFER_MS)
-            .setPrioritizeTimeOverSizeThresholds(true)
+            .setBufferDurationsMs(BUFFER_MIN_MS, BUFFER_MAX_MS, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_REBUFFER_MS)
+            .setTargetBufferBytes(StreamMediaCache.PRELOAD_BUFFER_BYTES)
+            .setPrioritizeTimeOverSizeThresholds(false)
             .build()
     val player =
         ExoPlayer
