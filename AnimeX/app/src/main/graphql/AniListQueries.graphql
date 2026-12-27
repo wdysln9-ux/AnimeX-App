@@ -782,14 +782,14 @@ query GetCharacterDetail($id: Int) {
 }
 
 
-query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int) {
+query GetStudioProfile($id: Int, $search: String, $page: Int, $perPage: Int, $sort: [MediaSort]) {
   Studio(id: $id, search: $search) {
     id
     name
     siteUrl
     isAnimationStudio
     favourites
-    media(page: $page, perPage: $perPage, sort: [START_DATE_DESC]) {
+    media(page: $page, perPage: $perPage, sort: $sort) {
       pageInfo {
         hasNextPage
       }
