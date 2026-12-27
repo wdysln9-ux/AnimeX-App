@@ -62,6 +62,7 @@ import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -428,6 +429,7 @@ fun MainScreen(
             when (entry) {
                 NavigationEntry.Home, NavigationEntry.Schedule, NavigationEntry.Explore, NavigationEntry.Bookmark ->
                     baseNav.firstOrNull { it.entry == entry }
+                NavigationEntry.Search -> NavItem(entry, label = "Cari", icon = Icons.Outlined.Search, selectedIcon = Icons.Outlined.Search)
                 NavigationEntry.Profile -> NavItem(
                     entry = entry,
                     tabIndex = 4,
@@ -466,6 +468,7 @@ fun MainScreen(
     val selectNavigationItem: (Int) -> Unit = { index ->
         navItems.getOrNull(index)?.let { item ->
             when (item.entry) {
+                NavigationEntry.Search -> { searchExpanded = true }
                 NavigationEntry.Explore -> {
                     val now = SystemClock.elapsedRealtime()
                     val isDoubleClick = lastExploreClickAt != 0L && now - lastExploreClickAt <= 650L
