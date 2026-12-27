@@ -454,7 +454,7 @@ fun MainScreen(
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { baseNav.size + 1 })
     val mainPagerState = rememberMainPagerState(pagerState)
     val currentPage = mainPagerState.pagerState.currentPage
-    LaunchedEffect(currentPage) {
+    LaunchedEffect(currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     val tab = mainPagerState.selectedPage
