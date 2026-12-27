@@ -312,13 +312,24 @@ fun StudioProfileScreen(
                                 }
                             }
                         }
-                        }
                         if (loading && movies.isNotEmpty()) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 20.dp + LocalBottomInset.current),
-                            )
+                            item(
+                                key = "studio-loading-footer",
+                                span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) },
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 28.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(28.dp),
+                                        strokeWidth = 3.dp,
+                                    )
+                                }
+                            }
+                        }
                         }
                     }
                 }
