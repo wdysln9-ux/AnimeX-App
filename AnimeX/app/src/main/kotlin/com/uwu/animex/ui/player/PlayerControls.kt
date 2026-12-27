@@ -1277,6 +1277,43 @@ fun PlayerChrome(
             )
         }
 
+        AnimatedVisibility(
+            visible = side != 0,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .then(if (compact) Modifier else Modifier.safeDrawingPadding())
+                .padding(top = if (compact) 10.dp else 16.dp),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            val indicatorMax = if (side == 2 && volumeBoostEnabled && !volumeLocked) 2f else 1f
+            val indicatorValue = if (side == 1) brightness else volume
+            Box(
+                Modifier
+                    .width(116.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xB3000000))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0x66FFFFFF)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth((indicatorValue / indicatorMax).coerceIn(0f, 1f))
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White),
+                    )
+                }
+            }
+        }
+
         val topHint =
             when {
                 holding -> speedLabel(HOLD_SPEED)
