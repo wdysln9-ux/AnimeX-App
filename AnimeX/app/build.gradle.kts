@@ -280,6 +280,7 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.datasource.okhttp)
+    implementation("androidx.media3:media3-database:1.11.1")
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.session)
