@@ -322,6 +322,7 @@ internal fun AnimeinHistoryListSection(
                                         )
                                         val sub =
                                             item.key_time_stream?.takeIf { it.isNotBlank() }
+                                                ?: item.key_time?.takeIf { it.isNotBlank() }
                                                 ?: epIdx?.let { "Episode $it" }
                                                 ?: ""
                                         if (sub.isNotBlank()) {
