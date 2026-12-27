@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,8 +18,10 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Sort
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
@@ -44,11 +47,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.apollographql.apollo.api.Optional
-import com.uwu.animex.data.api.Api
+import com.uwu.animex.data.api.TitleMatcher
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.graphql.GetStudioProfileQuery
 import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppDialog
+import com.uwu.animex.ui.common.Poster
+import com.uwu.animex.ui.common.resolvedPoster
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -57,6 +63,7 @@ import com.uwu.animex.ui.common.PortraitCard
 import com.uwu.animex.ui.common.floatingTopBarSpace
 import com.uwu.animex.ui.common.rememberHomeCardScale
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -110,6 +117,7 @@ fun StudioProfileScreen(
     var error by remember(studio, studioId) { mutableStateOf<String?>(null) }
     var sortOrder by remember(studio, studioId) { mutableStateOf(StudioSort.NEWEST) }
     var showSortSheet by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf<Pair<StudioAnime, List<Movie>>?>(null) }
     val sortSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sortedMovies = remember(movies.toList(), sortOrder) {
         when (sortOrder) {
@@ -329,13 +337,17 @@ fun StudioProfileScreen(
                                             resolving.add(anime.anilistId)
                                             scope.launch {
                                                 try {
-                                                    val found = withContext(Dispatchers.IO) {
-                                                        val results = anime.searchTitles.flatMap { title ->
-                                                            runCatching { Api.search(title) }.getOrDefault(emptyList())
-                                                        }.distinctBy { it.id }
-                                                        results.firstOrNull { it.matchesStudioTitles(anime.searchTitles) }
+                                                    val match = withContext(Dispatchers.IO) {
+                                                        TitleMatcher.find(
+                                                            titles = anime.searchTitles,
+                                                            wantedType = anime.movie.type,
+                                                            wantedYear = anime.movie.year?.toIntOrNull(),
+                                                        )
                                                     }
-                                                    found?.id?.takeIf { it.isNotBlank() }?.let(onOpen)
+                                                    when {
+                                                        !match.best?.id.isNullOrBlank() -> onOpen(match.best!!.id!!)
+                                                        match.ranked.isNotEmpty() -> picking = anime to match.ranked
+                                                    }
                                                 } finally {
                                                     resolving.remove(anime.anilistId)
                                                 }
@@ -367,6 +379,53 @@ fun StudioProfileScreen(
                     }
                 }
             }
+        }
+        picking?.let { (anime, candidates) ->
+            AppDialog(
+                icon = Icons.Outlined.Link,
+                onDismiss = { picking = null },
+                title = "Pilih anime yang mungkin sama",
+                text = {
+                    Column {
+                        Text(
+                            anime.movie.title.orEmpty(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        candidates.take(8).forEach { candidate ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val id = candidate.id ?: return@clickable
+                                        picking = null
+                                        onOpen(id)
+                                    }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Poster(
+                                    candidate.resolvedPoster(),
+                                    Modifier.size(40.dp, 56.dp),
+                                    8.dp,
+                                )
+                                Text(
+                                    candidate.title.orEmpty(),
+                                    modifier = Modifier.padding(start = 12.dp),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { picking = null }) {
+                        Text("Batal")
+                    }
+                },
+            )
         }
         if (showSortSheet) {
             ModalBottomSheet(
