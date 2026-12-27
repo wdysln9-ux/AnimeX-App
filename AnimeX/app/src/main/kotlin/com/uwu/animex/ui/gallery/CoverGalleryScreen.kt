@@ -349,7 +349,7 @@ fun CoverGalleryScreen(
                         else -> {
                             itemsIndexed(
                                 items = ui.displayItems,
-                                key = { index, item -> item.id ?: "${item.image.orEmpty()}_$index" },
+                                key = { index, item -> "${item.id ?: item.image.orEmpty()}#$index" },
                                 contentType = { _, _ -> "cover" },
                             ) { _, artwork ->
                                 CoverArtworkCard(
