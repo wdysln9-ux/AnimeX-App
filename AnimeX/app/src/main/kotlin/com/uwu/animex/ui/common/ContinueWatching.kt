@@ -164,10 +164,22 @@ private fun formatClock(ms: Long): String {
 private fun continueWatchTimestamp(movie: Movie): Long? {
     val raw = (movie.key_time ?: movie.key_time_update)?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     raw.toLongOrNull()?.let { return if (it < 10_000_000_000L) it * 1000L else it }
-    val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
+    val patterns = listOf(
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd HH:mm:ss.SSS",
+        "yyyy-MM-dd'T'HH:mm:ss",
+        "yyyy-MM-dd'T'HH:mm:ssXXX",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+        "d MMM yyyy, HH:mm",
+        "d MMMM yyyy, HH:mm",
+        "d MMM, HH:mm",
+        "d MMMM, HH:mm",
+    )
     for (pattern in patterns) {
-        runCatching {
-            return SimpleDateFormat(pattern, Locale.US).parse(raw)?.time
+        for (locale in listOf(Locale.US, Locale("id", "ID"))) {
+            runCatching {
+                return SimpleDateFormat(pattern, locale).parse(raw)?.time
+            }
         }
     }
     return null
