@@ -184,7 +184,7 @@ object AniList {
     fun isAnimeAutoSyncForced(movieId: String?): Boolean {
         if (movieId.isNullOrBlank()) return false
         return prefs
-            ?.getStringSet(PrefKeys.AniList.AUTO_SYNC_OVERRIDES, emptySet())
+            ?.getStringSet(PrefKeys.AniList.AUTO_SYNC_OVERRIDES, mutableSetOf())
             ?.contains(movieId) == true
     }
 
