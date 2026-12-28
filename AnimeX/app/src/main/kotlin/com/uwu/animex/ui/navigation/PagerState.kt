@@ -26,6 +26,10 @@ class MainPagerState(
     var selectedPage by mutableIntStateOf(pagerState.currentPage)
         private set
 
+    val swipePosition: Float
+        get() = (pagerState.currentPage + pagerState.currentPageOffsetFraction)
+            .coerceIn(0f, (pagerState.pageCount - 1).coerceAtLeast(0).toFloat())
+
     var isNavigating by mutableStateOf(false)
         private set
 
