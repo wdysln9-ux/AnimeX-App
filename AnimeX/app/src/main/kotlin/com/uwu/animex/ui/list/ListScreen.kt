@@ -61,6 +61,8 @@ import com.uwu.animex.R
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.user.AnimeinProfileCache
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -119,17 +121,29 @@ fun ListScreen(
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val ctx = LocalContext.current
     val allHistory by History.items.collectAsStateWithLifecycle()
+    val animeinUser by UserSession.user.collectAsStateWithLifecycle()
+    val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val profileHistory by AnimeinProfileCache.state.collectAsStateWithLifecycle()
     val homeVm: HomeViewModel = viewModel()
     val homeState by homeVm.state.collectAsStateWithLifecycle()
-    val animeinHistory = (homeState as? UiState.Ready)?.value?.history.orEmpty()
-    val combinedHistory =
-        remember(allHistory, animeinHistory) {
-            val localIds = allHistory.mapNotNull { it.id }.toHashSet()
-            allHistory + animeinHistory.filter { movie ->
-                movie.id == null || movie.id !in localIds
+
+    LaunchedEffect(animeinUser?.id) {
+        val userId = animeinUser?.id?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        runCatching { AnimeinProfileCache.refreshHistoryMovies(userId) }
+    }
+
+    val homeAccountHistory = (homeState as? UiState.Ready)?.value?.history.orEmpty()
+    val continueSource =
+        if (animeinLoggedIn) {
+            if (profileHistory.userId == animeinUser?.id && profileHistory.histLoaded) {
+                profileHistory.historyMovies
+            } else {
+                homeAccountHistory
             }
+        } else {
+            allHistory
         }
-    if (confirmClear) {
+    if (confirmClear && !animeinLoggedIn) {
         CuplixClearDialog(
             title = AppStrings.get(R.string.str_clear_all_history_2),
             message = AppStrings.get(R.string.str_all_anime_in_continue_watching_will),
@@ -162,7 +176,7 @@ fun ListScreen(
                 },
                 trailingIcon =
                     when {
-                        key == "history" -> if (combinedHistory.isNotEmpty()) Icons.Outlined.DeleteSweep else null
+                        key == "history" -> if (!animeinLoggedIn && continueSource.isNotEmpty()) Icons.Outlined.DeleteSweep else null
                         asList -> Icons.Outlined.GridView
                         else -> Icons.Outlined.ViewAgenda
                     },
@@ -172,13 +186,13 @@ fun ListScreen(
                         asList -> AppStrings.get(R.string.str_grid_view)
                         else -> AppStrings.get(R.string.str_list_view)
                     },
-                onTrailingClick = { if (key == "history") confirmClear = true else asList = !asList },
+                onTrailingClick = { if (key == "history" && !animeinLoggedIn) confirmClear = true else if (key != "history") asList = !asList },
             )
         },
     ) { pad ->
         BlurContentBox(pad, backdrop) {
             if (key == "history") {
-                val history = rememberContinueWatching(combinedHistory)
+                val history = rememberContinueWatching(continueSource)
                 var historySettled by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     delay(1_500)
@@ -186,7 +200,7 @@ fun ListScreen(
                 }
                 val phase =
                     when {
-                        history.isEmpty() && combinedHistory.isNotEmpty() && !historySettled -> HistoryPhase.Pending
+                        history.isEmpty() && continueSource.isNotEmpty() && !historySettled -> HistoryPhase.Pending
                         history.isEmpty() -> HistoryPhase.Empty
                         else -> HistoryPhase.Content
                     }
@@ -205,9 +219,14 @@ fun ListScreen(
                                 message = AppStrings.get(R.string.str_anime_you_watch_will_appear_here),
                             )
                         HistoryPhase.Content ->
-                            ContinueWatchingGrid(history, onOpen, onPlay, bottomPad = 16.dp) { movie ->
-                                movie.id?.let(History::remove)
-                            }
+                            ContinueWatchingGrid(
+                                history,
+                                onOpen,
+                                onPlay,
+                                bottomPad = 16.dp,
+                                onRemove = { movie -> if (!animeinLoggedIn) movie.id?.let(History::remove) },
+                                allowRemove = !animeinLoggedIn,
+                            )
                     }
                 }
             } else if (key == "today") {
