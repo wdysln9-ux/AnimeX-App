@@ -88,6 +88,32 @@ private val DAY_ICONS: List<ImageVector>
 
 private fun todayIndex() = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7
 
+private fun scheduleSortCategory(time: String?): Int {
+    val value = time.orEmpty().trim()
+    return when {
+        value.contains("new", ignoreCase = true) -> 0
+        value.contains("tunda", ignoreCase = true) ||
+            value.contains("delay", ignoreCase = true) ||
+            value.contains("postponed", ignoreCase = true) -> 2
+        else -> 1
+    }
+}
+
+private fun scheduleTimeMinutes(time: String?): Int {
+    val value = time.orEmpty()
+    val match = Regex("""(?<!\\d)(\\d{1,2})[:.](\\d{2})(?!\\d)""").find(value) ?: return Int.MAX_VALUE
+    val hour = match.groupValues[1].toIntOrNull() ?: return Int.MAX_VALUE
+    val minute = match.groupValues[2].toIntOrNull() ?: return Int.MAX_VALUE
+    return if (hour in 0..23 && minute in 0..59) hour * 60 + minute else Int.MAX_VALUE
+}
+
+private fun sortScheduleMovies(movies: List<com.uwu.animex.data.model.Movie>) =
+    movies.sortedWith(
+        compareBy<com.uwu.animex.data.model.Movie> { scheduleSortCategory(it.time) }
+            .thenBy { if (scheduleSortCategory(it.time) == 1) scheduleTimeMinutes(it.time) else 0 },
+    )
+
+
 @Composable
 private fun rememberTodayIndex(): Int {
     val context = LocalContext.current
@@ -175,7 +201,7 @@ fun ScheduleScreen(onOpen: (String) -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             UiStateContent(state = state, onRetry = { viewModel.refresh() }) { data ->
-                val list = data.filter { it.day.equals(DAYS[day], true) }
+                val list = sortScheduleMovies(data.filter { it.day.equals(DAYS[day], true) })
                 if (list.isEmpty()) {
                     AnimatedEmptyState(
                         icon = Icons.Outlined.EventBusy,
