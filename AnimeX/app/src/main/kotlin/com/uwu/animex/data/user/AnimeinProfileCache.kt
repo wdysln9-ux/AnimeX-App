@@ -6,6 +6,9 @@ import com.uwu.animex.data.model.Movie
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 data class AnimeinProfileSnapshot(
     val userId: String? = null,
@@ -36,6 +39,8 @@ object AnimeinProfileCache {
 
     @Volatile
     private var snapshot: AnimeinProfileSnapshot = AnimeinProfileSnapshot()
+    private val _state = MutableStateFlow(snapshot)
+    val state: StateFlow<AnimeinProfileSnapshot> = _state.asStateFlow()
 
     @Synchronized
     fun init(context: Context) {
@@ -55,6 +60,7 @@ object AnimeinProfileCache {
                             false
                         } else {
                             snapshot = parsed
+                            _state.value = parsed
                             true
                         }
                     }
@@ -97,6 +103,7 @@ object AnimeinProfileCache {
                 favHasMore = hasMore,
             )
         snapshot = next
+        _state.value = next
         persistAsync(next)
     }
 
@@ -120,6 +127,28 @@ object AnimeinProfileCache {
     }
 
     @Synchronized
+    fun saveHistoryMovies(
+        userId: String?,
+        movies: List<Movie>,
+    ) {
+        val uid = userId?.takeIf { it.isNotBlank() } ?: return
+        if (UserSession.userId() != uid) return
+        val base = if (snapshot.userId == uid) snapshot else AnimeinProfileSnapshot(userId = uid)
+        val next = base.copy(userId = uid, historyMovies = movies, histLoaded = true)
+        snapshot = next
+        _state.value = next
+        persistAsync(next)
+    }
+
+    suspend fun refreshHistoryMovies(userId: String): List<Movie> {
+        val uid = userId.trim().takeIf { it.isNotEmpty() } ?: return emptyList()
+        if (UserSession.userId() != uid) return emptyList()
+        val movies = UserApi.historyMovies()
+        if (UserSession.userId() == uid) saveHistoryMovies(uid, movies)
+        return movies
+    }
+
+    @Synchronized
     fun onFavoriteChanged(
         movieId: String,
         favorite: Boolean,
@@ -130,6 +159,7 @@ object AnimeinProfileCache {
         if (!favorite && cur.favorites.any { it.id == movieId }) {
             val next = cur.copy(favorites = cur.favorites.filterNot { it.id == movieId })
             snapshot = next
+            _state.value = next
             persistAsync(next)
         }
     }
@@ -149,12 +179,14 @@ object AnimeinProfileCache {
     @Synchronized
     fun trimMemory() {
         snapshot = AnimeinProfileSnapshot()
+        _state.value = snapshot
     }
 
     @Synchronized
     fun clear() {
         val gen = writeGen.incrementAndGet()
         snapshot = AnimeinProfileSnapshot()
+        _state.value = snapshot
         val f = cacheFile ?: return
         ioExecutor.execute {
             if (writeGen.get() != gen) return@execute
