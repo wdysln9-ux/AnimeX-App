@@ -245,7 +245,7 @@ fun <T> LiquidFloatingTabBar(
                             if (isLtr) {
                                 (dampedDragAnimation.value + 0.5f) * tabWidthPx + panelOffset
                             } else {
-                                size.width - (indicatorPosition + 0.5f) * tabWidthPx + panelOffset
+                                size.width - (dampedDragAnimation.value + 0.5f) * tabWidthPx + panelOffset
                             },
                             size.height / 2f,
                         )
