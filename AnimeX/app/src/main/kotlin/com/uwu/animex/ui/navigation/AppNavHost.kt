@@ -281,6 +281,7 @@ internal fun AppNavHost(
                     AniListProfileScreen(
                         onBack = state::pop,
                         onOpenDetail = state::openDetail,
+                        showHeader = key.showHeader,
                     )
                 }
             }
