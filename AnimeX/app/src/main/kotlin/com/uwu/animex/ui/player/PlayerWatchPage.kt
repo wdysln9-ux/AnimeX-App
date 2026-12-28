@@ -592,10 +592,6 @@ private fun YouTubeWatchHeader(
                         append(hashtags.joinToString(" ") { "#${it.replace(" ", "")}" })
                     }
                 }
-                append("  ")
-                withStyle(SpanStyle(color = cs.onSurface, fontWeight = FontWeight.SemiBold)) {
-                    append("...selengkapnya")
-                }
             }
         }
 
