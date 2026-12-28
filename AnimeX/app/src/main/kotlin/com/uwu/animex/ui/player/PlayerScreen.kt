@@ -197,7 +197,7 @@ private class ExoTarget(
 )
 
 internal fun Server.label(): String {
-    val source = "AnimeX"
+    val source = "Rapsodi"
     return listOfNotNull(source, quality).joinToString(" ") + if (isDirect) "" else " · Embed"
 }
 
