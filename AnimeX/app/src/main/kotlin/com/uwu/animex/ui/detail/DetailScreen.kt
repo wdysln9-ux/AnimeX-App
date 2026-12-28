@@ -79,6 +79,7 @@ import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.anilist.AniListLibrary
 import com.uwu.animex.data.api.TitleNoise
+import com.uwu.animex.data.local.NavigationPrefs
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Bookmarks
@@ -237,6 +238,7 @@ fun DetailScreen(
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
+    val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
     // HorizontalPager keeps the visible page anchored by its stable item key.
     // Do not manually scroll/remap here: doing so races Compose's key-based
     // relocation when the Seasons page is inserted after its data loads.
@@ -475,6 +477,7 @@ fun DetailScreen(
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { mainPagerState.selectedPage },
+                    selectedPosition = if (followSwipe) {{ mainPagerState.swipePosition }} else null,
                     onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
                     label = { it.label },
