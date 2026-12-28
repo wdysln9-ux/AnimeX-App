@@ -199,8 +199,8 @@ internal fun PlayerSettingsPanel(
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
                 .width(340.dp)
-                .padding(start = 8.dp)
                 .background(cs.surface)
+                .padding(start = 8.dp)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(
