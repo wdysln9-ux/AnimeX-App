@@ -470,7 +470,7 @@ fun DetailScreen(
             if (showBar) {
                 FloatingTabBarOverlay(
                     items = detailTabs,
-                    selectedIndex = { tab },
+                    selectedIndex = { mainPagerState.selectedPage },
                     onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
                     label = { it.label },
