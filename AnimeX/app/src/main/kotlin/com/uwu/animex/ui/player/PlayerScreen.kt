@@ -739,8 +739,6 @@ fun PlayerScreen(
         PlaybackSessions.clearPreloadedUnless(activeEpId)
         val upcoming = nextEp ?: return@LaunchedEffect
         val upcomingId = upcoming.id ?: return@LaunchedEffect
-        viewModel.preloadServers(upcomingId)
-
         while (true) {
             val currentPlayer = playerRef
             if (currentPlayer != null) {
@@ -748,11 +746,16 @@ fun PlayerScreen(
                 val buffered = currentPlayer.bufferedPosition
                 if (duration > 0L &&
                     duration != androidx.media3.common.C.TIME_UNSET &&
-                    buffered >= (duration - 10_000L).coerceAtLeast(0L)
+                    buffered >= duration
                 ) {
-                    val server = runCatching {
-                        viewModel.resolvePreloadServer(upcomingId, PlayerPrefs.quality)
-                    }.getOrNull()
+                    // Resolve the next episode only after the active stream has buffered to its end.
+                    val activeServer = currentServer
+                    if (activeServer != null) viewModel.preloadServers(upcomingId)
+                    val server = activeServer?.let { selected ->
+                        runCatching {
+                            viewModel.resolvePreloadServer(upcomingId, selected)
+                        }.getOrNull()
+                    }
                     val streamUrl = server?.link?.takeIf { it.isNotBlank() }
                     if (server != null && streamUrl != null) {
                         val headers =
