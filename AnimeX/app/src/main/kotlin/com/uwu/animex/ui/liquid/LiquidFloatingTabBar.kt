@@ -88,7 +88,6 @@ fun <T> LiquidFloatingTabBar(
     selectedIndex: () -> Int,
     onSelected: (index: Int) -> Unit,
     backdrop: Backdrop,
-    selectedPosition: (() -> Float)? = null,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
@@ -127,7 +126,6 @@ fun <T> LiquidFloatingTabBar(
 
     var currentIndex by remember { mutableIntStateOf(selectedIndex().coerceIn(0, maxIndex)) }
     val selectedIndexUpdated by rememberUpdatedState(selectedIndex)
-    val selectedPositionUpdated by rememberUpdatedState(selectedPosition)
     val onSelectedUpdated by rememberUpdatedState(onSelected)
     val performHaptic = rememberHapticAction()
 
@@ -174,18 +172,6 @@ fun <T> LiquidFloatingTabBar(
                 },
             )
         }
-
-    val indicatorPosition by remember(dampedDragAnimation) {
-        derivedStateOf {
-            if (dampedDragAnimation.pressProgress > 0.001f || selectedPositionUpdated == null) {
-                dampedDragAnimation.value
-            } else {
-                selectedPositionUpdated?.invoke()
-                    ?.coerceIn(0f, maxIndex.toFloat())
-                    ?: dampedDragAnimation.value
-            }
-        }
-    }
 
     LaunchedEffect(dampedDragAnimation) {
         snapshotFlow { selectedIndexUpdated() }.collectLatest { index ->
@@ -257,7 +243,7 @@ fun <T> LiquidFloatingTabBar(
                     position = { size, _ ->
                         Offset(
                             if (isLtr) {
-                                (indicatorPosition + 0.5f) * tabWidthPx + panelOffset
+                                (dampedDragAnimation.value + 0.5f) * tabWidthPx + panelOffset
                             } else {
                                 size.width - (indicatorPosition + 0.5f) * tabWidthPx + panelOffset
                             },
@@ -418,7 +404,7 @@ fun <T> LiquidFloatingTabBar(
                 Modifier
                     .padding(horizontal = 4.dp)
                     .graphicsLayer {
-                        val progressOffset = indicatorPosition * tabWidthPx
+                        val progressOffset = dampedDragAnimation.value * tabWidthPx
                         translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                     }.drawBackdrop(
                         backdrop = combinedBackdrop,
