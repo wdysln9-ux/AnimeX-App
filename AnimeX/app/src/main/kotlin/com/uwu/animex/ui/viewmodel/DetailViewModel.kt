@@ -390,6 +390,12 @@ class DetailViewModel(
     ) {
     val id: String get() = animeId
 
+    // The cached detail may not contain the final season list. Keep tab controls
+    // unavailable until the first network-backed detail result settles.
+    private val _seasonsResolved =
+        MutableStateFlow((state.value as? UiState.Ready)?.value?.seasons?.isNotEmpty() == true)
+    val seasonsResolved: StateFlow<Boolean> = _seasonsResolved.asStateFlow()
+
     private val _episodeList = MutableStateFlow(EpisodeListUi())
     val episodeList: StateFlow<EpisodeListUi> = _episodeList.asStateFlow()
 
@@ -439,13 +445,19 @@ class DetailViewModel(
         loadAniZip(animeId)
         loadEpisodeFlags(animeId)
         viewModelScope.launch {
-            var lastReady: DetailPayload? = null
+            // Ignore the cached initial emission. The next Ready value is the
+            // completed detail request with the definitive seasons list.
+            var lastReady: DetailPayload? = (state.value as? UiState.Ready)?.value
             state.collect { s ->
                 if (s is UiState.Ready && s.value !== lastReady) {
                     lastReady = s.value
+                    _seasonsResolved.value = true
                     seedFromPayload(s.value)
                 }
             }
+        }
+        viewModelScope.launch {
+            refreshError.collect { _seasonsResolved.value = true }
         }
     }
 
