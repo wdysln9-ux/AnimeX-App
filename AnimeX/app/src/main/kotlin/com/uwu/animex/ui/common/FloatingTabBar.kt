@@ -141,6 +141,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     selectedIndex: () -> Int,
     onSelected: (index: Int) -> Unit,
     backdrop: LayerBackdrop?,
+    selectedPosition: (() -> Float)? = null,
     label: (T) -> String,
     icon: @Composable (item: T, index: Int) -> Unit,
     fadeExtra: Dp = 24.dp,
@@ -225,6 +226,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
                     selectedIndex = selectedIndex,
                     onSelected = onSelected,
                     backdrop = backdrop,
+                    selectedPosition = selectedPosition,
                     modifier = barModifier,
                     tabMinWidth = tabMinWidth,
                     iconContent = icon,
@@ -236,6 +238,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
                     selectedIndex = selectedIndex,
                     onSelected = onSelected,
                     backdrop = backdrop,
+                    selectedPosition = selectedPosition,
                     modifier = barModifier,
                     tabMinWidth = tabMinWidth,
                     iconContent = icon,
@@ -253,6 +256,7 @@ fun <T> FloatingTabBar(
     selectedIndex: () -> Int,
     onSelected: (index: Int) -> Unit,
     backdrop: LayerBackdrop?,
+    selectedPosition: (() -> Float)? = null,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
@@ -298,6 +302,18 @@ fun <T> FloatingTabBar(
     val performHaptic = rememberHapticAction()
 
     val valueAnimation = remember { Animatable(currentIndex.toFloat()) }
+    val selectedPositionUpdated by rememberUpdatedState(selectedPosition)
+    val indicatorPosition by remember {
+        derivedStateOf {
+            if (isPressed) {
+                valueAnimation.value
+            } else {
+                selectedPositionUpdated?.invoke()
+                    ?.coerceIn(0f, (tabsCount - 1).coerceAtLeast(0).toFloat())
+                    ?: valueAnimation.value
+            }
+        }
+    }
     val valueSpec = remember {
         spring<Float>(
             dampingRatio = 0.9f,
@@ -443,7 +459,7 @@ fun <T> FloatingTabBar(
                     Modifier
                         .padding(horizontal = 4.dp)
                         .graphicsLayer {
-                            val progressOffset = valueAnimation.value * tabWidthPx
+                            val progressOffset = indicatorPosition * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                         }.clip(pillShape)
                         .background(indicatorColor.copy(alpha = 0.15f), pillShape)
@@ -458,7 +474,7 @@ fun <T> FloatingTabBar(
                         .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
                         .height(FloatingTabBarHeight - 8.dp)
                         .graphicsLayer {
-                            val progressOffset = valueAnimation.value * tabWidthPx
+                            val progressOffset = indicatorPosition * tabWidthPx
                             translationX = if (isLtr) -progressOffset else progressOffset
                         },
                     verticalAlignment = Alignment.CenterVertically,
