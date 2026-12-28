@@ -129,17 +129,6 @@ fun <T> LiquidFloatingTabBar(
     val selectedIndexUpdated by rememberUpdatedState(selectedIndex)
     val selectedPositionUpdated by rememberUpdatedState(selectedPosition)
     val onSelectedUpdated by rememberUpdatedState(onSelected)
-    val indicatorPosition by remember(dampedDragAnimation) {
-        derivedStateOf {
-            if (dampedDragAnimation.pressProgress > 0.001f || selectedPositionUpdated == null) {
-                dampedDragAnimation.value
-            } else {
-                selectedPositionUpdated?.invoke()
-                    ?.coerceIn(0f, maxIndex.toFloat())
-                    ?: dampedDragAnimation.value
-            }
-        }
-    }
     val performHaptic = rememberHapticAction()
 
     fun indexAt(positionX: Float): Int {
@@ -185,6 +174,18 @@ fun <T> LiquidFloatingTabBar(
                 },
             )
         }
+
+    val indicatorPosition by remember(dampedDragAnimation) {
+        derivedStateOf {
+            if (dampedDragAnimation.pressProgress > 0.001f || selectedPositionUpdated == null) {
+                dampedDragAnimation.value
+            } else {
+                selectedPositionUpdated?.invoke()
+                    ?.coerceIn(0f, maxIndex.toFloat())
+                    ?: dampedDragAnimation.value
+            }
+        }
+    }
 
     LaunchedEffect(dampedDragAnimation) {
         snapshotFlow { selectedIndexUpdated() }.collectLatest { index ->
