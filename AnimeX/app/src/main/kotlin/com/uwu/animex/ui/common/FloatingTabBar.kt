@@ -378,34 +378,36 @@ fun <T> FloatingTabBar(
             }
         }
 
-    val tabsContent: @Composable RowScope.(Color) -> Unit = { color ->
-        CompositionLocalProvider(LocalContentColor provides color) {
-            items.forEachIndexed { index, item ->
-                val isSelected = index == currentIndex
-                val tabScale by animateFloatAsState(
-                    targetValue = if (isSelected) 1.04f else 1f,
-                    animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
-                    label = "floatingTabItemScale",
-                )
-                Column(
-                    modifier =
-                        Modifier
-                            .defaultMinSize(minWidth = tabMinWidth)
-                            .semantics(mergeDescendants = true) {
-                                selected = isSelected
-                                role = Role.Tab
-                                onClick {
-                                    activateTab(index)
-                                    true
-                                }
-                            }.fillMaxHeight()
-                            .weight(1f)
-                            .graphicsLayer {
-                                scaleX = tabScale
-                                scaleY = tabScale
-                            },
-                    verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+    val tabsContent: @Composable RowScope.() -> Unit = {
+        items.forEachIndexed { index, item ->
+            val isSelected = index == currentIndex
+            val tabScale by animateFloatAsState(
+                targetValue = if (isSelected) 1.04f else 1f,
+                animationSpec = tween(320, easing = AppMotion.EaseOutQuint),
+                label = "floatingTabItemScale",
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .defaultMinSize(minWidth = tabMinWidth)
+                        .semantics(mergeDescendants = true) {
+                            selected = isSelected
+                            role = Role.Tab
+                            onClick {
+                                activateTab(index)
+                                true
+                            }
+                        }.fillMaxHeight()
+                        .weight(1f)
+                        .graphicsLayer {
+                            scaleX = tabScale
+                            scaleY = tabScale
+                        },
+                verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                CompositionLocalProvider(
+                    LocalContentColor provides if (isSelected) activeContentColor else contentColor,
                 ) {
                     iconContent(item, index)
                     labelContent(item, index)
@@ -437,7 +439,7 @@ fun <T> FloatingTabBar(
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            tabsContent(contentColor)
+            tabsContent()
         }
 
         if (tabWidthPx > 0f) {
@@ -454,22 +456,7 @@ fun <T> FloatingTabBar(
                         .height(FloatingTabBarHeight - 8.dp)
                         .width(tabWidthDp),
                 contentAlignment = Alignment.CenterStart,
-            ) {
-                Row(
-                    Modifier
-                        .clearAndSetSemantics {}
-                        .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                        .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
-                        .height(FloatingTabBarHeight - 8.dp)
-                        .graphicsLayer {
-                            val progressOffset = valueAnimation.value * tabWidthPx
-                            translationX = if (isLtr) -progressOffset else progressOffset
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    tabsContent(activeContentColor)
-                }
-            }
+            )
         }
     }
 }
