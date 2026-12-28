@@ -262,7 +262,7 @@ fun PlayerChrome(
     // Ignore brief buffering transitions; only show the spinner after 1 second.
     LaunchedEffect(player, buffering) {
         showBufferingIndicator = false
-        if (showBufferingIndicator) {
+        if (buffering) {
             delay(1_000L)
             showBufferingIndicator = true
         }
@@ -970,7 +970,7 @@ fun PlayerChrome(
                         shapes = IconButtonDefaults.shapes(),
                         colors = overlayButtonColors(),
                     ) {
-                        if (buffering) {
+                        if (showBufferingIndicator) {
                             LoadingIndicator(
                                 color = Color.White,
                                 modifier = Modifier.size(if (compact) 28.dp else 36.dp),
