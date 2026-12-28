@@ -275,7 +275,7 @@ internal fun AnimeinHistoryListSection(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             items(
-                                items = items,
+                                items = displayItems,
                                 key = { it.id_history ?: "${it.id_movie}-${it.id}-${it.key_time_stream}" },
                                 contentType = { "history" },
                             ) { item ->
