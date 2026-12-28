@@ -44,15 +44,22 @@ internal class PlayerRenderersFactory(
     init {
         setMediaCodecSelector(
             MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
-                MediaCodecSelector.DEFAULT
-                    .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
-                    .filter { codec ->
+                val available =
+                    MediaCodecSelector.DEFAULT
+                        .getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
+                // HW/SW preference is for video only. Filtering audio codecs can
+                // remove the device's only usable audio decoder and cause silence.
+                if (!mimeType.startsWith("video/")) {
+                    available
+                } else {
+                    available.filter { codec ->
                         val software = isSoftwareDecoder(codec.name)
                         when (decoderMode) {
                             PlayerDecoderMode.HW -> !software
                             PlayerDecoderMode.SW -> software
                         }
                     }
+                }
             },
         )
     }
