@@ -391,6 +391,27 @@ private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(10.dp))
+            val showScheduleBadge by NavigationPrefs.showScheduleBadge.collectAsStateWithLifecycle()
+            SheetItemSurface(shape = groupedItemShape(0, 1)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Badge rilis baru", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Tampilkan atau sembunyikan angka jumlah rilis baru hari ini pada tab Jadwal.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Checkbox(
+                        checked = showScheduleBadge,
+                        onCheckedChange = NavigationPrefs::setShowScheduleBadge,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
             layout.order.forEachIndexed { index, entry ->
                 NavigationEntryRow(
                     entry = entry,
