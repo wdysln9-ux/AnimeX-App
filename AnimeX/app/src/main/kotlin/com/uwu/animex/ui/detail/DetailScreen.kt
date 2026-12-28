@@ -239,7 +239,7 @@ fun DetailScreen(
     // HorizontalPager keeps the visible page anchored by its stable item key.
     // Do not manually scroll/remap here: doing so races Compose's key-based
     // relocation when the Seasons page is inserted after its data loads.
-    LaunchedEffect(pagerState.settledPage, pagerState.isScrollInProgress) {
+    LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     LaunchedEffect(id) {
@@ -248,9 +248,8 @@ fun DetailScreen(
             mainPagerState.syncPage()
         }
     }
-    // Highlight mengikuti target saat navigasi tab, dan hanya mengikuti halaman
-    // pager yang sudah settle setelah gesture swipe selesai.
-    val tab = mainPagerState.selectedPage
+    // Keep the tab highlight driven by the current page, with its own tab animation.
+    val tab = pagerState.currentPage
     var episodeCount by remember(id) { mutableIntStateOf(0) }
     var unwatchedCount by remember(id) { mutableIntStateOf(0) }
     val ctx = LocalContext.current
@@ -473,13 +472,9 @@ fun DetailScreen(
             if (showBar) {
                 FloatingTabBarOverlay(
                     items = detailTabs,
-                    selectedIndex = { mainPagerState.selectedPage },
+                    selectedIndex = { tab },
                     onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
-                    selectedPosition = {
-                        (pagerState.currentPage + pagerState.currentPageOffsetFraction)
-                            .coerceIn(0f, (detailTabs.size - 1).coerceAtLeast(0).toFloat())
-                    },
                     label = { it.label },
                     icon = { item, i ->
                         TabBadge(if (i == 1) episodeBadge else 0) {
