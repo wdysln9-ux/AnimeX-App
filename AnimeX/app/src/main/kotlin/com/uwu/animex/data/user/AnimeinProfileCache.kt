@@ -21,6 +21,8 @@ data class AnimeinProfileSnapshot(
     val history: List<AnimeinHistoryItem> = emptyList(),
     val historyMovies: List<Movie> = emptyList(),
     val histLoaded: Boolean = false,
+    val histLoading: Boolean = false,
+    val histError: String? = null,
 )
 
 object AnimeinProfileCache {
@@ -146,16 +148,40 @@ object AnimeinProfileCache {
     suspend fun refreshHistoryMovies(userId: String): List<Movie> {
         val uid = userId.trim().takeIf { it.isNotEmpty() } ?: return emptyList()
         if (UserSession.userId() != uid) return emptyList()
-        val (movies, episodes) = coroutineScope {
-            val movieTask = async { UserApi.historyMovies() }
-            val episodeTask = async { runCatching { UserApi.historyEpisodes() }.getOrDefault(emptyList()) }
-            movieTask.await() to episodeTask.await()
+        setHistoryLoading(uid, true)
+        try {
+            val (movies, episodes) = coroutineScope {
+                val movieTask = async { UserApi.historyMovies() }
+                val episodeTask = async { runCatching { UserApi.historyEpisodes() }.getOrDefault(emptyList()) }
+                movieTask.await() to episodeTask.await()
+            }
+            val enriched = attachEpisodeHistory(movies, episodes)
+            if (UserSession.userId() == uid) {
+                saveHistory(uid, episodes, enriched)
+            }
+            return enriched
+        } catch (error: Exception) {
+            if (UserSession.userId() == uid) {
+                synchronized(this) {
+                    val base = if (snapshot.userId == uid) snapshot else AnimeinProfileSnapshot(userId = uid)
+                    val next = base.copy(histLoading = false, histError = error.message)
+                    snapshot = next
+                    _state.value = next
+                }
+            }
+            throw error
+        } finally {
+            if (UserSession.userId() == uid) setHistoryLoading(uid, false)
         }
-        val enriched = attachEpisodeHistory(movies, episodes)
-        if (UserSession.userId() == uid) {
-            saveHistory(uid, episodes, enriched)
-        }
-        return enriched
+    }
+
+    @Synchronized
+    private fun setHistoryLoading(userId: String, loading: Boolean) {
+        if (UserSession.userId() != userId) return
+        val base = if (snapshot.userId == userId) snapshot else AnimeinProfileSnapshot(userId = userId)
+        val next = base.copy(histLoading = loading, histError = if (loading) null else base.histError)
+        snapshot = next
+        _state.value = next
     }
 
     private fun attachEpisodeHistory(
