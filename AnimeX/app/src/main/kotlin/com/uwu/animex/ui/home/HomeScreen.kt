@@ -58,6 +58,7 @@ import com.uwu.animex.ui.common.WaitingRow
 import com.uwu.animex.ui.common.animateItemExpressive
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.rememberContinueWatching
+import com.uwu.animex.ui.common.mergeContinueWatchingHistory
 import com.uwu.animex.ui.manra.ManraRow
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.viewmodel.HomeViewModel
@@ -139,7 +140,7 @@ private fun HomeContent(
     // While logged in, use the AnimeIn account's one-entry-per-anime history.
     // The home endpoint is a temporary account-backed fallback while the profile
     // history endpoint is loading. Local history is only used after logout.
-    val continueSource =
+    val accountHistory =
         if (animeinLoggedIn) {
             if (profileHistory.userId == animeinUser?.id && profileHistory.histLoaded) {
                 profileHistory.historyMovies
@@ -147,8 +148,10 @@ private fun HomeContent(
                 h.history
             }
         } else {
-            localHistory
+            emptyList()
         }
+    val continueSource =
+        if (animeinLoggedIn) mergeContinueWatchingHistory(accountHistory, localHistory) else localHistory
     val continueWatching = rememberContinueWatching(continueSource)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
