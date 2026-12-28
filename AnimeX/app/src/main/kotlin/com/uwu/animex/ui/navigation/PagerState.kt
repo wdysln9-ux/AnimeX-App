@@ -106,9 +106,9 @@ class MainPagerState(
     }
 
     fun syncPage() {
-        // Sync only after pager motion settles. This also catches index relocation
-        // when a newly loaded tab is inserted before the currently visible page.
-        if (!isNavigating && !pagerState.isScrollInProgress && selectedPage != pagerState.currentPage) {
+        // Follow the pager's current page immediately instead of waiting for
+        // the swipe animation to settle, keeping the tab highlight responsive.
+        if (!isNavigating && selectedPage != pagerState.currentPage) {
             selectedPage = pagerState.currentPage
         }
     }
