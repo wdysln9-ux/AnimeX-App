@@ -812,8 +812,28 @@ fun MainScreen(
                         Box(Modifier.fillMaxSize()) {
                             FloatingTabBarOverlay(
                                 items = bottomNavItems,
-                            selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
-                            onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
+                                selectedIndex = { bottomNavItems.indexOfFirst { it.tabIndex == tab }.coerceAtLeast(0) },
+                                selectedPosition = if (followSwipe) {
+                                    {
+                                        val pagePosition = mainPagerState.swipePosition
+                                        val indexedItems = bottomNavItems.mapIndexedNotNull { index, item ->
+                                            if (item.tabIndex >= 0) index to item.tabIndex.toFloat() else null
+                                        }.sortedBy { it.second }
+                                        val before = indexedItems.lastOrNull { it.second <= pagePosition }
+                                        val after = indexedItems.firstOrNull { it.second >= pagePosition }
+                                        when {
+                                            before == null -> after?.first?.toFloat() ?: 0f
+                                            after == null -> before.first.toFloat()
+                                            before.second == after.second -> before.first.toFloat()
+                                            else -> {
+                                                val fraction = ((pagePosition - before.second) /
+                                                    (after.second - before.second)).coerceIn(0f, 1f)
+                                                before.first + (after.first - before.first) * fraction
+                                            }
+                                        }
+                                    }
+                                } else null,
+                                onSelected = { i -> bottomNavItems.getOrNull(i)?.let { selectNavigationItem(navItems.indexOf(it)) } },
                             backdrop = backdrop,
                             fadeExtra = MAIN_FADE_EXTRA,
                             atTop = false,
