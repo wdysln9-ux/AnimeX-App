@@ -139,8 +139,11 @@ class PlayerViewModel(
 
     fun refreshServers() = loadServers(currentEpId, force = true)
 
-    /** Resolve a direct stream for background video preloading. */
-    suspend fun resolvePreloadServer(epId: String, preferredQuality: Int): Server? {
+    /** Resolve only the same provider and exact resolution for next-episode preloading. */
+    suspend fun resolvePreloadServer(epId: String, preferredServer: Server): Server? {
+        val preferredName = preferredServer.name?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val preferredQuality = preferredServer.qualityValue
+        if (preferredQuality <= 0) return null
         val offlineUrl = Downloads.completedUrl(epId)
         val candidates =
             if (offlineUrl != null) {
@@ -160,16 +163,15 @@ class PlayerViewModel(
                         compareByDescending<Server> { it.isDirect }.thenByDescending { it.qualityValue },
                     )
             }
-        val direct = candidates.filter { it.isDirect && !it.link.isNullOrBlank() }
-        if (direct.isEmpty()) return null
-        return if (preferredQuality > 0) {
-            direct.minByOrNull { kotlin.math.abs(it.qualityValue - preferredQuality) } ?: direct.first()
-        } else {
-            direct.first()
+        return candidates.firstOrNull {
+            it.isDirect &&
+                !it.link.isNullOrBlank() &&
+                it.name?.trim()?.equals(preferredName, ignoreCase = true) == true &&
+                it.qualityValue == preferredQuality
         }
     }
 
-    /** Resolve the next episode's sources early and let loadServers await the same request. */
+    /** Resolve the next episode's sources only after the active stream reaches its buffer end. */
     fun preloadServers(epId: String) {
         if (epId.isBlank() || epId == currentEpId || preloadingServers.containsKey(epId)) return
         preloadingServers[epId] =
