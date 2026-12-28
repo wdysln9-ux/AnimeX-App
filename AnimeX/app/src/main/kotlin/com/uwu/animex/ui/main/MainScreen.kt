@@ -789,7 +789,7 @@ fun MainScreen(
                                             NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) {
                                                 NavIcon(item, selected, 0)
                                             }
-                                            NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                            NavigationEntry.Schedule -> NavIcon(item, selected, if (showScheduleBadge) newReleases else 0)
                                             else -> NavIcon(item, selected, 0)
                                         }
                                     }
@@ -844,7 +844,7 @@ fun MainScreen(
                                 val selected = item.tabIndex >= 0 && tab == item.tabIndex
                                 when (item.entry) {
                                     NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) { NavIcon(item, selected, 0) }
-                                    NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                    NavigationEntry.Schedule -> NavIcon(item, selected, if (showScheduleBadge) newReleases else 0)
                                     else -> NavIcon(item, selected, 0)
                                 }
                             },
