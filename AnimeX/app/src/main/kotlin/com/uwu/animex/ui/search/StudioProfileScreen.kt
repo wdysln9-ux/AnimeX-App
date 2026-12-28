@@ -341,7 +341,7 @@ fun StudioProfileScreen(
                                         ),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = androidx.compose.ui.graphics.Color.White,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
                                 is StudioGridItem.Anime -> {
