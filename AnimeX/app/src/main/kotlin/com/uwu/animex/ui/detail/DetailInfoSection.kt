@@ -257,6 +257,8 @@ internal fun InfoSection(
         modifier.fillMaxWidth().padding(horizontal = inset).padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
+        synonyms?.let { SynonymsTile(it, Modifier.fillMaxWidth()) }
         AnimatedVisibility(visible = nextAiring != null, enter = sectionEnter, exit = sectionExit) {
             lastNextAiring?.let { airing ->
                 TrackerNextAiringCard(airing = airing, modifier = Modifier.fillMaxWidth())
@@ -319,8 +321,6 @@ internal fun InfoSection(
             }
         }
 
-        period?.let { (label, value, icon) -> InfoTile(label, value, Modifier.fillMaxWidth(), icon) }
-        synonyms?.let { SynonymsTile(it, Modifier.fillMaxWidth()) }
         AnimatedVisibility(visible = links.isNotEmpty(), enter = sectionEnter, exit = sectionExit) {
             if (lastLinks.isNotEmpty()) {
                 TrackerLinksCard(links = lastLinks, modifier = Modifier.fillMaxWidth())
