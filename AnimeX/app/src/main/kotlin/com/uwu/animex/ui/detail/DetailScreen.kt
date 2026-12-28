@@ -477,7 +477,7 @@ fun DetailScreen(
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { mainPagerState.selectedPage },
-                    selectedPosition = if (followSwipe) {{ mainPagerState.swipePosition }} else null,
+                    selectedPosition = if (followSwipe) { mainPagerState.swipePosition } else null,
                     onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
                     label = { it.label },
