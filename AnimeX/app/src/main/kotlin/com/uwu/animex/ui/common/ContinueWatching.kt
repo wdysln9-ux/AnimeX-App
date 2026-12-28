@@ -439,6 +439,7 @@ fun ContinueWatchingRow(
     onRemove: (Movie) -> Unit,
     hiddenElements: Set<HomeCardElement> = emptySet(),
     style: HomeCardStyle = HomeCardStyle.Portrait,
+    allowRemove: Boolean = true,
 ) {
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
@@ -467,7 +468,7 @@ fun ContinueWatchingRow(
             movie = movie,
             onDismiss = { selectedMovie = null },
             onOpen = { movie.id?.let(onOpen); selectedMovie = null },
-            onRemove = { onRemove(movie); selectedMovie = null },
+            onRemove = if (allowRemove) ({ onRemove(movie); selectedMovie = null }) else null,
         )
     }
 }
@@ -499,6 +500,7 @@ fun ContinueWatchingGrid(
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
     bottomPad: Dp,
     onRemove: (Movie) -> Unit,
+    allowRemove: Boolean = true,
 ) {
     var selectedMovie by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
@@ -552,7 +554,7 @@ fun ContinueWatchingGrid(
             movie = movie,
             onDismiss = { selectedMovie = null },
             onOpen = { movie.id?.let(onOpen); selectedMovie = null },
-            onRemove = { onRemove(movie); selectedMovie = null },
+            onRemove = if (allowRemove) ({ onRemove(movie); selectedMovie = null }) else null,
         )
     }
 }
@@ -564,7 +566,7 @@ private fun ContinueWatchingActionsSheet(
     movie: Movie,
     onDismiss: () -> Unit,
     onOpen: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val cs = MaterialTheme.colorScheme
@@ -587,14 +589,16 @@ private fun ContinueWatchingActionsSheet(
                 leadingContent = { Icon(Icons.Outlined.Info, contentDescription = null) },
                 modifier = Modifier.hapticClick(onClick = onOpen),
             )
-            ListItem(
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                headlineContent = { Text("Hapus anime ini dari riwayat", color = cs.error) },
-                leadingContent = {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = cs.error)
-                },
-                modifier = Modifier.hapticClick(onClick = onRemove),
-            )
+            if (onRemove != null) {
+                ListItem(
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text("Hapus anime ini dari riwayat", color = cs.error) },
+                    leadingContent = {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = cs.error)
+                    },
+                    modifier = Modifier.hapticClick(onClick = onRemove),
+                )
+            }
         }
     }
 }
