@@ -236,7 +236,6 @@ fun <T> BoxScope.FloatingTabBarOverlay(
                     selectedIndex = selectedIndex,
                     onSelected = onSelected,
                     backdrop = backdrop,
-                    selectedPosition = selectedPosition,
                     modifier = barModifier,
                     tabMinWidth = tabMinWidth,
                     iconContent = icon,
@@ -254,7 +253,6 @@ fun <T> FloatingTabBar(
     selectedIndex: () -> Int,
     onSelected: (index: Int) -> Unit,
     backdrop: LayerBackdrop?,
-    selectedPosition: (() -> Float)? = null,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     indicatorColor: Color = MaterialTheme.colorScheme.primary,
@@ -460,7 +458,7 @@ fun <T> FloatingTabBar(
                         .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
                         .height(FloatingTabBarHeight - 8.dp)
                         .graphicsLayer {
-                            val progressOffset = indicatorPosition * tabWidthPx
+                            val progressOffset = valueAnimation.value * tabWidthPx
                             translationX = if (isLtr) -progressOffset else progressOffset
                         },
                     verticalAlignment = Alignment.CenterVertically,
