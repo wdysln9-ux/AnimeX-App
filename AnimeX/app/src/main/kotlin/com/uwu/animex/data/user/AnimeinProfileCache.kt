@@ -123,6 +123,7 @@ object AnimeinProfileCache {
                 histLoaded = true,
             )
         snapshot = next
+        _state.value = next
         persistAsync(next)
     }
 
