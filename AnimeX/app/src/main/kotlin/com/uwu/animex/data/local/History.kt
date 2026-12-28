@@ -33,6 +33,7 @@ object History {
         val app = context.applicationContext
         val animeDao = AnimeDatabase.get(app).animeDao()
         dao = animeDao
+        HistoryBackup.init(app, animeDao)
         scope.launch {
             animeDao.observeHistory(MAX).collect { list ->
                 _items.value =
@@ -144,18 +145,19 @@ object History {
                     ),
                 )
                 activeDao.trimHistory(MAX)
+                HistoryBackup.backup()
             }
         }
     }
 
     fun remove(id: String) {
         val activeDao = dao ?: return
-        scope.launch { writeMutex.withLock { activeDao.deleteHistory(id) } }
+        scope.launch { writeMutex.withLock { activeDao.deleteHistory(id); HistoryBackup.backup() } }
     }
 
     fun clear() {
         val activeDao = dao ?: return
-        scope.launch { writeMutex.withLock { activeDao.clearHistory() } }
+        scope.launch { writeMutex.withLock { activeDao.clearHistory(); HistoryBackup.backup() } }
     }
 
     fun applyContinueWatching(
