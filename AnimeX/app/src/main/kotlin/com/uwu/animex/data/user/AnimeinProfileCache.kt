@@ -3,6 +3,8 @@ package com.uwu.animex.data.user
 import android.content.Context
 import com.google.gson.Gson
 import com.uwu.animex.data.model.Movie
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
@@ -119,7 +121,7 @@ object AnimeinProfileCache {
             base.copy(
                 userId = uid,
                 history = items,
-                historyMovies = movies ?: base.historyMovies,
+                historyMovies = movies?.let { attachEpisodeHistory(it, items) } ?: base.historyMovies,
                 histLoaded = true,
             )
         snapshot = next
@@ -135,7 +137,7 @@ object AnimeinProfileCache {
         val uid = userId?.takeIf { it.isNotBlank() } ?: return
         if (UserSession.userId() != uid) return
         val base = if (snapshot.userId == uid) snapshot else AnimeinProfileSnapshot(userId = uid)
-        val next = base.copy(userId = uid, historyMovies = movies, histLoaded = true)
+        val next = base.copy(userId = uid, historyMovies = attachEpisodeHistory(movies, base.history), histLoaded = true)
         snapshot = next
         _state.value = next
         persistAsync(next)
@@ -144,9 +146,37 @@ object AnimeinProfileCache {
     suspend fun refreshHistoryMovies(userId: String): List<Movie> {
         val uid = userId.trim().takeIf { it.isNotEmpty() } ?: return emptyList()
         if (UserSession.userId() != uid) return emptyList()
-        val movies = UserApi.historyMovies()
-        if (UserSession.userId() == uid) saveHistoryMovies(uid, movies)
-        return movies
+        val (movies, episodes) = coroutineScope {
+            val movieTask = async { UserApi.historyMovies() }
+            val episodeTask = async { runCatching { UserApi.historyEpisodes() }.getOrDefault(emptyList()) }
+            movieTask.await() to episodeTask.await()
+        }
+        val enriched = attachEpisodeHistory(movies, episodes)
+        if (UserSession.userId() == uid) {
+            saveHistory(uid, episodes, enriched)
+        }
+        return enriched
+    }
+
+    private fun attachEpisodeHistory(
+        movies: List<Movie>,
+        episodes: List<AnimeinHistoryItem>,
+    ): List<Movie> {
+        if (movies.isEmpty() || episodes.isEmpty()) return movies
+        val latestByMovie = LinkedHashMap<String, AnimeinHistoryItem>()
+        episodes.forEach { episode ->
+            val movieId = episode.id_movie?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
+            if (movieId !in latestByMovie) latestByMovie[movieId] = episode
+        }
+        return movies.map { movie ->
+            val movieId = movie.id?.trim()?.takeIf { it.isNotEmpty() } ?: return@map movie
+            val episode = latestByMovie[movieId] ?: return@map movie
+            movie.copy(
+                episode_id = episode.id?.takeIf { it.isNotBlank() } ?: movie.episode_id,
+                episode_index = episode.index?.takeIf { it.isNotBlank() } ?: movie.episode_index,
+                key_time = episode.key_time?.takeIf { it.isNotBlank() } ?: movie.key_time,
+            )
+        }
     }
 
     @Synchronized
