@@ -39,12 +39,15 @@ object NavigationPrefs {
     private const val HIDDEN = "hidden"
     private const val TOP = "top"
     private const val FOLLOW_SWIPE = "follow_swipe"
+    private const val ENABLE_MAIN_PAGE_SWIPE = "enable_main_page_swipe"
     private const val SHOW_SCHEDULE_BADGE = "show_schedule_badge"
     private lateinit var appContext: Context
     private val _layout = MutableStateFlow(NavigationLayout())
     val layout: StateFlow<NavigationLayout> = _layout.asStateFlow()
     private val _followSwipe = MutableStateFlow(false)
     val followSwipe: StateFlow<Boolean> = _followSwipe.asStateFlow()
+    private val _mainPageSwipeEnabled = MutableStateFlow(true)
+    val mainPageSwipeEnabled: StateFlow<Boolean> = _mainPageSwipeEnabled.asStateFlow()
     private val _showScheduleBadge = MutableStateFlow(true)
     val showScheduleBadge: StateFlow<Boolean> = _showScheduleBadge.asStateFlow()
 
@@ -53,6 +56,7 @@ object NavigationPrefs {
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         _followSwipe.value = prefs.getBoolean(FOLLOW_SWIPE, false)
+        _mainPageSwipeEnabled.value = prefs.getBoolean(ENABLE_MAIN_PAGE_SWIPE, true)
         _showScheduleBadge.value = prefs.getBoolean(SHOW_SCHEDULE_BADGE, true)
         val hiddenRaw = prefs.getString(HIDDEN, null)
         val orderRaw = prefs.getString(ORDER, null)
@@ -71,6 +75,15 @@ object NavigationPrefs {
                 ) NavigationEntry.entries.toSet() else emptySet()
             },
         )
+    }
+
+    fun setMainPageSwipeEnabled(enabled: Boolean) {
+        _mainPageSwipeEnabled.value = enabled
+        if (::appContext.isInitialized) {
+            appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+                .putBoolean(ENABLE_MAIN_PAGE_SWIPE, enabled)
+                .apply()
+        }
     }
 
     fun setFollowSwipe(enabled: Boolean) {
