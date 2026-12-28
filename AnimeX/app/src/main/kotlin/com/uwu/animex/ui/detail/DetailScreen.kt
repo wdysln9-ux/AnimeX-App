@@ -473,7 +473,7 @@ fun DetailScreen(
                     }
                 }
             }
-            if (showBar && seasonsResolved) {
+            if (showBar) {
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { mainPagerState.selectedPage },
