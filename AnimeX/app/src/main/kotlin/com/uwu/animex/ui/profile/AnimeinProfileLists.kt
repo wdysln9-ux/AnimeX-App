@@ -58,6 +58,7 @@ import com.uwu.animex.data.local.History
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
+import com.uwu.animex.data.history.historyTimeId
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppMotion
 import com.uwu.animex.ui.common.EpisodeMetaChip
@@ -187,6 +188,7 @@ internal fun AnimeinMovieListSection(
 @Composable
 internal fun AnimeinHistoryListSection(
     items: List<AnimeinHistoryItem>,
+    localHistory: List<Movie> = emptyList(),
     movies: List<Movie>,
     aniZipMap: Map<String, AniZipInfo>,
     artworkOverrides: Map<String, ArtworkOverride>,
@@ -201,8 +203,34 @@ internal fun AnimeinHistoryListSection(
 ) {
     val cs = MaterialTheme.colorScheme
     val isEmpty = items.isEmpty() && movies.isEmpty()
+    val localTimes = remember(localHistory) {
+        localHistory.mapNotNull { movie ->
+            val movieId = movie.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val episodeId = movie.episode_id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val millis = movie.key_time?.toLongOrNull()?.takeIf { it > 0L } ?: return@mapNotNull null
+            (movieId to episodeId) to millis
+        }.toMap()
+    }
+    val displayItems = remember(items, localTimes) {
+        items.map { item ->
+            val movieId = item.id_movie?.takeIf { it.isNotBlank() }
+            val episodeId = item.id?.takeIf { it.isNotBlank() }
+            val localMillis = if (movieId != null && episodeId != null) localTimes[movieId to episodeId] else null
+            val remoteTime = item.key_time_stream?.takeIf { it.isNotBlank() }
+                ?: item.key_time?.takeIf { it.isNotBlank() }
+            val unknownTime = remoteTime.isNullOrBlank() ||
+                remoteTime.equals("unknown", true) ||
+                remoteTime.equals("tidak diketahui", true) ||
+                remoteTime == "-" || remoteTime == "—" || remoteTime == "0"
+            if (unknownTime && localMillis != null) {
+                item.copy(key_time_stream = historyTimeId(localMillis))
+            } else {
+                item
+            }
+        }
+    }
     val latestEpisodeByMovie =
-        remember(items) {
+        remember(displayItems) {
             buildMap<String, String> {
                 items.forEach { ep ->
                     val mid = ep.id_movie?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
