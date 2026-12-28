@@ -73,11 +73,14 @@ import kotlinx.coroutines.withContext
 import java.net.UnknownServiceException
 import kotlin.math.abs
 
-// Keep duration thresholds effectively unbounded; byte targets govern continued loading.
-private const val BUFFER_MIN_MS = Int.MAX_VALUE
-private const val BUFFER_MAX_MS = Int.MAX_VALUE
-private const val BUFFER_FOR_PLAYBACK_MS = 1_500
-private const val BUFFER_FOR_REBUFFER_MS = 3_000
+// Match AniSync: keep 8–10 minutes ahead during active playback.
+private const val BUFFER_MIN_MS = 8 * 60 * 1_000
+private const val BUFFER_MAX_MS = 10 * 60 * 1_000
+private const val BUFFER_FOR_PLAYBACK_MS = 1_000
+private const val BUFFER_FOR_REBUFFER_MS = 2_000
+private const val PRELOAD_BUFFER_MIN_MS = 5_000
+private const val PRELOAD_BUFFER_MAX_MS = 3 * 60 * 1_000
+private const val ACTIVE_BACK_BUFFER_MS = 60_000
 private const val MAX_AUTO_RETRIES = 2
 private const val RETRY_DELAY_MS = 1_500L
 private const val RESEEK_TOLERANCE_MS = 2_000L
@@ -189,7 +192,9 @@ internal fun ExoView(
                             BUFFER_MAX_MS,
                             BUFFER_FOR_PLAYBACK_MS,
                             BUFFER_FOR_REBUFFER_MS,
-                        ).setTargetBufferBytes(StreamMediaCache.ACTIVE_BUFFER_BYTES)
+                        )
+                        .setBackBuffer(ACTIVE_BACK_BUFFER_MS, true)
+                        .setTargetBufferBytes(StreamMediaCache.ACTIVE_BUFFER_BYTES)
                         .setPrioritizeTimeOverSizeThresholds(false)
                         .build()
                 ExoPlayer
@@ -473,7 +478,13 @@ internal fun prepareNextEpisodePlayer(
     val loadControl =
         DefaultLoadControl
             .Builder()
-            .setBufferDurationsMs(BUFFER_MIN_MS, BUFFER_MAX_MS, BUFFER_FOR_PLAYBACK_MS, BUFFER_FOR_REBUFFER_MS)
+            .setBufferDurationsMs(
+                PRELOAD_BUFFER_MIN_MS,
+                PRELOAD_BUFFER_MAX_MS,
+                BUFFER_FOR_PLAYBACK_MS,
+                BUFFER_FOR_REBUFFER_MS,
+            )
+            .setBackBuffer(0, false)
             .setTargetBufferBytes(StreamMediaCache.PRELOAD_BUFFER_BYTES)
             .setPrioritizeTimeOverSizeThresholds(false)
             .build()
