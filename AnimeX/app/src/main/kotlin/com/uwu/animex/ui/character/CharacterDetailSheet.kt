@@ -112,6 +112,7 @@ private fun CharacterDetailContent(
     }
     val body = translated ?: detail.description
     val bodyColor = MaterialTheme.colorScheme.onSurface.toArgb()
+    val markdownAccentColor = MaterialTheme.colorScheme.primary.toArgb()
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).containerContentPadding("character_info", 20.dp, 0.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -161,6 +162,7 @@ private fun CharacterDetailContent(
                     TextView(it).apply {
                         textSize = 14f
                         setTextColor(bodyColor)
+                        setLinkTextColor(markdownAccentColor)
                         setLineSpacing(0f, 1.18f)
                         movementMethod = LinkMovementMethod.getInstance()
                         highlightColor = android.graphics.Color.TRANSPARENT
@@ -168,7 +170,8 @@ private fun CharacterDetailContent(
                 },
                 update = { view ->
                     view.setTextColor(bodyColor)
-                    view.text = renderCharacterSpoilers(markwon, body)
+                    view.setLinkTextColor(markdownAccentColor)
+                    view.text = renderCharacterSpoilers(markwon, body, markdownAccentColor)
                 },
             )
         }
@@ -189,6 +192,7 @@ private fun translateCharacterGender(value: String): String =
 private fun renderCharacterSpoilers(
     markwon: Markwon,
     markdown: String,
+    accentColor: Int,
 ): CharSequence {
     val spoilerPattern = Pattern.compile("~!(.*?)!~", Pattern.DOTALL)
     val matcher = spoilerPattern.matcher(markdown)
@@ -222,7 +226,7 @@ private fun renderCharacterSpoilers(
                 }
 
                 override fun updateDrawState(ds: TextPaint) {
-                    ds.color = ds.linkColor
+                    ds.color = accentColor
                     ds.isUnderlineText = false
                 }
             }
