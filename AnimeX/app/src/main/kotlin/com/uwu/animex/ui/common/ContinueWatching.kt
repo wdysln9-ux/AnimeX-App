@@ -25,10 +25,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -434,7 +440,7 @@ fun ContinueWatchingRow(
     hiddenElements: Set<HomeCardElement> = emptySet(),
     style: HomeCardStyle = HomeCardStyle.Portrait,
 ) {
-    var pendingRemove by remember { mutableStateOf<Movie?>(null) }
+    var selectedMovie by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
 
     val scale = rememberHomeCardScale()
@@ -447,7 +453,7 @@ fun ContinueWatchingRow(
                     HomeCardStyle.Trending -> 320.dp * scale
                     else -> 280.dp * scale
                 }).then(animateItemExpressive()),
-                onLongClick = { pendingRemove = m },
+                onLongClick = { selectedMovie = m },
                 scale = scale,
                 hiddenElements = hiddenElements,
                 style = style,
@@ -456,22 +462,12 @@ fun ContinueWatchingRow(
         }
     }
 
-    val target = pendingRemove
-    if (target != null) {
-        AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
-            onDismiss = { pendingRemove = null },
-            title = AppStrings.get(R.string.str_remove_from_continue_watching),
-            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },
-            confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
-                    onRemove(target)
-                    pendingRemove = null
-                }
-            },
-            dismissButton = {
-                DialogCancelButton { pendingRemove = null }
-            },
+    selectedMovie?.let { movie ->
+        ContinueWatchingActionsSheet(
+            movie = movie,
+            onDismiss = { selectedMovie = null },
+            onOpen = { movie.id?.let(onOpen); selectedMovie = null },
+            onRemove = { onRemove(movie); selectedMovie = null },
         )
     }
 }
@@ -504,7 +500,7 @@ fun ContinueWatchingGrid(
     bottomPad: Dp,
     onRemove: (Movie) -> Unit,
 ) {
-    var pendingRemove by remember { mutableStateOf<Movie?>(null) }
+    var selectedMovie by remember { mutableStateOf<Movie?>(null) }
     val resume = rememberContinueResume(onOpen, onPlay)
 
     val datedGroups = remember(list) {
@@ -544,29 +540,61 @@ fun ContinueWatchingGrid(
                 ContinueWatchingCard(
                     m,
                     Modifier.fillMaxWidth(),
-                    onLongClick = { pendingRemove = m },
+                    onLongClick = { selectedMovie = m },
                     useEpisodeThumbnail = true,
                 ) { resume(m) }
             }
         }
     }
 
-    val target = pendingRemove
-    if (target != null) {
-        AppDialog(
-            icon = Icons.Outlined.DeleteOutline,
-            onDismiss = { pendingRemove = null },
-            title = AppStrings.get(R.string.str_remove_from_continue_watching),
-            text = { Text(AppStrings.get(R.string.fmt_watch_progress_for_will_be_deleted, target.title.orEmpty())) },
-            confirmButton = {
-                DialogDestructiveButton(AppStrings.get(R.string.action_delete)) {
-                    onRemove(target)
-                    pendingRemove = null
-                }
-            },
-            dismissButton = {
-                DialogCancelButton { pendingRemove = null }
-            },
+    selectedMovie?.let { movie ->
+        ContinueWatchingActionsSheet(
+            movie = movie,
+            onDismiss = { selectedMovie = null },
+            onOpen = { movie.id?.let(onOpen); selectedMovie = null },
+            onRemove = { onRemove(movie); selectedMovie = null },
         )
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ContinueWatchingActionsSheet(
+    movie: Movie,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val cs = MaterialTheme.colorScheme
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+            Text(
+                movie.title.orEmpty(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                headlineContent = { Text("Lihat Detail Anime") },
+                leadingContent = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                modifier = Modifier.hapticClick(onClick = onOpen),
+            )
+            ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                headlineContent = { Text("Hapus anime ini dari riwayat", color = cs.error) },
+                leadingContent = {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = cs.error)
+                },
+                modifier = Modifier.hapticClick(onClick = onRemove),
+            )
+        }
     }
 }
