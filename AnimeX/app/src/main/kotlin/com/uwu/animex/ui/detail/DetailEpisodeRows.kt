@@ -259,7 +259,7 @@ internal fun EpisodeRow(
                     translatedOverview ?: overview,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 3.dp),
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 5.dp),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
