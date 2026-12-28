@@ -156,6 +156,7 @@ fun DetailScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val seasonsResolved by viewModel.seasonsResolved.collectAsStateWithLifecycle()
     val payload = (state as? UiState.Ready)?.value
     val movie = payload?.movie
     val seasons = payload?.seasons.orEmpty()
@@ -215,7 +216,7 @@ fun DetailScreen(
     var lastStatus by remember(id, source) { mutableStateOf<WatchStatus?>(null) }
     var lastRewatching by remember(id, source) { mutableStateOf(false) }
 
-    val hasSeasonTab = seasons.isNotEmpty()
+    val hasSeasonTab = seasonsResolved && seasons.isNotEmpty()
     val detailTabs =
         remember(hasSeasonTab) {
             buildList {
@@ -374,7 +375,7 @@ fun DetailScreen(
     )
 
     Row(Modifier.fillMaxSize()) {
-        if (landscape && state !is UiState.Error) {
+        if (landscape && state !is UiState.Error && seasonsResolved) {
             NavigationRail(containerColor = Color.Transparent) {
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -435,6 +436,7 @@ fun DetailScreen(
                             snackbar = snackbar,
                             tab = tab,
                             pagerState = mainPagerState.pagerState,
+                            tabsEnabled = seasonsResolved,
                             isWaitingStatus = isWaitingStatus,
                             infoState = infoState,
                             episodeState = episodeState,
@@ -469,7 +471,7 @@ fun DetailScreen(
                     }
                 }
             }
-            if (showBar) {
+            if (showBar && seasonsResolved) {
                 FloatingTabBarOverlay(
                     items = detailTabs,
                     selectedIndex = { mainPagerState.selectedPage },
