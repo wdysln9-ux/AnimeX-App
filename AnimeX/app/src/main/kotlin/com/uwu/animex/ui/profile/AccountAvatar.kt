@@ -33,6 +33,8 @@ import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
 import com.uwu.animex.ui.common.SteadyAsyncImage
+import com.uwu.animex.ui.common.UserAvatar
+import com.uwu.animex.data.user.UserSession
 
 @Composable
 fun AccountAvatar(
@@ -41,11 +43,32 @@ fun AccountAvatar(
     selected: Boolean = false,
     target: NavigationProfileTarget? = null,
 ) {
+    val animeinUser by UserSession.user.collectAsStateWithLifecycle()
+    val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val malUser by Mal.user.collectAsStateWithLifecycle()
     val malLoggedIn by Mal.loggedIn.collectAsStateWithLifecycle()
     val aniUser by AniList.user.collectAsStateWithLifecycle()
     val aniLoggedIn by AniList.loggedIn.collectAsStateWithLifecycle()
     val syncPref by SyncSourcePref.source.collectAsStateWithLifecycle()
+    if (target == NavigationProfileTarget.ANIMEIN) {
+        if (animeinLoggedIn) {
+            UserAvatar(
+                username = animeinUser?.username,
+                size = size,
+                modifier = modifier.then(
+                    if (selected) Modifier.border(1.5.dp, LocalContentColor.current, CircleShape) else Modifier,
+                ),
+                pokemon = animeinUser?.image,
+            )
+        } else {
+            Icon(
+                if (selected) Icons.Filled.AccountCircle else Icons.Outlined.AccountCircle,
+                contentDescription = AppStrings.get(R.string.str_log_in),
+                modifier = modifier.size(size),
+            )
+        }
+        return
+    }
     val pic =
         when (target) {
             NavigationProfileTarget.ANILIST -> aniUser?.avatar
