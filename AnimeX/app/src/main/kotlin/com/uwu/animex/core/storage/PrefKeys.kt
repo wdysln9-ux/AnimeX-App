@@ -10,6 +10,7 @@ object PrefKeys {
     object AniList {
         const val FILE = "anilist"
         const val AUTO_SYNC = "auto_sync"
+        const val AUTO_SYNC_OVERRIDES = "auto_sync_overrides"
         const val MAP = "map"
         const val USER = "user"
         const val FAVORITES = "favorites"
