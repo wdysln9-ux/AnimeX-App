@@ -2,6 +2,7 @@ package com.uwu.animex.ui.player
 
 import android.content.Context
 import android.util.Log
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
@@ -58,6 +59,7 @@ internal object StreamMediaCache {
  * Once the shared disk cache reaches 1 GiB, evict least-recently-used spans
  * until it falls to 960 MiB, matching AniSync's hysteresis policy.
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 private class HysteresisCacheEvictor : CacheEvictor {
     private val triggerBytes = 1_024L * 1024L * 1024L
     private val targetBytes = 960L * 1024L * 1024L
