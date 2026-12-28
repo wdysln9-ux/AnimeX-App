@@ -120,7 +120,7 @@ private fun CharacterDetailContent(
             AsyncImage(
                 model = ImageRequest.Builder(context).data(detail.image ?: character.character.image).build(),
                 contentDescription = detail.romajiName,
-                modifier = Modifier.size(width = 112.dp, height = 152.dp).clip(RoundedCornerShape(8.dp)),
+                modifier = Modifier.size(width = 112.dp, height = 152.dp).clip(RoundedCornerShape(12.dp)),
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
