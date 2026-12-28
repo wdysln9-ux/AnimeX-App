@@ -473,6 +473,10 @@ fun DetailScreen(
                     selectedIndex = { mainPagerState.selectedPage },
                     onSelected = { mainPagerState.animateToPage(it) },
                     backdrop = backdrop,
+                    selectedPosition = {
+                        (pagerState.currentPage + pagerState.currentPageOffsetFraction)
+                            .coerceIn(0f, (detailTabs.size - 1).coerceAtLeast(0).toFloat())
+                    },
                     label = { it.label },
                     icon = { item, i ->
                         TabBadge(if (i == 1) episodeBadge else 0) {
