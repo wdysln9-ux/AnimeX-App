@@ -38,14 +38,18 @@ object NavigationPrefs {
     private const val ORDER = "order"
     private const val HIDDEN = "hidden"
     private const val TOP = "top"
+    private const val FOLLOW_SWIPE = "follow_swipe"
     private lateinit var appContext: Context
     private val _layout = MutableStateFlow(NavigationLayout())
     val layout: StateFlow<NavigationLayout> = _layout.asStateFlow()
+    private val _followSwipe = MutableStateFlow(false)
+    val followSwipe: StateFlow<Boolean> = _followSwipe.asStateFlow()
 
     fun init(context: Context) {
         if (::appContext.isInitialized) return
         appContext = context.applicationContext
         val prefs = appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        _followSwipe.value = prefs.getBoolean(FOLLOW_SWIPE, false)
         val hiddenRaw = prefs.getString(HIDDEN, null)
         val orderRaw = prefs.getString(ORDER, null)
         val defaultHidden = if (orderRaw.orEmpty().split(',').contains(NavigationEntry.Nobar.key)) {
@@ -63,6 +67,15 @@ object NavigationPrefs {
                 ) NavigationEntry.entries.toSet() else emptySet()
             },
         )
+    }
+
+    fun setFollowSwipe(enabled: Boolean) {
+        _followSwipe.value = enabled
+        if (::appContext.isInitialized) {
+            appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+                .putBoolean(FOLLOW_SWIPE, enabled)
+                .apply()
+        }
     }
 
     fun move(entry: NavigationEntry, delta: Int) {
