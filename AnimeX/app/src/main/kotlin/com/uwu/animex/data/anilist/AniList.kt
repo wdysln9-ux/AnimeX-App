@@ -181,6 +181,24 @@ object AniList {
         prefs?.edit()?.putBoolean(PrefKeys.AniList.AUTO_SYNC, value)?.apply()
     }
 
+    fun isAnimeAutoSyncForced(movieId: String?): Boolean {
+        if (movieId.isNullOrBlank()) return false
+        return prefs
+            ?.getStringSet(PrefKeys.AniList.AUTO_SYNC_OVERRIDES, emptySet())
+            ?.contains(movieId) == true
+    }
+
+    fun shouldAutoSync(movieId: String?): Boolean = autoSync.value || isAnimeAutoSyncForced(movieId)
+
+    fun setAnimeAutoSync(movieId: String?, enabled: Boolean) {
+        if (movieId.isNullOrBlank()) return
+        val overrides = prefs
+            ?.getStringSet(PrefKeys.AniList.AUTO_SYNC_OVERRIDES, emptySet())
+            ?.toMutableSet() ?: mutableSetOf()
+        if (enabled) overrides.add(movieId) else overrides.remove(movieId)
+        prefs?.edit()?.putStringSet(PrefKeys.AniList.AUTO_SYNC_OVERRIDES, overrides)?.apply()
+    }
+
     fun startLogin(context: Context) {
         if (CLIENT_ID.isBlank()) {
             _message.value =
@@ -604,7 +622,7 @@ object AniListTracker {
         }
 
         if (ep == null) return
-        if (!AniList.loggedIn.value || !AniList.autoSync.value) return
+        if (!AniList.loggedIn.value || !AniList.shouldAutoSync(movie.id)) return
 
         AniList.scope.launch {
             val _ = runCatching {
@@ -620,7 +638,7 @@ object AniListTracker {
         movie: Movie,
         episode: Int,
     ) {
-        if (!AniList.loggedIn.value || !AniList.autoSync.value) return
+        if (!AniList.loggedIn.value || !AniList.shouldAutoSync(movie.id)) return
         AniList.scope.launch {
             val _ = runCatching {
                 val status = sync(movie, episode)
