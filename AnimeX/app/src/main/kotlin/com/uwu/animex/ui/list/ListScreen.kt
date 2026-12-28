@@ -85,6 +85,7 @@ import com.uwu.animex.ui.common.UiStateContent
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isGridScrollingUp
 import com.uwu.animex.ui.common.rememberContinueWatching
+import com.uwu.animex.ui.common.mergeContinueWatchingHistory
 import com.uwu.animex.ui.cuplix.CuplixClearDialog
 import com.uwu.animex.ui.schedule.DAYS
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -133,7 +134,7 @@ fun ListScreen(
     }
 
     val homeAccountHistory = (homeState as? UiState.Ready)?.value?.history.orEmpty()
-    val continueSource =
+    val accountHistory =
         if (animeinLoggedIn) {
             if (profileHistory.userId == animeinUser?.id && profileHistory.histLoaded) {
                 profileHistory.historyMovies
@@ -141,8 +142,10 @@ fun ListScreen(
                 homeAccountHistory
             }
         } else {
-            allHistory
+            emptyList()
         }
+    val continueSource =
+        if (animeinLoggedIn) mergeContinueWatchingHistory(accountHistory, allHistory) else allHistory
     if (confirmClear && !animeinLoggedIn) {
         CuplixClearDialog(
             title = AppStrings.get(R.string.str_clear_all_history_2),
