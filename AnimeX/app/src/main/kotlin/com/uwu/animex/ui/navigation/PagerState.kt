@@ -83,6 +83,28 @@ class MainPagerState(
             }
     }
 
+    /**
+     * Repositions the pager when a tab is inserted before the currently selected
+     * logical page (for example, Seasons appearing before Characters).
+     */
+    fun remapPage(targetIndex: Int) {
+        navJob?.cancel()
+        selectedPage = targetIndex
+        isNavigating = true
+        navJob =
+            coroutineScope.launch {
+                val myJob = coroutineContext.job
+                try {
+                    pagerState.scrollToPage(targetIndex)
+                } finally {
+                    if (navJob == myJob) {
+                        selectedPage = pagerState.settledPage
+                        isNavigating = false
+                    }
+                }
+            }
+    }
+
     fun syncPage() {
         if (!isNavigating && !pagerState.isScrollInProgress && selectedPage != pagerState.settledPage) {
             selectedPage = pagerState.settledPage
