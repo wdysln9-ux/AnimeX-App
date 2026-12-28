@@ -86,12 +86,14 @@ fun HomeScreen(
             state
         }
     val listState = rememberLazyListState()
+    var historyRefreshTick by remember { mutableStateOf(0) }
     ExpressivePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = {
             previewCache = null
             CuplixHomeFeed.markStale()
             viewModel.refresh()
+            historyRefreshTick++
             if (needsTodaySchedule) scheduleViewModel.refresh()
         },
         errors = viewModel.refreshError,
@@ -101,11 +103,12 @@ fun HomeScreen(
             state = displayState,
             onRetry = {
                 viewModel.refresh()
+                historyRefreshTick++
                 if (needsTodaySchedule && scheduleState is UiState.Error) scheduleViewModel.refresh()
             },
             loading = { HomePlaceholder() },
         ) { data ->
-            HomeContent(data, layout, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
+            HomeContent(data, layout, historyRefreshTick, scheduleState, listState, onOpen, onMore, onPlay, onPlayCuplix, onOpenManra)
         }
     }
 }
@@ -114,6 +117,7 @@ fun HomeScreen(
 private fun HomeContent(
     h: HomeData,
     layout: HomeSectionLayout,
+    historyRefreshTick: Int,
     scheduleState: UiState<List<Movie>>,
     listState: LazyListState,
     onOpen: (String) -> Unit,
@@ -127,7 +131,7 @@ private fun HomeContent(
     val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
     val profileHistory by AnimeinProfileCache.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(animeinUser?.id) {
+    LaunchedEffect(animeinUser?.id, historyRefreshTick) {
         val userId = animeinUser?.id?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
         runCatching { AnimeinProfileCache.refreshHistoryMovies(userId) }
     }
