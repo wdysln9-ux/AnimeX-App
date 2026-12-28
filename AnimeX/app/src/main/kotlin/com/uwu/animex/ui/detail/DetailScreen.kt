@@ -239,7 +239,7 @@ fun DetailScreen(
     // HorizontalPager keeps the visible page anchored by its stable item key.
     // Do not manually scroll/remap here: doing so races Compose's key-based
     // relocation when the Seasons page is inserted after its data loads.
-    LaunchedEffect(pagerState.settledPage, pagerState.isScrollInProgress) {
+    LaunchedEffect(pagerState.currentPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
     LaunchedEffect(id) {
