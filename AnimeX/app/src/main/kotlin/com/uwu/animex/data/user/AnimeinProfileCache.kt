@@ -200,7 +200,7 @@ object AnimeinProfileCache {
             movie.copy(
                 episode_id = episode.id?.takeIf { it.isNotBlank() } ?: movie.episode_id,
                 episode_index = episode.index?.takeIf { it.isNotBlank() } ?: movie.episode_index,
-                key_time = episode.key_time?.takeIf { it.isNotBlank() } ?: movie.key_time,
+                key_time = episode.key_time?.takeIf { it.isNotBlank() } ?: episode.key_time_stream?.takeIf { it.isNotBlank() } ?: movie.key_time,
             )
         }
     }
