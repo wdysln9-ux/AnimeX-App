@@ -94,6 +94,7 @@ fun <T> LiquidFloatingTabBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeContentColor: Color = indicatorColor,
     tabMinWidth: Dp = 76.dp,
+    selectedPosition: (() -> Float)? = null,
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
@@ -404,7 +405,7 @@ fun <T> LiquidFloatingTabBar(
                 Modifier
                     .padding(horizontal = 4.dp)
                     .graphicsLayer {
-                        val progressOffset = dampedDragAnimation.value * tabWidthPx
+                        val progressOffset = (selectedPosition?.invoke() ?: dampedDragAnimation.value) * tabWidthPx
                         translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                     }.drawBackdrop(
                         backdrop = combinedBackdrop,
