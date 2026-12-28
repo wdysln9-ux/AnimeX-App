@@ -46,6 +46,7 @@ import com.uwu.animex.sync.SyncWatchType
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
+import com.uwu.animex.ui.tracker.AniListAutoSyncRow
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -127,6 +128,8 @@ fun LocalEditSheet(
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(AppStrings.get(R.string.str_save)) }
             }
+
+            AniListAutoSyncRow(movie)
 
             Text(
                 "Status AniList",
