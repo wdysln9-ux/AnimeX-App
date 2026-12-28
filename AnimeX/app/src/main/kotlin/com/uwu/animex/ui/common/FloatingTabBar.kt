@@ -456,7 +456,7 @@ fun <T> FloatingTabBar(
                         .height(FloatingTabBarHeight - 8.dp)
                         .width(tabWidthDp),
                 contentAlignment = Alignment.CenterStart,
-            )
+            ) {}
         }
     }
 }
