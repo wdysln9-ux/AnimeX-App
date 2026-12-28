@@ -45,6 +45,7 @@ sealed interface Route : NavKey {
 
     @Serializable data class AniList(
         override val uid: String = newUid(),
+        val showHeader: Boolean = true,
     ) : Route
 
     @Serializable data class Animein(
