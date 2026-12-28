@@ -30,6 +30,8 @@ import com.uwu.animex.data.api.isCuplixPlayable
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.CuplixPrefs
 import com.uwu.animex.data.local.History
+import com.uwu.animex.data.user.AnimeinProfileCache
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.local.HomeSection
 import com.uwu.animex.data.local.HomeCardStyle
 import com.uwu.animex.data.local.HomeCardElement
@@ -121,16 +123,29 @@ private fun HomeContent(
     onOpenManra: (String) -> Unit,
 ) {
     val localHistory by History.items.collectAsStateWithLifecycle()
-    // Keep the full AnimeIn account history visible even after AnimeX starts
-    // recording local playback. Prefer the local entry for duplicate anime IDs.
-    val combinedHistory =
-        remember(localHistory, h.history) {
-            val localIds = localHistory.mapNotNull { it.id }.toHashSet()
-            localHistory + h.history.filter { movie ->
-                movie.id == null || movie.id !in localIds
+    val animeinUser by UserSession.user.collectAsStateWithLifecycle()
+    val animeinLoggedIn by UserSession.loggedIn.collectAsStateWithLifecycle()
+    val profileHistory by AnimeinProfileCache.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(animeinUser?.id) {
+        val userId = animeinUser?.id?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        runCatching { AnimeinProfileCache.refreshHistoryMovies(userId) }
+    }
+
+    // While logged in, use the AnimeIn account's one-entry-per-anime history.
+    // The home endpoint is a temporary account-backed fallback while the profile
+    // history endpoint is loading. Local history is only used after logout.
+    val continueSource =
+        if (animeinLoggedIn) {
+            if (profileHistory.userId == animeinUser?.id && profileHistory.histLoaded) {
+                profileHistory.historyMovies
+            } else {
+                h.history
             }
+        } else {
+            localHistory
         }
-    val continueWatching = rememberContinueWatching(combinedHistory)
+    val continueWatching = rememberContinueWatching(continueSource)
     val cuplixFeed by CuplixHomeFeed.state.collectAsStateWithLifecycle()
     val cuplixEnabled by CuplixPrefs.enabled.collectAsStateWithLifecycle()
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
@@ -239,9 +254,10 @@ private fun HomeContent(
                                 history,
                                 onOpen,
                                 onPlay,
-                                onRemove = { movie -> movie.id?.let(History::remove) },
+                                onRemove = { movie -> if (!animeinLoggedIn) movie.id?.let(History::remove) },
                                 hiddenElements = layout.hiddenElements(entry),
                                 style = HomeCardStyle.ContinueWatching,
+                                allowRemove = !animeinLoggedIn,
                             )
                         } else {
                             HomeMovieCatalog(
