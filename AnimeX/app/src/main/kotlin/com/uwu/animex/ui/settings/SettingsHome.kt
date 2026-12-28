@@ -350,6 +350,7 @@ private fun HomeSectionRow(
 @Composable
 private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
     val layout by NavigationPrefs.layout.collectAsStateWithLifecycle()
+    val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
     val target by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -370,6 +371,26 @@ private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp),
             )
+            SheetItemSurface(shape = groupedItemShape(0, 1)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Ikuti jari saat swipe", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Highlight tab bergerak mengikuti posisi swipe halaman.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Checkbox(
+                        checked = followSwipe,
+                        onCheckedChange = NavigationPrefs::setFollowSwipe,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
             layout.order.forEachIndexed { index, entry ->
                 NavigationEntryRow(
                     entry = entry,
