@@ -422,6 +422,7 @@ fun MainScreen(
     val baseNav = rememberNavItems()
     val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
     val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
+    val mainPageSwipeEnabled by NavigationPrefs.mainPageSwipeEnabled.collectAsStateWithLifecycle()
     val showScheduleBadge by NavigationPrefs.showScheduleBadge.collectAsStateWithLifecycle()
     val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val navItems = navigationLayout.order
@@ -585,7 +586,7 @@ fun MainScreen(
                         ) {
                             HorizontalPager(
                                 state = mainPagerState.pagerState,
-                                userScrollEnabled = true,
+                                userScrollEnabled = mainPageSwipeEnabled,
                                 overscrollEffect = null,
                                 beyondViewportPageCount = 1,
                                 modifier = Modifier.fillMaxSize(),
