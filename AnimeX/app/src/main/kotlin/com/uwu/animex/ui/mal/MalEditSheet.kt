@@ -83,6 +83,7 @@ import com.uwu.animex.ui.tracker.SwitchRow
 import com.uwu.animex.ui.tracker.TextRow
 import com.uwu.animex.ui.tracker.TrackerMirror
 import com.uwu.animex.ui.tracker.TrackerStatusToggleRow
+import com.uwu.animex.ui.tracker.AniListAutoSyncRow
 import com.uwu.animex.ui.tracker.ValueRow
 import com.uwu.animex.ui.tracker.dateOf
 import com.uwu.animex.ui.tracker.millisOf
@@ -405,6 +406,8 @@ fun MalEditSheet(
                     Text(if (isNew) AppStrings.get(R.string.str_add) else AppStrings.get(R.string.str_save))
                 }
             }
+
+            AniListAutoSyncRow(movie)
 
             TrackerStatusToggleRow(
                 isSelected = { status == it && !rewatching },
