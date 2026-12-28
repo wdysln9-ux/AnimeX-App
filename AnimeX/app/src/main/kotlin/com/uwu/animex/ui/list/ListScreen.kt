@@ -203,7 +203,8 @@ fun ListScreen(
                 }
                 val phase =
                     when {
-                        history.isEmpty() && continueSource.isNotEmpty() && !historySettled -> HistoryPhase.Pending
+                        history.isEmpty() && animeinLoggedIn && !profileHistory.histLoaded && !historySettled -> HistoryPhase.Pending
+                        history.isEmpty() && animeinLoggedIn && profileHistory.histLoading -> HistoryPhase.Pending
                         history.isEmpty() -> HistoryPhase.Empty
                         else -> HistoryPhase.Content
                     }
