@@ -422,6 +422,7 @@ fun MainScreen(
     val baseNav = rememberNavItems()
     val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
     val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
+    val showScheduleBadge by NavigationPrefs.showScheduleBadge.collectAsStateWithLifecycle()
     val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val navItems = navigationLayout.order
         .filter { it !in navigationLayout.hidden }
@@ -528,7 +529,7 @@ fun MainScreen(
                                         NavigationEntry.Notifications -> AppBadgedBox(count = historyCount) {
                                             NavIcon(item, selected, 0)
                                         }
-                                        NavigationEntry.Schedule -> NavIcon(item, selected, newReleases)
+                                        NavigationEntry.Schedule -> NavIcon(item, selected, if (showScheduleBadge) newReleases else 0)
                                         else -> NavIcon(item, selected, 0)
                                     }
                                 },
