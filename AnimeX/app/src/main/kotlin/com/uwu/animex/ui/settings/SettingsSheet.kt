@@ -112,6 +112,7 @@ import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppLanguage
 import com.uwu.animex.data.local.AppLanguagePrefs
 import com.uwu.animex.data.local.DataBackup
+import com.uwu.animex.data.local.HistoryBackup
 import com.uwu.animex.data.local.SettingsTransfer
 import com.uwu.animex.data.mal.Mal
 import com.uwu.animex.data.tracker.SyncSource
@@ -549,6 +550,19 @@ private fun DeveloperGroup(
         }
     }
 
+    val chooseHistoryFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            val result = runCatching { HistoryBackup.setFolder(ctx, uri) }
+            Toast.makeText(
+                ctx,
+                if (result.isSuccess) "Folder backup riwayat berhasil dipilih." else "Gagal mengakses folder backup.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
     SettingGroup(
         icon = Icons.Outlined.Terminal,
         title = stringResource(R.string.settings_developer),
@@ -558,7 +572,7 @@ private fun DeveloperGroup(
             icon = Icons.Outlined.Animation,
             title = "Nonaktifkan animasi perpindahan",
             subtitle = "Matikan animasi dan pergeseran antarhalaman serta antartab di seluruh aplikasi.",
-            shape = itemShape(0, 5),
+            shape = itemShape(0, 6),
             checked = appearance.disableNavigationAnimations,
             enabled = true,
             onChange = com.uwu.animex.data.local.Appearance::setDisableNavigationAnimations,
@@ -572,7 +586,7 @@ private fun DeveloperGroup(
                 } else {
                     stringResource(R.string.settings_crash_logs_empty)
                 },
-            shape = itemShape(1, 5),
+            shape = itemShape(1, 6),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.error,
@@ -583,7 +597,7 @@ private fun DeveloperGroup(
             icon = Icons.Outlined.Backup,
             title = "Ekspor pengaturan",
             subtitle = "Simpan pengaturan aplikasi ke file JSON.",
-            shape = itemShape(2, 5),
+            shape = itemShape(2, 6),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { exportSettings.launch("AnimeX-settings.json") },
@@ -592,7 +606,7 @@ private fun DeveloperGroup(
             icon = Icons.Outlined.Restore,
             title = "Impor pengaturan",
             subtitle = "Pulihkan pengaturan dari file JSON. Perlu mulai ulang aplikasi.",
-            shape = itemShape(3, 5),
+            shape = itemShape(3, 6),
             container = itemContainer(),
             content = cs.onSurface,
             onClick = { importSettings.launch(arrayOf("application/json", "text/*")) },
@@ -608,12 +622,25 @@ private fun DeveloperGroup(
                         R.string.settings_admin_notify_subtitle
                     },
                 ),
-            shape = itemShape(4, 5),
+            shape = itemShape(4, 6),
             container = itemContainer(),
             content = cs.onSurface,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = onOpenAdminNotify,
+        )
+        PrefItem(
+            icon = Icons.Outlined.Storage,
+            title = "Folder backup riwayat",
+            subtitle = if (HistoryBackup.folderSelected(ctx)) {
+                "Backup JSON otomatis aktif. Ketuk untuk mengganti folder."
+            } else {
+                "Pilih folder untuk menyimpan dan memulihkan tanggal tontonan."
+            },
+            shape = itemShape(5, 6),
+            container = itemContainer(),
+            content = cs.onSurface,
+            onClick = { chooseHistoryFolder.launch(null) },
         )
     }
 }
