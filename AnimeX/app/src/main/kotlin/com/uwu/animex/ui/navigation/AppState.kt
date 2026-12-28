@@ -140,7 +140,7 @@ class AppState(
     fun openNavigationProfile() {
         when (NavigationProfilePrefs.target.value) {
             NavigationProfileTarget.ANIMEIN -> nav.push(Route.Animein())
-            NavigationProfileTarget.ANILIST -> nav.push(Route.AniList())
+            NavigationProfileTarget.ANILIST -> nav.push(Route.AniList(showHeader = false))
         }
     }
 
