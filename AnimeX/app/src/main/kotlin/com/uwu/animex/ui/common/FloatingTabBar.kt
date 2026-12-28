@@ -240,6 +240,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
                     backdrop = backdrop,
                     modifier = barModifier,
                     tabMinWidth = tabMinWidth,
+                    selectedPosition = selectedPosition,
                     iconContent = icon,
                     labelContent = labelContent,
                 )
