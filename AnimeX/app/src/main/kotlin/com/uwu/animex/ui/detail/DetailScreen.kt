@@ -236,22 +236,9 @@ fun DetailScreen(
         }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { detailTabs.size })
     val mainPagerState = rememberMainPagerState(pagerState)
-    var previousHasSeasonTab by remember(id) { mutableStateOf(false) }
-    LaunchedEffect(hasSeasonTab) {
-        if (hasSeasonTab && !previousHasSeasonTab) {
-            // Before Seasons loads, index 2 belongs to Characters. Once Seasons
-            // is inserted, preserve Characters by moving its logical page to 3.
-            val wasOnCharacters =
-                mainPagerState.selectedPage >= 2 ||
-                    pagerState.currentPage >= 2 ||
-                    pagerState.settledPage >= 2 ||
-                    pagerState.targetPage >= 2
-            if (wasOnCharacters) {
-                mainPagerState.remapPage(3)
-            }
-        }
-        previousHasSeasonTab = hasSeasonTab
-    }
+    // HorizontalPager keeps the visible page anchored by its stable item key.
+    // Do not manually scroll/remap here: doing so races Compose's key-based
+    // relocation when the Seasons page is inserted after its data loads.
     LaunchedEffect(pagerState.settledPage, pagerState.isScrollInProgress) {
         mainPagerState.syncPage()
     }
