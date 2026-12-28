@@ -351,6 +351,7 @@ private fun HomeSectionRow(
 private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
     val layout by NavigationPrefs.layout.collectAsStateWithLifecycle()
     val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
+    val mainPageSwipeEnabled by NavigationPrefs.mainPageSwipeEnabled.collectAsStateWithLifecycle()
     val target by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -387,6 +388,26 @@ private fun NavigationSettingsSheet(onDismiss: () -> Unit) {
                     Checkbox(
                         checked = followSwipe,
                         onCheckedChange = NavigationPrefs::setFollowSwipe,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            SheetItemSurface(shape = groupedItemShape(0, 1)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Swipe halaman utama", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Izinkan berpindah halaman utama dengan menggeser layar. Halaman anime tetap bisa diswipe.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Checkbox(
+                        checked = mainPageSwipeEnabled,
+                        onCheckedChange = NavigationPrefs::setMainPageSwipeEnabled,
                     )
                 }
             }
