@@ -96,7 +96,7 @@ object HistoryBackup {
         withContext(Dispatchers.IO) { writeBackupLocked(currentUri, activeDao) }
     }
 
-    private fun writeBackupLocked(uri: Uri, activeDao: AnimeDao) {
+    private suspend fun writeBackupLocked(uri: Uri, activeDao: AnimeDao) {
         val entries = JSONArray()
         activeDao.getAllHistory().forEach { entries.put(encode(it)) }
         val json = JSONObject()
