@@ -373,6 +373,7 @@ fun AnimeinHistoryScreen(
     val scrollState = rememberScrollState()
     val artworkOverrides by viewModel.artworkOverrides.collectAsStateWithLifecycle()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val localHistory by History.items.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
         viewModel.onTabSelected(2)
@@ -396,6 +397,7 @@ fun AnimeinHistoryScreen(
         ) {
             AnimeinHistoryListSection(
                 items = ui.history,
+                localHistory = localHistory,
                 movies = ui.historyMovies,
                 aniZipMap = ui.historyAniZip,
                 artworkOverrides = artworkOverrides,
