@@ -257,6 +257,16 @@ fun PlayerChrome(
     var playWhenReady by remember { mutableStateOf(player.playWhenReady) }
     var isPlaying by remember { mutableStateOf(player.isPlaying) }
     var buffering by remember { mutableStateOf(player.playbackState == Player.STATE_BUFFERING) }
+    var showBufferingIndicator by remember(player) { mutableStateOf(false) }
+
+    // Ignore brief buffering transitions; only show the spinner after 1 second.
+    LaunchedEffect(player, buffering) {
+        showBufferingIndicator = false
+        if (showBufferingIndicator) {
+            delay(1_000L)
+            showBufferingIndicator = true
+        }
+    }
     var ended by remember { mutableStateOf(player.playbackState == Player.STATE_ENDED) }
 
     // A newly selected episode must not inherit the previous episode's ended UI state.
@@ -565,7 +575,7 @@ fun PlayerChrome(
     }
 
     if (minimized) {
-        if (buffering) {
+        if (showBufferingIndicator) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 LoadingIndicator(color = Color.White, modifier = Modifier.size(22.dp))
             }
@@ -765,7 +775,7 @@ fun PlayerChrome(
     val controlsShown = visible && !locked && !inPip
 
     Box(Modifier.fillMaxSize().then(gestures)) {
-        if (buffering && !controlsShown) {
+        if (showBufferingIndicator && !controlsShown) {
             LoadingIndicator(
                 color = Color.White,
                 modifier = Modifier.align(Alignment.Center).size(if (compact || inPip) 36.dp else 48.dp),

@@ -615,6 +615,14 @@ fun PlayerScreen(
         miniPlayWhenReady = true
     }
     var miniBuffering by remember { mutableStateOf(false) }
+    var showMiniBufferingIndicator by remember(playerRef) { mutableStateOf(false) }
+    LaunchedEffect(playerRef, miniBuffering) {
+        showMiniBufferingIndicator = false
+        if (miniBuffering) {
+            delay(1_000L)
+            showMiniBufferingIndicator = true
+        }
+    }
     var miniPos by remember { mutableLongStateOf(0L) }
     var miniBuffered by remember { mutableLongStateOf(0L) }
     var miniDur by remember { mutableLongStateOf(0L) }
@@ -1560,7 +1568,7 @@ fun PlayerScreen(
                                     onClick = hapticClick { toggleMiniPlayback() },
                                     modifier = Modifier.size(38.dp),
                                 ) {
-                                    if (miniBuffering) {
+                                    if (showMiniBufferingIndicator) {
                                         AppLoadingIndicator(Modifier.size(18.dp))
                                     } else {
                                         Icon(
