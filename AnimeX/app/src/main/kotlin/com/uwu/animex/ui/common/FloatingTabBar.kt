@@ -141,6 +141,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
     selectedIndex: () -> Int,
     onSelected: (index: Int) -> Unit,
     backdrop: LayerBackdrop?,
+    selectedPosition: (() -> Float)? = null,
     label: (T) -> String,
     icon: @Composable (item: T, index: Int) -> Unit,
     fadeExtra: Dp = 24.dp,
@@ -225,6 +226,7 @@ fun <T> BoxScope.FloatingTabBarOverlay(
                     selectedIndex = selectedIndex,
                     onSelected = onSelected,
                     backdrop = backdrop,
+                    selectedPosition = selectedPosition,
                     modifier = barModifier,
                     tabMinWidth = tabMinWidth,
                     iconContent = icon,
@@ -259,6 +261,7 @@ fun <T> FloatingTabBar(
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     activeContentColor: Color = indicatorColor,
     tabMinWidth: Dp = 76.dp,
+    selectedPosition: (() -> Float)? = null,
     iconContent: @Composable (item: T, index: Int) -> Unit,
     labelContent: @Composable (item: T, index: Int) -> Unit,
 ) {
@@ -443,7 +446,7 @@ fun <T> FloatingTabBar(
                     Modifier
                         .padding(horizontal = 4.dp)
                         .graphicsLayer {
-                            val progressOffset = valueAnimation.value * tabWidthPx
+                            val progressOffset = (selectedPosition?.invoke() ?: valueAnimation.value) * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
                         }.clip(pillShape)
                         .background(indicatorColor.copy(alpha = 0.15f), pillShape)
