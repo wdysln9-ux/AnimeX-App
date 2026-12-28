@@ -173,6 +173,37 @@ private fun continueWatchTimestamp(movie: Movie): Long? {
     return null
 }
 
+/** Keep the AnimeIn account list canonical while using local watch records as a timestamp/episode backup. */
+fun mergeContinueWatchingHistory(accountHistory: List<Movie>, localHistory: List<Movie>): List<Movie> {
+    if (localHistory.isEmpty()) return accountHistory
+    if (accountHistory.isEmpty()) return localHistory
+    val localById = localHistory.mapNotNull { movie ->
+        movie.id?.takeIf { it.isNotBlank() }?.let { it to movie }
+    }.toMap()
+    val accountIds = accountHistory.mapNotNull { it.id?.takeIf { id -> id.isNotBlank() } }.toSet()
+    val merged = accountHistory.map { remote ->
+        val id = remote.id?.takeIf { it.isNotBlank() } ?: return@map remote
+        val local = localById[id] ?: return@map remote
+        val remoteTime = continueWatchTimestamp(remote)
+        val localTime = continueWatchTimestamp(local)
+        if (remoteTime == null || (localTime != null && localTime > remoteTime)) {
+            remote.copy(
+                episode_id = local.episode_id ?: remote.episode_id,
+                episode_index = local.episode_index ?: remote.episode_index,
+                key_time = local.key_time ?: remote.key_time,
+                key_time_update = local.key_time_update ?: remote.key_time_update,
+            )
+        } else {
+            remote
+        }
+    }
+    val localFallbacks = localHistory.filter { movie ->
+        val id = movie.id?.takeIf { it.isNotBlank() } ?: return@filter false
+        id !in accountIds
+    }
+    return merged + localFallbacks
+}
+
 private fun continueWatchDayLabel(timestamp: Long, now: Long = System.currentTimeMillis()): String {
     fun dayStart(value: Long): Calendar = Calendar.getInstance().apply {
         timeInMillis = value
