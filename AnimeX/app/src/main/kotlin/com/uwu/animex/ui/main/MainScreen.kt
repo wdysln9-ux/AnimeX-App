@@ -421,6 +421,7 @@ fun MainScreen(
     val landscape = false
     val baseNav = rememberNavItems()
     val navigationLayout by NavigationPrefs.layout.collectAsStateWithLifecycle()
+    val followSwipe by NavigationPrefs.followSwipe.collectAsStateWithLifecycle()
     val profileTarget by NavigationProfilePrefs.target.collectAsStateWithLifecycle()
     val navItems = navigationLayout.order
         .filter { it !in navigationLayout.hidden }
