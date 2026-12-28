@@ -112,6 +112,7 @@ internal fun EpisodeListContent(
     snackbar: SnackbarHostState,
     tab: Int,
     pagerState: PagerState,
+    tabsEnabled: Boolean = true,
     isWaitingStatus: Boolean = false,
     infoState: LazyListState,
     episodeState: LazyListState,
@@ -665,7 +666,7 @@ internal fun EpisodeListContent(
                 else -> "characters"
             }
         },
-        userScrollEnabled = !Appearance.settings.value.disableNavigationAnimations,
+        userScrollEnabled = tabsEnabled && !Appearance.settings.value.disableNavigationAnimations,
         overscrollEffect = null,
         beyondViewportPageCount = 4,
         modifier = modifier.fillMaxSize(),
