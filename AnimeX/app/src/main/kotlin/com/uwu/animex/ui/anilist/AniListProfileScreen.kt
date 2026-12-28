@@ -38,6 +38,7 @@ fun AniListProfileScreen(
     onBack: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
     embeddedInMain: Boolean = false,
+    showHeader: Boolean = true,
     viewModel: AniListProfileViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -84,11 +85,11 @@ fun AniListProfileScreen(
     }
 
     ProfileScaffold(
-        title = "AniList",
+        title = "AniList".takeIf { showHeader },
         onBack = onBack,
         snackbar = snackbar,
         actions =
-            if (loggedIn) {
+            if (showHeader && loggedIn) {
                 (
                     {
                         ProfileActions(
