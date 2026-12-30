@@ -267,7 +267,7 @@ data class AppearanceSettings(
     val compactNumbers: Boolean = false,
     val hideStats: Boolean = false,
     val flattenedContainers: Set<String> = setOf(
-        "detail_synopsis", "detail_episode_description", "detail_alt_titles", "detail_stats", "detail_rankings", "detail_status_distribution", "detail_airing",
+        "detail_synopsis", "detail_alt_titles", "detail_stats", "detail_rankings", "detail_status_distribution", "detail_airing",
         "detail_episode_list", "detail_staff", "detail_recommendations", "detail_related",
         "detail_stat_rank", "detail_stat_popularity", "detail_stat_mean_score", "detail_stat_members",
         "detail_stat_favorites", "detail_stat_trending", "detail_stat_scored_by", "detail_stat_source",
@@ -275,6 +275,8 @@ data class AppearanceSettings(
         "detail_stat_age_rating", "detail_stat_content_classification", "detail_stat_adult",
         "detail_tags_genres", "detail_score_distribution", "detail_next_episode",
         "detail_external_links", "detail_tracker_info",
+        "watch_description_stats", "watch_description_summary", "watch_description_synopsis",
+        "watch_description_metadata", "watch_description_anime_link",
         "episode_comment_item", "episode_comment_reply", "discussion_comment_item", "discussion_comment_reply", "character_info",
         "gallery_poster_card", "gallery_cover_card",
         "cuplix_rail_card", "manra_rail_card",
