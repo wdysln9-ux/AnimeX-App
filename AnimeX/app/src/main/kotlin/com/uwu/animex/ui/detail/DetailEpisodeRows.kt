@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RectangleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -55,6 +56,7 @@ import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.ui.common.AppDropdownMenu
@@ -64,6 +66,7 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.Poster
 import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.WavyLinearProgress
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.ui.common.hapticClick
 import top.yukonga.miuix.kmp.squircle.squircleClip
 
@@ -143,12 +146,15 @@ internal fun EpisodeRow(
             meta?.runtime?.let { "${it}m" },
             AniZip.formatDate(meta?.airDate),
         )
+    val descriptionFlattened = isContainerFlattened("detail_episode_description")
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = if (descriptionFlattened) RectangleShape else RoundedCornerShape(20.dp),
         colors =
             CardDefaults.cardColors(
                 containerColor =
-                    if (current) {
+                    if (descriptionFlattened) {
+                        Color.Transparent
+                    } else if (current) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainer
@@ -159,10 +165,10 @@ internal fun EpisodeRow(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
                 .hapticClick(onLongClick = onLongClick, onClick = onClick)
-                .squircleClip(20.dp),
+                .then(if (descriptionFlattened) Modifier else Modifier.squircleClip(20.dp)),
     ) {
         Column {
-            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.padding(if (descriptionFlattened) 0.dp else 8.dp), verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(126.dp, 72.dp), Alignment.Center) {
                     Poster(
                         meta?.image ?: ep.image?.takeIf { it.isNotBlank() } ?: fallbackImage,
