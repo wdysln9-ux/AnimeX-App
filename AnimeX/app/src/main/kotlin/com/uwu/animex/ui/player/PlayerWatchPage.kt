@@ -141,6 +141,7 @@ import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
+import com.uwu.animex.ui.common.isContainerFlattened
 import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.local.Progress
@@ -1151,12 +1152,15 @@ private fun YouTubeDescriptionSheetPanel(
                 val countLabel = if (viewsText != null) "Ditonton" else "Favorit"
                 val releaseVal = dateText ?: movie?.year?.takeIf { it.isNotBlank() } ?: "—"
 
+                val statsFlattened = isContainerFlattened("watch_description_stats")
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(cs.surfaceContainer)
-                        .padding(vertical = 14.dp, horizontal = 8.dp),
+                        .then(if (statsFlattened) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainer))
+                        .padding(
+                            vertical = if (statsFlattened) 0.dp else 14.dp,
+                            horizontal = if (statsFlattened) 0.dp else 8.dp,
+                        ),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     YouTubeStatColumn(value = scoreVal, label = "Penilaian")
@@ -1165,12 +1169,12 @@ private fun YouTubeDescriptionSheetPanel(
                 }
 
                 if (overview != null) {
+                    val summaryFlattened = isContainerFlattened("watch_description_summary")
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(cs.surfaceContainer)
-                            .padding(14.dp),
+                            .then(if (summaryFlattened) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainer))
+                            .padding(if (summaryFlattened) 0.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
@@ -1188,12 +1192,12 @@ private fun YouTubeDescriptionSheetPanel(
 
                 val synopsis = movie?.synopsis?.trim()?.takeIf { it.isNotBlank() }
                 if (synopsis != null) {
+                    val synopsisFlattened = isContainerFlattened("watch_description_synopsis")
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(cs.surfaceContainer)
-                            .padding(14.dp),
+                            .then(if (synopsisFlattened) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainer))
+                            .padding(if (synopsisFlattened) 0.dp else 14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
@@ -1218,6 +1222,7 @@ private fun YouTubeDescriptionSheetPanel(
                         movie?.duration?.takeIf { it.isNotBlank() }?.let { "Durasi: $it" },
                     )
                 if (metaBadges.isNotEmpty()) {
+                    val metadataFlattened = isContainerFlattened("watch_description_metadata")
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1229,26 +1234,28 @@ private fun YouTubeDescriptionSheetPanel(
                                 color = cs.onSurfaceVariant,
                                 modifier =
                                     Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(cs.surfaceContainer)
-                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        .then(if (metadataFlattened) Modifier else Modifier.clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainer))
+                                        .padding(
+                                            horizontal = if (metadataFlattened) 0.dp else 10.dp,
+                                            vertical = if (metadataFlattened) 0.dp else 6.dp,
+                                        ),
                             )
                         }
                     }
                 }
 
                 if (onOpenAnime != null) {
+                    val animeLinkFlattened = isContainerFlattened("watch_description_anime_link")
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(cs.surfaceContainer)
+                            .then(if (animeLinkFlattened) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainer))
                             .clickable(
                                 onClick = hapticClick {
                                     onClose()
                                     onOpenAnime()
                                 },
-                            ).padding(14.dp),
+                            ).padding(if (animeLinkFlattened) 0.dp else 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Poster(
