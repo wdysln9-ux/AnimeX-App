@@ -56,7 +56,6 @@ import com.uwu.animex.data.api.AniZipEpisode
 import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.download.Downloads
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.local.Appearance
 import com.uwu.animex.data.local.Progress
 import com.uwu.animex.data.model.Episode
 import com.uwu.animex.ui.common.AppDropdownMenu
