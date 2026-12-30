@@ -357,7 +357,7 @@ object Appearance {
                     p.getFloat(PrefKeys.Appearance.HOME_CARD_SCALE, d.homeCardScale).coerceToHomeCardScale(),
                 compactNumbers = p.getBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, d.compactNumbers),
                 hideStats = p.getBoolean(PrefKeys.Appearance.HIDE_STATS, d.hideStats),
-                flattenedContainers = (p.getStringSet("flattened_containers", d.flattenedContainers)?.toSet() ?: d.flattenedContainers) + "detail_episode_description",
+                flattenedContainers = p.getStringSet("flattened_containers", d.flattenedContainers)?.toSet() ?: d.flattenedContainers,
                 hapticsEnabled = p.getBoolean(PrefKeys.Appearance.HAPTICS, d.hapticsEnabled),
                 refreshRateHz = p.getInt(PrefKeys.Appearance.REFRESH_RATE, d.refreshRateHz).coerceAtLeast(0),
                 refreshRateType =
