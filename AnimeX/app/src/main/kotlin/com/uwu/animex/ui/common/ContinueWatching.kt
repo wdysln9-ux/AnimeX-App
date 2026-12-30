@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -488,8 +489,19 @@ fun ContinueWatchingRow(
     val resume = rememberContinueResume(onOpen, onPlay)
 
     val scale = rememberHomeCardScale()
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(list, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
+    val orderedList = remember(list) {
+        list.sortedByDescending { continueWatchTimestamp(it) ?: Long.MIN_VALUE }
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(orderedList) {
+        listState.scrollToItem(0)
+    }
+    LazyRow(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(orderedList, key = { it.id ?: it.hashCode() }, contentType = { "continue" }) { m ->
             ContinueWatchingCard(
                 m,
                 Modifier.width(when (style) {
@@ -523,8 +535,19 @@ fun ContinueWatchingStyleRow(
     hiddenElements: Set<HomeCardElement> = emptySet(),
 ) {
     val scale = rememberHomeCardScale()
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(list, key = { it.id ?: it.hashCode() }, contentType = { "continueStyle" }) { m ->
+    val orderedList = remember(list) {
+        list.sortedByDescending { continueWatchTimestamp(it) ?: Long.MIN_VALUE }
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(orderedList) {
+        listState.scrollToItem(0)
+    }
+    LazyRow(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(orderedList, key = { it.id ?: it.hashCode() }, contentType = { "continueStyle" }) { m ->
             ContinueWatchingCard(
                 m,
                 Modifier.width(280.dp * scale).then(animateItemExpressive()),
