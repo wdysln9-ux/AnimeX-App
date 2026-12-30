@@ -53,6 +53,13 @@ private val detailOptions = listOf(
     ContainerOption("detail_external_links", "Wadah tautan eksternal"),
     ContainerOption("detail_tracker_info", "Wadah informasi latar belakang AniList/MAL"),
 )
+private val episodeDescriptionOptions = listOf(
+    ContainerOption("watch_description_stats", "Wadah statistik episode"),
+    ContainerOption("watch_description_summary", "Wadah ringkasan episode"),
+    ContainerOption("watch_description_synopsis", "Wadah sinopsis anime"),
+    ContainerOption("watch_description_metadata", "Wadah informasi tambahan"),
+    ContainerOption("watch_description_anime_link", "Wadah tautan halaman detail anime"),
+)
 private val discussionOptions = listOf(
     ContainerOption("episode_comment_item", "Wadah setiap komentar"),
     ContainerOption("episode_comment_reply", "Wadah setiap balasan komentar"),
@@ -85,6 +92,7 @@ internal fun ContainerSettingsGroup() {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
         )
         ContainerOptionSection("Detail Anime", detailOptions, settings.flattenedContainers)
+        ContainerOptionSection("Deskripsi Episode", episodeDescriptionOptions, settings.flattenedContainers)
         ContainerOptionSection("Diskusi dan Komentar", discussionOptions, settings.flattenedContainers)
         ContainerOptionSection("Karakter", characterOptions, settings.flattenedContainers)
         ContainerOptionSection("Galeri", galleryOptions, settings.flattenedContainers)
