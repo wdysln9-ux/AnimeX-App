@@ -267,7 +267,7 @@ data class AppearanceSettings(
     val compactNumbers: Boolean = false,
     val hideStats: Boolean = false,
     val flattenedContainers: Set<String> = setOf(
-        "detail_synopsis", "detail_alt_titles", "detail_stats", "detail_rankings", "detail_status_distribution", "detail_airing",
+        "detail_synopsis", "detail_episode_description", "detail_alt_titles", "detail_stats", "detail_rankings", "detail_status_distribution", "detail_airing",
         "detail_episode_list", "detail_staff", "detail_recommendations", "detail_related",
         "detail_stat_rank", "detail_stat_popularity", "detail_stat_mean_score", "detail_stat_members",
         "detail_stat_favorites", "detail_stat_trending", "detail_stat_scored_by", "detail_stat_source",
@@ -357,7 +357,7 @@ object Appearance {
                     p.getFloat(PrefKeys.Appearance.HOME_CARD_SCALE, d.homeCardScale).coerceToHomeCardScale(),
                 compactNumbers = p.getBoolean(PrefKeys.Appearance.COMPACT_NUMBERS, d.compactNumbers),
                 hideStats = p.getBoolean(PrefKeys.Appearance.HIDE_STATS, d.hideStats),
-                flattenedContainers = p.getStringSet("flattened_containers", d.flattenedContainers)?.toSet() ?: d.flattenedContainers,
+                flattenedContainers = (p.getStringSet("flattened_containers", d.flattenedContainers)?.toSet() ?: d.flattenedContainers) + "detail_episode_description",
                 hapticsEnabled = p.getBoolean(PrefKeys.Appearance.HAPTICS, d.hapticsEnabled),
                 refreshRateHz = p.getInt(PrefKeys.Appearance.REFRESH_RATE, d.refreshRateHz).coerceAtLeast(0),
                 refreshRateType =
