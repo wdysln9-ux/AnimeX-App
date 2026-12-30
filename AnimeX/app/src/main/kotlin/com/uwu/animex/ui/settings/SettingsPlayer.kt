@@ -62,6 +62,8 @@ import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogCheckRow
 import com.uwu.animex.ui.common.DialogConfirmButton
+import com.uwu.animex.ui.player.VideoEffectPreset
+import com.uwu.animex.ui.player.VideoEffectsSupported
 
 private fun snapCinematicSliderToCenter(value: Float, range: ClosedFloatingPointRange<Float>): Float {
     val center = (range.start + range.endInclusive) / 2f
@@ -78,6 +80,8 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val switchOnFail by PlayerPrefs.switchOnFailure.collectAsStateWithLifecycle()
     val orientation by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val decoderMode by PlayerPrefs.decoderMode.collectAsStateWithLifecycle()
+    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     val showLoading by PlayerPrefs.showLoadingCircle.collectAsStateWithLifecycle()
     val rememberLevels by PlayerPrefs.rememberLevels.collectAsStateWithLifecycle()
     val enablePip by PlayerPrefs.enablePip.collectAsStateWithLifecycle()
@@ -112,6 +116,7 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
     var showDecoderDialog by rememberSaveable { mutableStateOf(false) }
+    var showVideoEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
@@ -188,6 +193,14 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showDecoderDialog = true },
+        )
+        PrefItem(
+            icon = Icons.Outlined.AutoFixHigh,
+            title = "Efek video",
+            subtitle = if (VideoEffectsSupported) videoEffect.label else "Membutuhkan Android 13 atau lebih baru",
+            shape = itemShape(6, 28),
+            enabled = VideoEffectsSupported,
+            onClick = { showVideoEffectDialog = true },
         )
         PrefItem(
             icon = Icons.Outlined.ScreenRotation,
@@ -582,6 +595,18 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             label = { it.label },
             onSelect = PlayerPrefs::setDecoderMode,
             onDismiss = { showDecoderDialog = false },
+        )
+    }
+
+    if (showVideoEffectDialog) {
+        OptionDialog(
+            icon = Icons.Outlined.AutoFixHigh,
+            title = "Efek video",
+            options = VideoEffectPreset.entries,
+            selected = videoEffect,
+            label = { it.label },
+            onSelect = { choice -> PlayerPrefs.setVideoEffect(choice.id) },
+            onDismiss = { showVideoEffectDialog = false },
         )
     }
 
