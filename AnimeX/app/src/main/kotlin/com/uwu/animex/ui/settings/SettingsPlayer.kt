@@ -141,28 +141,36 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
         )
+        if (aniListLoggedIn) {
+            SwitchItem(
+                icon = Icons.Outlined.Sync,
+                title = stringResource(R.string.str_auto_sync),
+                subtitle = stringResource(R.string.settings_anilist_auto_sync_subtitle),
+                shape = itemShape(2, 28),
+                checked = autoSync,
+                enabled = true,
+                onChange = AniList::updateAutoSync,
+            )
+        }
+        PrefItem(
+            icon = Icons.Outlined.AutoFixHigh,
+            title = "Peningkatan video",
+            subtitle = if (VideoEffectsSupported) videoEffect.label else "Membutuhkan Android 13 atau lebih baru",
+            shape = itemShape(3, 28),
+            enabled = VideoEffectsSupported,
+            onClick = { showVideoEffectDialog = true },
+        )
         PrefItem(
             icon = Icons.Outlined.BrightnessMedium,
             title = "Pencahayaan sinematik",
             subtitle = if (cinematicEnabled) "Aktif" else "Nonaktif",
-            shape = itemShape(2, 28),
+            shape = itemShape(4, 28),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showCinematicDialog = true },
         )
-        if (aniListLoggedIn) {
-            SwitchItem(
-                icon = Icons.Outlined.Sync,
-                title = stringResource(R.string.str_auto_sync),
-                subtitle = stringResource(R.string.settings_anilist_auto_sync_subtitle),
-                shape = itemShape(3, 28),
-                checked = autoSync,
-                enabled = true,
-                onChange = AniList::updateAutoSync,
-            )
-        }
         PrefItem(
             icon = Icons.Outlined.Percent,
             title = "Kapan episode dianggap udah ditonton",
@@ -193,14 +201,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             badge = cs.primary,
             badgeTint = cs.onPrimary,
             onClick = { showDecoderDialog = true },
-        )
-        PrefItem(
-            icon = Icons.Outlined.AutoFixHigh,
-            title = "Efek video",
-            subtitle = if (VideoEffectsSupported) videoEffect.label else "Membutuhkan Android 13 atau lebih baru",
-            shape = itemShape(6, 28),
-            enabled = VideoEffectsSupported,
-            onClick = { showVideoEffectDialog = true },
         )
         PrefItem(
             icon = Icons.Outlined.ScreenRotation,
