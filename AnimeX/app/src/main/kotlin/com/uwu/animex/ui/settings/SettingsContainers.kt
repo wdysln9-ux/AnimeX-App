@@ -21,6 +21,7 @@ private data class ContainerOption(val id: String, val label: String)
 
 private val detailOptions = listOf(
     ContainerOption("detail_synopsis", "Wadah sinopsis"),
+    ContainerOption("detail_episode_description", "Wadah deskripsi episode"),
     ContainerOption("detail_alt_titles", "Wadah judul alternatif"),
     ContainerOption("detail_stats", "Wadah utama statistik anime"),
     ContainerOption("detail_stat_rank", "Wadah info peringkat"),
