@@ -183,6 +183,7 @@ internal fun EmbedTopBar(
 @Composable
 internal fun PlayerSettingsPanel(
     onDismiss: () -> Unit,
+    animeId: String? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     Box(
@@ -221,7 +222,7 @@ internal fun PlayerSettingsPanel(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
-                PlayerGroup(initiallyExpanded = true)
+                PlayerGroup(initiallyExpanded = true, animeId = animeId)
             }
         }
     }
