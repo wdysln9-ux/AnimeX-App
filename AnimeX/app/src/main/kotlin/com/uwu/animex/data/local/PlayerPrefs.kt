@@ -449,6 +449,17 @@ object PlayerPrefs {
         edit { putString(PrefKeys.Player.VIDEO_EFFECT, value) }
     }
 
+    fun getAnimeVideoEffect(animeId: String): String? {
+        if (animeId.isBlank()) return null
+        val sp = appContext?.getSharedPreferences(PrefKeys.Player.FILE, Context.MODE_PRIVATE) ?: return null
+        return sp.getString("anime_video_effect_${animeId}", null)
+    }
+
+    fun setAnimeVideoEffect(animeId: String, value: String) {
+        if (animeId.isBlank()) return
+        edit { putString("anime_video_effect_${animeId}", value) }
+    }
+
     fun setCinematicLightingEnabled(value: Boolean) {
         _cinematicLightingEnabled.value = value
         edit { putBoolean(PrefKeys.Player.CINEMATIC_ENABLED, value) }
