@@ -1797,6 +1797,7 @@ fun PlayerScreen(
         ) {
             PlayerSettingsPanel(
                 onDismiss = { showPlayerSettings = false },
+                animeId = curMovieId?.takeIf { it.isNotBlank() } ?: activeEpId,
             )
         }
 
