@@ -80,8 +80,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     val switchOnFail by PlayerPrefs.switchOnFailure.collectAsStateWithLifecycle()
     val orientation by PlayerPrefs.defaultOrientation.collectAsStateWithLifecycle()
     val decoderMode by PlayerPrefs.decoderMode.collectAsStateWithLifecycle()
-    val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
-    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     val showLoading by PlayerPrefs.showLoadingCircle.collectAsStateWithLifecycle()
     val rememberLevels by PlayerPrefs.rememberLevels.collectAsStateWithLifecycle()
     val enablePip by PlayerPrefs.enablePip.collectAsStateWithLifecycle()
@@ -116,7 +114,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
     var showDecoderDialog by rememberSaveable { mutableStateOf(false) }
-    var showVideoEffectDialog by rememberSaveable { mutableStateOf(false) }
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
     var showSkipIntroDialog by rememberSaveable { mutableStateOf(false) }
     var showExternalDialog by rememberSaveable { mutableStateOf(false) }
@@ -140,14 +137,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
-        )
-        PrefItem(
-            icon = Icons.Outlined.AutoFixHigh,
-            title = "Peningkatan video",
-            subtitle = if (VideoEffectsSupported) videoEffect.label else "Membutuhkan Android 13 atau lebih baru",
-            shape = itemShape(2, 28),
-            enabled = VideoEffectsSupported,
-            onClick = { showVideoEffectDialog = true },
         )
         PrefItem(
             icon = Icons.Outlined.BrightnessMedium,
@@ -595,18 +584,6 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             label = { it.label },
             onSelect = PlayerPrefs::setDecoderMode,
             onDismiss = { showDecoderDialog = false },
-        )
-    }
-
-    if (showVideoEffectDialog) {
-        OptionDialog(
-            icon = Icons.Outlined.AutoFixHigh,
-            title = "Efek video",
-            options = VideoEffectPreset.entries,
-            selected = videoEffect,
-            label = { it.label },
-            onSelect = { choice -> PlayerPrefs.setVideoEffect(choice.id) },
-            onDismiss = { showVideoEffectDialog = false },
         )
     }
 
