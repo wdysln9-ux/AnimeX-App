@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.BrightnessMedium
 import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.Fullscreen
@@ -72,8 +73,13 @@ private fun snapCinematicSliderToCenter(value: Float, range: ClosedFloatingPoint
 }
 
 @Composable
-internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
+internal fun PlayerGroup(initiallyExpanded: Boolean = false, animeId: String? = null) {
     val cs = MaterialTheme.colorScheme
+    var showVideoEffectDialog by rememberSaveable(animeId) { mutableStateOf(false) }
+    var videoEffectId by remember(animeId) {
+        mutableStateOf(animeId?.let(PlayerPrefs::getAnimeVideoEffect) ?: PlayerPrefs.videoEffect.value)
+    }
+    val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     val hidden by PlayerPrefs.hiddenButtons.collectAsStateWithLifecycle()
     val gesturesEnabled by PlayerPrefs.gesturesEnabled.collectAsStateWithLifecycle()
     val progressPref by PlayerPrefs.progressPreference.collectAsStateWithLifecycle()
@@ -138,6 +144,16 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
         )
+        if (animeId != null) {
+            PrefItem(
+                icon = Icons.Outlined.AutoFixHigh,
+                title = "Peningkatan video",
+                subtitle = if (VideoEffectsSupported) videoEffect.label else "Membutuhkan Android 13 atau lebih baru",
+                shape = itemShape(2, 28),
+                enabled = VideoEffectsSupported,
+                onClick = { showVideoEffectDialog = true },
+            )
+        }
         PrefItem(
             icon = Icons.Outlined.BrightnessMedium,
             title = "Pencahayaan sinematik",
@@ -584,6 +600,21 @@ internal fun PlayerGroup(initiallyExpanded: Boolean = false) {
             label = { it.label },
             onSelect = PlayerPrefs::setDecoderMode,
             onDismiss = { showDecoderDialog = false },
+        )
+    }
+
+    if (showVideoEffectDialog && animeId != null) {
+        OptionDialog(
+            icon = Icons.Outlined.AutoFixHigh,
+            title = "Peningkatan video",
+            options = VideoEffectPreset.entries,
+            selected = videoEffect,
+            label = { it.label },
+            onSelect = { choice ->
+                videoEffectId = choice.id
+                PlayerPrefs.setAnimeVideoEffect(animeId, choice.id)
+            },
+            onDismiss = { showVideoEffectDialog = false },
         )
     }
 
